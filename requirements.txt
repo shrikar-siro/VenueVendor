@@ -3,3 +3,7 @@ Django
 django-allauth
 
 gunicorn
+
+PyJWT
+
+requests
