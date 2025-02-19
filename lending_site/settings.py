@@ -162,5 +162,5 @@ ACCOUNT_EMAIL_VERIFICATION = 'mandatory'
 ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_LOGIN_METHODS = {'email'}
 
-LOGIN_REDIRECT_URL = "/"
-LOGIN_URL = "/login/"
+LOGIN_REDIRECT_URL = "venuevendor:dash"
+LOGIN_URL = "auth:login"
