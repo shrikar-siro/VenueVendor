@@ -9,3 +9,5 @@ PyJWT
 requests
 
 django-heroku
+
+cryptography
