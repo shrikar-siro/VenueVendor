@@ -7,3 +7,5 @@ gunicorn
 PyJWT
 
 requests
+
+django-heroku
