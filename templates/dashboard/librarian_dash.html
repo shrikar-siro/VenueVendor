@@ -1,0 +1,7 @@
+{% load socialaccount %}
+{% if request.user.is_authenticated %}
+<h1> WELCOME LIBRARIAN!</h1>
+<h2> Your name is: {{ request.user.username }} </h2>
+{% else %}
+<h1> PLEASE LOGIN </h1>
+{% endif %}
