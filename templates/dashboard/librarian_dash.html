@@ -1,7 +1,8 @@
-{% load socialaccount %}
-{% if request.user.is_authenticated %}
-<h1> WELCOME LIBRARIAN!</h1>
-<h2> Your name is: {{ request.user.username }} </h2>
+{% load socialaccount %} {% if request.user.is_authenticated %}
+<h1>WELCOME LIBRARIAN!</h1>
+<h2>Your name is: {{ request.user.username }}</h2>
+<h4>WELCOME TO THE LIBRARIAN DASHBOARD!</h4>
+button for log out<br />
 {% else %}
-<h1> PLEASE LOGIN </h1>
+<h1>PLEASE LOGIN</h1>
 {% endif %}
