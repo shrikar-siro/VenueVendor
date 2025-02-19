@@ -1,0 +1,20 @@
+{% load socialaccount %}
+{% if request.user.is_authenticated %}
+<h2>CONGRATS {{request.user.name}}</h2>
+<h3>You Are Logged in!</h3>
+<h4> WELCOME TO DASHBOARD!</h4>
+button for log out
+<a href="{% url 'account_logout' %}"> Log Out</a>
+{% else %}
+<h2>SORRY :/</h2>
+<h3>You Are Logged Out!</h3>
+<p>Link to log in:
+<p>By Django Admin Dashboard [w/ username/password or github credentials]:</p>
+<p>using url -> .../accounts/login/</p>
+
+<a href="{% url 'account_login' %}"> LogIn</a>
+<hr>
+<p>Or via Github:</p>
+<p>using url ->.../accounts/github/login/</p>
+<a href="{% provider_login_url 'github' %}"> LogIn via Github</a>
+{% endif %}

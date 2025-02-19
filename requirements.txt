@@ -3,3 +3,9 @@ Django
 django-allauth
 
 gunicorn
+
+PyJWT
+
+requests
+
+django-heroku
