@@ -9,6 +9,5 @@ class CustomUser(AbstractUser):
     password = models.CharField(max_length=128)
     is_librarian = models.BooleanField(default=False)
 
-
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ["username"]
