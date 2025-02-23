@@ -16,9 +16,12 @@
       <div class="container-fluid">
         <a class="navbar-brand" href="{% url 'venuevendor:home' %}">VenueVendor</a>
 
-        <button type="button" class="btn btn-outline-primary"
+        <div class = "ms-auto">
+        <button type="button" class="btn btn-outline-primary me-2"
           onclick="window.location.href = '{% url 'auth:login' %}';">Login</button>
-      </div>
+          <button type="button" class="btn btn-outline-danger" 
+          onclick="window.location.href = '/admin';">Admin Login</button>
+        </div>
     </nav>
   </div>
   <h1>Home</h1>
