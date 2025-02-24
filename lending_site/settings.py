@@ -11,7 +11,6 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
 from pathlib import Path
-import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -26,7 +25,7 @@ SECRET_KEY = "django-insecure-r+y!s9bachd(gn2$bv8)q29*-_nnkb8c3&^36be#bk@=#oh(b-
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['127.0.0.1', 'swe-project-a-16-61f7e8b6edbe.herokuapp.com']
+ALLOWED_HOSTS = []
 
 SITE_ID=1
 
@@ -84,6 +83,14 @@ WSGI_APPLICATION = "lending_site.wsgi.application"
 
 DATABASES = {
     "default": {
+      "ENGINE": "django.db.backends.postgresql_psycopg2",
+      "NAME": "efrydqxrgdtkucpqcsci",
+      "USER": "postgres",
+      "PASSWORD": "64n8XyD4gB1dbmD2",
+      "HOST": "efrydqxrgdtkucpqcsci.db.us-east-1.nhost.run",
+      "PORT": "5432",  
+    },
+    "local": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
     }
@@ -126,8 +133,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
-STATIC_URL = '/static/'
-STATIC_ROOT = os.path.join(BASE_DIR, 'static')
+STATIC_URL = "static/"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
