@@ -11,3 +11,5 @@ requests
 django-heroku
 
 cryptography
+
+psycopg2
