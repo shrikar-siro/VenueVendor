@@ -38,7 +38,6 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "authentication",
     "venuevendor",
     #allauth apps
     'allauth',
@@ -116,7 +115,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-AUTH_USER_MODEL = 'authentication.CustomUser'
+AUTH_USER_MODEL = 'venuevendor.CustomUser'
 
 
 # Internationalization
@@ -184,4 +183,4 @@ ACCOUNT_USERNAME_REQUIRED = False
 ACCOUNT_RATE_LIMITS = {'login_failed': 3}
 
 # Custom adapter to disable password login for regular users
-ACCOUNT_ADAPTER = "authentication.adapter.NoPasswordAdapter"
+ACCOUNT_ADAPTER = "venuevendor.adapter.NoPasswordAdapter"

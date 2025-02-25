@@ -5,5 +5,7 @@ app_name = "venuevendor"
 urlpatterns = [
     path("", views.homeview, name="home"),
     path("dashboard/", views.dashboardview, name="dash"),
-    path("setup/", views.setupview, name="setup")
+    path("setup/", views.setupview, name="setup"),
+    path("login/", views.login_view, name = "login"),
 ]
+

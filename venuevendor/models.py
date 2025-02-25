@@ -1,5 +1,4 @@
 from django.db import models
-from authentication.models import CustomUser
 import uuid
 from django.contrib import admin
 from django.contrib.auth.models import AbstractUser
@@ -9,6 +8,22 @@ from django.contrib.auth.models import AbstractUser
 #key things in item: 
 #item title, item identifier, item status (available, unavailable), location (which library its a part of), description, images, 
 #ratings/comments, and collections its a part of. 
+
+from django.db import models
+from django.contrib.auth.models import AbstractUser
+
+
+# Create your models here.
+class CustomUser(AbstractUser):
+    username = models.CharField(max_length=100)
+    email = models.EmailField(max_length=100, unique=True)
+    password = models.CharField(max_length=128)
+    is_librarian = models.BooleanField(default=False)
+    has_setup = models.BooleanField(default=False)
+
+    USERNAME_FIELD = 'email'
+    REQUIRED_FIELDS = ["username"]
+
 
 class Item(models.Model):
     AVL = 'AVL'
@@ -23,8 +38,8 @@ class Item(models.Model):
     identifier = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     status = models.CharField(max_length=50, choices = STATUS)
     description = models.TextField(max_length=200)
-    lender = models.ForeignKey(AbstractUser, on_delete=models.CASCADE, null=False, related_name="lender")
-    borrower = models.ForeignKey(AbstractUser, on_delete=models.SET_NULL, null=True, related_name= "borrower")
+    lender = models.ForeignKey(CustomUser, on_delete=models.CASCADE, null=False, related_name="lender")
+    borrower = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, related_name= "borrower")
     location = models.CharField(max_length=150, null=True)
     #uploading images here for now because S3 is not setup yet.
     image = models.ImageField(null=True, editable=True, upload_to='images/')
