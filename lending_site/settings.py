@@ -170,7 +170,7 @@ ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_LOGIN_METHODS = {'email'}
 
 LOGIN_REDIRECT_URL = "venuevendor:dash"
-LOGIN_URL = "auth:login"
+LOGIN_URL = "venuevendor:login"
 
 # Allauth Configuration for Google Login Only
 # ACCOUNT_AUTHENTICATION_METHOD = "email"
