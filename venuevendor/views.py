@@ -2,9 +2,13 @@ from django.http import HttpResponse, HttpResponseRedirect
 
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, reverse
+from venuevendor.models import CustomUser
 from .forms import SetupForm
 
 # Create your views here.
+
+def login_view(request):
+    return render(request, "login/login.html")
 
 @login_required
 def dashboardview(request):
@@ -22,7 +26,7 @@ def setupview(request):
     if request.user.has_setup:
         return HttpResponseRedirect(reverse('venuevendor:dash'))
     if request.method == 'POST':
-        form = SetupForm(request.POST);
+        form = SetupForm(request.POST)
         if form.is_valid():
             user: CustomUser = request.user
             user.has_setup = True

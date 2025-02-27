@@ -40,8 +40,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "authentication",
-    # allauth apps
+    "venuevendor",
+    #allauth apps
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
@@ -119,7 +119,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-AUTH_USER_MODEL = 'authentication.CustomUser'
+AUTH_USER_MODEL = 'venuevendor.CustomUser'
 
 
 # Internationalization
@@ -174,7 +174,7 @@ ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_LOGIN_METHODS = {'email'}
 
 LOGIN_REDIRECT_URL = "venuevendor:dash"
-LOGIN_URL = "auth:login"
+LOGIN_URL = "venuevendor:login"
 
 # Allauth Configuration for Google Login Only
 # ACCOUNT_AUTHENTICATION_METHOD = "email"
@@ -187,7 +187,7 @@ ACCOUNT_USERNAME_REQUIRED = False
 ACCOUNT_RATE_LIMITS = {'login_failed': 3}
 
 # Custom adapter to disable password login for regular users
-ACCOUNT_ADAPTER = "authentication.adapter.NoPasswordAdapter"
+ACCOUNT_ADAPTER = "venuevendor.adapter.NoPasswordAdapter"
 
 load_dotenv()
 
