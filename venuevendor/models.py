@@ -2,6 +2,7 @@ from django.db import models
 import uuid
 from django.contrib import admin
 from django.contrib.auth.models import AbstractUser
+from django.utils.timezone import now
 # Create your models here.
 
 #we create the item,, which will have a user as a possible foreign key (mainly)
@@ -38,6 +39,7 @@ class Item(models.Model):
     identifier = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     status = models.CharField(max_length=50, choices = STATUS)
     description = models.TextField(max_length=200)
+    pub_date = models.DateTimeField("Date Published", default=now)
     lender = models.ForeignKey(CustomUser, on_delete=models.CASCADE, null=False, related_name="lender")
     borrower = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, related_name= "borrower")
     location = models.CharField(max_length=150, null=True)

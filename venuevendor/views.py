@@ -2,7 +2,7 @@ from django.http import HttpResponse, HttpResponseRedirect
 
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, reverse
-from venuevendor.models import CustomUser
+from venuevendor.models import CustomUser, Item
 from .forms import SetupForm
 
 # Create your views here.
@@ -12,15 +12,20 @@ def login_view(request):
 
 @login_required
 def dashboardview(request):
+    item_list = Item.objects.order_by("-pub_date")
+    context = {"item_list":item_list}
     if not request.user.has_setup:
         return HttpResponseRedirect(reverse('venuevendor:setup'))
     if request.user.is_librarian:
-        return render(request, "dashboard/librarian_dash.html")
+        return render(request, "dashboard/librarian_dash.html", context)
     else:
-        return render(request, "dashboard/patron_dash.html")
+        return render(request, "dashboard/patron_dash.html", context)
 
 def homeview(request):
-    return render(request, "venuevendor/home.html")
+    #we can set up the items here - but only show the most recent ones.
+    item_list = Item.objects.order_by("-pub_date")[:3]
+    context = {"item_list":item_list}
+    return render(request, "venuevendor/home.html", context)
 
 def setupview(request):
     if request.user.has_setup:

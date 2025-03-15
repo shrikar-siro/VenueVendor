@@ -1,4 +1,5 @@
 from django.contrib import admin
+from venuevendor.models import Item
 from django.contrib.auth import get_user_model
 
 # Register your models here.
@@ -6,3 +7,4 @@ from django.contrib.auth import get_user_model
 CustomUser = get_user_model()
 
 admin.site.register(CustomUser)
+admin.site.register(Item)
