@@ -13,32 +13,20 @@
     />
   </head>
 
-  <body>
-    <script
-      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-      crossorigin="anonymous"
-    ></script>
-    <div class="container">
-      <nav class="navbar navbar-expand-lg bg-dark border-bottom">
-        <div class="container-fluid">
-          <a class="navbar-brand" href="{% url 'venuevendor:home' %}"
-            >VenueVendor</a
-          >
-          <button
-            type="button"
-            class="btn btn-outline-primary me-2"
-            onclick="window.location.href = '{% url 'auth:login' %}';"
-          >
-            Login
-          </button>
-          <button
-            type="button"
-            class="btn btn-outline-danger"
-            onclick="window.location.href = '/admin';"
-          >
-            Admin Login
-          </button>
+<body>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <div class="container">
+    <nav class="navbar navbar-expand-lg bg-dark border-bottom">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="{% url 'venuevendor:home' %}">VenueVendor</a>
+
+        <div class="ms-auto">
+          <button type="button" class="btn btn-outline-primary me-2"
+            onclick="window.location.href = '{% url 'venuevendor:login' %}';">Login</button>
+          <button type="button" class="btn btn-outline-danger" onclick="window.location.href = '/admin';">Admin
+            Login</button>
         </div>
       </nav>
     </div>

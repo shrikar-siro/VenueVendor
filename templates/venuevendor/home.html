@@ -19,65 +19,26 @@
     <title>VenueVendor | Home</title>
   </head>
 
-  <body>
-    <script
-      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-      crossorigin="anonymous"
-    ></script>
-    <div class="container">
-      <nav class="navbar bg-dark border-bottom">
-        <div class="container-fluid">
-          <a class="navbar-brand" href="{% url 'venuevendor:home' %}"
-            >VenueVendor</a
-          >
-          <div class="ms-auto"></div>
-          <button
-            type="button"
-            class="btn btn-outline-primary me-2"
-            onclick="window.location.href = '{% url 'venuevendor:login' %}';"
-          >
-            Login
-          </button>
-          <button
-            type="button"
-            class="btn btn-outline-danger"
-            onclick="window.location.href = '/admin';"
-          >
-            Admin Login
-          </button>
+<body>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <div class="container">
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="{% url 'venuevendor:home' %}">VenueVendor</a>
+
+        <div class="ms-auto">
+          <button type="button" class="btn btn-outline-primary me-2"
+            onclick="window.location.href = '{% url 'venuevendor:login' %}';">Login</button>
+          <button type="button" class="btn btn-outline-danger" onclick="window.location.href = '/admin';">Admin
+            Login</button>
         </div>
-      </nav>
-    </div>
-    <div class="container-fluid d-flex justify-content-center mt-4">
-      <div class="mx-auto">
-        <p class="h3 mt-3 mb-3 text-primary">Welcome to VenueVendor</p>
-        <p class="h4 mt-4 mb-3 text-secondary">
-          An all in one platform for renting spaces on grounds.
-        </p>
-        <p class="h5 mt-5 mb-3 text-center">Some Items:</p>
-      </div>
-    </div>
-    <!--add the items display code here.-->
-    {%if item_list%}
-    <div class="container-fluid w-75 mt-4">
-      <div class="mx-auto row row-cols-1 row-cols-md-3 gap-2">
-        {%for item in item_list%}
-        <div class="card p-0">
-          <p class="card-title text-center mt-3">{{item.title}}</p>
-          <div class="card-body">
-            <ul class="list-group list-group-flush">
-              <li class="list-group-item">Description: {{item.description}}</li>
-              <li class="list-group-item">Status: {{item.status}}</li>
-              <li class="list-group-item">Lender: {{item.lender}}</li>
-            </ul>
-          </div>
-        </div>
-        {%endfor%}
-      </div>
-    </div>
-    {%else%}
-    <p class="h3 text-center">No items are available at this time.</p>
-    {%endif%}
-  </body>
+    </nav>
+  </div>
+  <h1>Home</h1>
+  {% load static %}
+  <img src="{% static 'Arch.png' %}">
+</body>
+
 </html>
