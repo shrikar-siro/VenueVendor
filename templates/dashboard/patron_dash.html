@@ -1,6 +1,6 @@
 {% load socialaccount %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 
 <head>
   <meta charset="UTF-8" />
@@ -22,6 +22,8 @@
         <div class="ms-auto">
           <button type="button" class="btn btn-outline-primary me-2"
             onclick="window.location.href = '{% url 'venuevendor:login' %}';">Login</button>
+          <button type="button" class="btn btn-outline-danger" onclick="window.location.href = '{% url 'venuevendor:profilepic' %}';">
+            Change Profile Picture</button>
           <button type="button" class="btn btn-outline-danger" onclick="window.location.href = '/admin';">Admin
             Login</button>
         </div>
@@ -31,7 +33,7 @@
     <div class="align-self center justify-content-center text-center">
       {% if request.user.is_authenticated %}
       <p class="h3 mt-3 mb-3 mx-auto">
-        Welcome to the Patron Dashboard, {{request.user.username}}!
+        Welcome, {{request.user.username}}!
       </p>
       <!--button is treated as text, so we should add text-center command to it for centering.-->
       <button class="btn btn-primary p-2">

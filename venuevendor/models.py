@@ -57,7 +57,10 @@ class Item_Image(models.Model):
 
 class Profile(models.Model):
     profile_pic = models.ImageField(null=True, blank=True, upload_to="profile-pictures/")
-    user = models.ForeignKey(CustomUser, max_length=100, on_delete=models.CASCADE)
+    user = models.OneToOneField(CustomUser, max_length=100, on_delete=models.CASCADE)
+
+    def __str__(self):
+        return self.user.username
 
 
 

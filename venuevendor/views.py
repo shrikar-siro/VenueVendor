@@ -2,8 +2,8 @@ from django.http import HttpResponse, HttpResponseRedirect
 
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, reverse
-from venuevendor.models import CustomUser, Item
-from .forms import SetupForm
+from venuevendor.models import CustomUser, Item, Profile
+from .forms import SetupForm, ProfilePictureForm
 
 # Create your views here.
 
@@ -41,3 +41,16 @@ def setupview(request):
     else:
         form = SetupForm
     return render(request, "dashboard/setup_form.html", {"form": form})
+
+@login_required
+def ProfilePictureView(request):
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    form = ProfilePictureForm()
+    if request.method == 'POST':
+        form = ProfilePictureForm(request.POST, request.FILES, instance=profile)
+        if form.is_valid():
+            form.save()
+            return HttpResponseRedirect(reverse("venuevendor:dash"))
+        else:
+            form = ProfilePictureForm(instance=profile)
+    return render(request, "ProfilePicUpload/picture_upload.html", {"form":form})
