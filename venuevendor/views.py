@@ -52,5 +52,6 @@ def ProfilePictureView(request):
             form.save()
             return HttpResponseRedirect(reverse("venuevendor:dash"))
         else:
+            print(form.errors)
             form = ProfilePictureForm(instance=profile)
     return render(request, "ProfilePicUpload/picture_upload.html", {"form":form})

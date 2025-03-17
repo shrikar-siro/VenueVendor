@@ -13,11 +13,15 @@
   </head>
   <body>
     <div class="container-fluid mt-3 align-items-center">
-      <form action="{%url 'venuevendor:profilepic'%}" method="POST">
+      <form
+        action="{%url 'venuevendor:profilepic'%}"
+        method="POST"
+        enctype="multipart/form-data"
+      >
         {%csrf_token%}
         <div class="mb-3">
-          <label for="profile_pic" class="form-label">Add Image Here</label>
-          <input class="form-control" type="file" id="profile_pic" />
+          <label for="picture" class="form-label">Add Image Here</label>
+          <input class="form-control" type="file" name="picture" />
         </div>
         <button type="submit" class="btn btn-outline-primary">Submit</button>
       </form>
