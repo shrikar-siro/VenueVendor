@@ -2,6 +2,7 @@ from django.db import models
 import uuid
 from django.contrib import admin
 from django.contrib.auth.models import AbstractUser
+from django.utils.timezone import now
 # Create your models here.
 
 #we create the item,, which will have a user as a possible foreign key (mainly)
@@ -38,20 +39,29 @@ class Item(models.Model):
     identifier = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     status = models.CharField(max_length=50, choices = STATUS)
     description = models.TextField(max_length=200)
+    pub_date = models.DateTimeField("Date Published", default=now)
     lender = models.ForeignKey(CustomUser, on_delete=models.CASCADE, null=False, related_name="lender")
     borrower = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, related_name= "borrower")
     location = models.CharField(max_length=150, null=True)
-    #uploading images here for now because S3 is not setup yet.
-    image = models.ImageField(null=True, editable=True, upload_to='images/')
-    #still to add: location, collections, ratings, and comments
+    
 
     @admin.display(
-        ordering='title',
-        boolean=True,
+        ordering='title'
     )
-
     def __str__(self):
         return self.title
+
+class Item_Image(models.Model):
+    image = models.ImageField(null=True, blank=True,upload_to="item-images/")
+    item = models.ForeignKey(Item, max_length=100, on_delete=models.CASCADE)
+
+class Profile(models.Model):
+    profile_pic = models.ImageField(null=True, blank=True, upload_to="media/")
+    user = models.OneToOneField(CustomUser, max_length=100, on_delete=models.CASCADE)
+
+    def __str__(self):
+        return self.user.username
+
 
 
 
