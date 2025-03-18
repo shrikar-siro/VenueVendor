@@ -58,8 +58,9 @@
       <div class="mx-auto row row-cols-1 row-cols-md-3 gap-2">
         {% for item in item_list %}
         <div class="card p-0">
-          <p class="card-title text-center mt-3">{{item.title}}</p>
+          <img class="card-img-top" src="{{item.getItemImage}}" alt="Card image cap">
           <div class="card-body">
+            <p class="card-title text-center mt-3">{{item.title}}</p>
             <ul class="list-group list-group-flush">
               <li class="list-group-item">Description: {{item.description}}</li>
               <li class="list-group-item">Status: {{item.status}}</li>
