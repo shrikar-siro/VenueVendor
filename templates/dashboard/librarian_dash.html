@@ -50,29 +50,128 @@
         {% endif %}
       </div>
     </div>
+      <div class="container text-center mt-3">
+        <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addImageModal">
+            Add Image to Item
+        </button>
+    </div>
+    
+    <!-- Modal for Uploading Image -->
+    <div class="modal fade" id="addImageModal" tabindex="-1" aria-labelledby="addImageModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addImageModalLabel">Upload Item Image</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="imageUploadForm" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="itemIdentifier" class="form-label">Item Identifier</label>
+                            <input type="text" class="form-control" id="itemIdentifier" placeholder="Enter Item ID">
+                        </div>
+                        <div class="mb-3">
+                            <label for="itemImage" class="form-label">Select Image</label>
+                            <input type="file" class="form-control" id="itemImage" accept="image/*">
+                        </div>
+                        <button type="submit" class="btn btn-success">Upload</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+      function getCookie(name) {
+          let cookieValue = null;
+          if (document.cookie && document.cookie !== '') {
+              const cookies = document.cookie.split(';');
+              for (let i = 0; i < cookies.length; i++) {
+                  const cookie = cookies[i].trim();
+                  if (cookie.startsWith(name + '=')) {
+                      cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                      break;
+                  }
+              }
+          }
+          return cookieValue;
+      }
+
+      document.getElementById("imageUploadForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+      const identifier = document.getElementById("itemIdentifier").value;
+      const image = document.getElementById("itemImage").files[0];
+
+      if (!identifier || !image) {
+          alert("Please enter an item identifier and select an image.");
+          return;
+      }
+
+      const formData = new FormData();
+      formData.append("identifier", identifier);
+      formData.append("image", image);
+
+      fetch('/upload-image/', {
+          method: "POST",
+          body: formData,
+          headers: {
+              "X-CSRFToken": getCookie("csrftoken")  // <span style="color:red;">Now `getCookie` is properly defined!</span>
+          }
+      })
+      .then(response => response.json())
+      .then(data => {
+          if (data.image_url) {
+              alert("Image uploaded successfully!");
+              // Update the image on the page without reloading
+              let imgElement = document.querySelector(`img[data-item-id="${identifier}"]`);
+              if (imgElement) {
+                  imgElement.src = data.image_url;
+              } else {
+                  location.reload();  // Fallback: Reload if image is missing
+              }
+          } else {
+              alert("Error: " + data.error);
+          }
+      })
+      .catch(error => console.error("Error:", error));
+  });
+      </script>
+      
 
     <p class="h5 mt-5 mb-3 text-center">Some Items:</p>
     <!--add the items display code here.-->
+    
     {% if item_list %}
     <div class="container-fluid w-75 mt-4">
       <div class="mx-auto row row-cols-1 row-cols-md-3 gap-2">
         {% for item in item_list %}
-        <div class="card p-0">
-          <img class="card-img-top" src="{{item.getItemImage}}" alt="Card image cap">
-          <div class="card-body">
-            <p class="card-title text-center mt-3">{{item.title}}</p>
-            <ul class="list-group list-group-flush">
-              <li class="list-group-item">Description: {{item.description}}</li>
-              <li class="list-group-item">Status: {{item.status}}</li>
-              <li class="list-group-item">Lender: {{item.lender}}</li>
-            </ul>
-          </div>
+        <div class="col">
+            <div class="card h-100">
+                {% if item.item_image and item.item_image.image %}
+                  <img src="{{ item.item_image.get_image_url }}" class="card-img-top" alt="Item Image" data-item-id="{{ item.identifier }}">
+                {% else %}
+                  <img src="https://via.placeholder.com/150" class="card-img-top" alt="No Image Available" data-item-id="{{ item.identifier }}">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title text-center">{{ item.title }}</h5>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item"><strong>ID:</strong> {{ item.identifier }}</li>
+                        <li class="list-group-item"><strong>Description:</strong> {{ item.description }}</li>
+                        <li class="list-group-item"><strong>Status:</strong> {{ item.status }}</li>
+                        <li class="list-group-item"><strong>Lender:</strong> {{ item.lender.username }}</li>
+                    </ul>
+                </div>
+            </div>
         </div>
         {% endfor %}
+        
+                
+        
       </div>
     </div>
     {% else %}
     <p class="h3 text-center">No items are available at this time.</p>
     {% endif %}
+    
   </body>
 </html>

@@ -1,21 +1,25 @@
-from django.http import HttpResponse, HttpResponseRedirect
+from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
 
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, reverse
-from venuevendor.models import CustomUser, Item, Profile
+from venuevendor.models import CustomUser, Item, Profile, ItemImage
 from .forms import SetupForm, ProfilePictureForm
 from django.conf import settings
-import os
+from django.views.decorators.csrf import csrf_exempt
 
+import os
 
 # Create your views here.
 
 def login_view(request):
     return render(request, "login/login.html")
 
+#Item.objects.list
+
 @login_required
 def dashboardview(request):
-    item_list = Item.objects.order_by("-pub_date")
+    # item_list = Item.objects.order_by("-pub_date")
+    item_list = Item.objects.all()
     context = {"item_list":item_list}
     if not request.user.has_setup:
         return HttpResponseRedirect(reverse('venuevendor:setup'))
@@ -44,6 +48,31 @@ def setupview(request):
     else:
         form = SetupForm
     return render(request, "dashboard/setup_form.html", {"form": form})
+
+@csrf_exempt
+def upload_item_image(request):
+    if request.method == "POST":
+        identifier = request.POST.get("identifier")
+        image = request.FILES.get("image")
+
+        if not identifier or not image:
+            return JsonResponse({"error": "Missing item identifier or image"}, status=400)
+
+        try:
+            item = Item.objects.get(identifier=identifier)
+
+            # Check if an image already exists for the item
+            item_image, created = ItemImage.objects.get_or_create(item=item)
+            item_image.image = image  # Update image
+            item_image.save()
+
+            return JsonResponse({"message": "Image uploaded successfully!", "image_url": item_image.image.url}, status=200)
+
+        except Item.DoesNotExist:
+            return JsonResponse({"error": "Item not found"}, status=404)
+
+    return JsonResponse({"error": "Invalid request"}, status=400)
+
 
 @login_required
 def ProfilePictureView(request):
