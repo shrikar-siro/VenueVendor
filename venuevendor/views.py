@@ -49,20 +49,20 @@ def setupview(request):
 def ProfilePictureView(request):
     profile, _ = Profile.objects.get_or_create(user=request.user)
     if request.method == 'POST':
-        print(request.FILES)
-        print(request.POST)
-        print(f"MEDIA_ROOT is: {settings.MEDIA_ROOT}")
-        if 'profile_pic' in request.FILES:
-            print(request.FILES['profile_pic'].name)
-            print(f"Uploaded file path (MEDIA_ROOT): {os.path.join(settings.MEDIA_ROOT, request.FILES['profile_pic'].name)}")
-
-            # Check if file is saved manually
-            filepath = os.path.join(settings.MEDIA_ROOT, request.FILES['profile_pic'].name)
-            with open(filepath, 'wb+') as dest:
-                for chunk in request.FILES['profile_pic'].chunks():
-                    dest.write(chunk)
-
-            print(f"File should now exist at: {filepath}")
+        # print(request.FILES)
+        # print(request.POST)
+        # print(f"MEDIA_ROOT is: {settings.MEDIA_ROOT}")
+        # if 'profile_pic' in request.FILES:
+        #     print(request.FILES['profile_pic'].name)
+        #     print(f"Uploaded file path (MEDIA_ROOT): {os.path.join(settings.MEDIA_ROOT, request.FILES['profile_pic'].name)}")
+        #
+        #     # Check if file is saved manually
+        #     filepath = os.path.join(settings.MEDIA_ROOT, request.FILES['profile_pic'].name)
+        #     with open(filepath, 'wb+') as dest:
+        #         for chunk in request.FILES['profile_pic'].chunks():
+        #             dest.write(chunk)
+        #
+        #     print(f"File should now exist at: {filepath}")
 
         form = ProfilePictureForm(request.POST, request.FILES, instance=profile)
         if form.is_valid():
