@@ -13,3 +13,9 @@ django-heroku
 cryptography
 
 psycopg2
+
+dotenv
+
+django-storages
+
+Pillow
