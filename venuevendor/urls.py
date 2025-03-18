@@ -2,6 +2,7 @@ from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
 from . import views
+from venuevendor.views import upload_item_image
 
 app_name = "venuevendor"
 urlpatterns = [
@@ -10,6 +11,8 @@ urlpatterns = [
     path("setup/", views.setupview, name="setup"),
     path("login/", views.login_view, name = "login"),
     path("ProfilePicUpload/", views.ProfilePictureView, name="profilepic"),
+    path("upload-image/", upload_item_image, name="upload-image"),
+
 ]
 
 # # Serve media files in development
