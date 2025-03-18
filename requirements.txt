@@ -13,3 +13,5 @@ django-heroku
 cryptography
 
 psycopg2
+
+dotenv
