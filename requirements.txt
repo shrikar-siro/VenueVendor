@@ -15,3 +15,5 @@ cryptography
 psycopg2
 
 dotenv
+
+django-storages
