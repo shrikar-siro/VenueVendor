@@ -47,23 +47,32 @@
 
   </div>
 
-  <p class="h5 mt-5 mb-3 text-center">Some Items:</p>
-    <!--add the items display code here.-->
-    {% if item_list %}
+  {% if item_list %}
     <div class="container-fluid w-75 mt-4">
       <div class="mx-auto row row-cols-1 row-cols-md-3 gap-2">
         {% for item in item_list %}
-        <div class="card p-0">
-          <p class="card-title text-center mt-3">{{item.title}}</p>
-          <div class="card-body">
-            <ul class="list-group list-group-flush">
-              <li class="list-group-item">Description: {{item.description}}</li>
-              <li class="list-group-item">Status: {{item.status}}</li>
-              <li class="list-group-item">Lender: {{item.lender}}</li>
-            </ul>
-          </div>
+        <div class="col">
+            <div class="card h-100">
+                {% if item.item_image and item.item_image.image %}
+                  <img src="{{ item.item_image.get_image_url }}" class="card-img-top" alt="Item Image" data-item-id="{{ item.identifier }}">
+                {% else %}
+                  <img src="https://via.placeholder.com/150" class="card-img-top" alt="No Image Available" data-item-id="{{ item.identifier }}">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title text-center">{{ item.title }}</h5>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item"><strong>ID:</strong> {{ item.identifier }}</li>
+                        <li class="list-group-item"><strong>Description:</strong> {{ item.description }}</li>
+                        <li class="list-group-item"><strong>Status:</strong> {{ item.status }}</li>
+                        <li class="list-group-item"><strong>Lender:</strong> {{ item.lender.username }}</li>
+                    </ul>
+                </div>
+            </div>
         </div>
         {% endfor %}
+
+
+
       </div>
     </div>
     {% else %}
