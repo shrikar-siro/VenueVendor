@@ -3,6 +3,7 @@ import uuid
 from django.contrib import admin
 from django.contrib.auth.models import AbstractUser
 from django.utils.timezone import now
+import os
 # Create your models here.
 
 #we create the item,, which will have a user as a possible foreign key (mainly)
@@ -51,9 +52,15 @@ class Item(models.Model):
     def __str__(self):
         return self.title
 
-class Item_Image(models.Model):
-    image = models.ImageField(null=True, blank=True,upload_to="item-images/")
-    item = models.ForeignKey(Item, max_length=100, on_delete=models.CASCADE)
+    def getItemImage(self):
+        if self.item_image and self.item_image.image:
+            return self.item_image.image.url
+        else:
+            return f"https://{os.environ.get('AWS_S3_CUSTOM_DOMAIN')}/media/ItemImages/placeholder-image.jpg"
+
+class ItemImage(models.Model):
+    image = models.ImageField(null=True, blank=True,upload_to="media/ItemImages")
+    item = models.OneToOneField(Item, max_length=100, on_delete=models.CASCADE, related_name="item_image")
 
 class Profile(models.Model):
     profile_pic = models.ImageField(null=True, blank=True, upload_to="media/")
