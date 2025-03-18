@@ -36,12 +36,15 @@
         Welcome, {{request.user.username}}!
       </p>
       <!--button is treated as text, so we should add text-center command to it for centering.-->
-      <button class="btn btn-primary p-2">
-        <a href="{% url 'account_logout' %}" class="link-light"> Log Out </a>
-      </button>
-      {% else %}
-      <p class="h2 mt-3 mb-3 mx-auto">Please Login.</p>
-      {% endif %}
+      <form method="post" action="{% url 'account_logout' %}">
+          {% csrf_token %}
+          <button class="btn btn-outline-secondary p-2" type="submit">
+            Log out
+          </button>
+        </form>
+        {% else %}
+        <p class="h2 mt-3 mb-3 mx-auto">Please Login.</p>
+        {% endif %}
     </div>
 
 
