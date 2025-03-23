@@ -2,8 +2,8 @@ from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
 
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, reverse
-from venuevendor.models import CustomUser, Item, Profile, ItemImage
-from .forms import SetupForm, ProfilePictureForm
+from venuevendor.models import CustomUser, Item, Profile
+from .forms import SetupForm, ProfilePictureForm, ItemForm
 from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
 
@@ -49,29 +49,29 @@ def setupview(request):
         form = SetupForm
     return render(request, "dashboard/setup_form.html", {"form": form})
 
-@csrf_exempt
-def upload_item_image(request):
-    if request.method == "POST":
-        identifier = request.POST.get("identifier")
-        image = request.FILES.get("image")
-
-        if not identifier or not image:
-            return JsonResponse({"error": "Missing item identifier or image"}, status=400)
-
-        try:
-            item = Item.objects.get(identifier=identifier)
-
-            # Check if an image already exists for the item
-            item_image, created = ItemImage.objects.get_or_create(item=item)
-            item_image.image = image  # Update image
-            item_image.save()
-
-            return JsonResponse({"message": "Image uploaded successfully!", "image_url": item_image.image.url}, status=200)
-
-        except Item.DoesNotExist:
-            return JsonResponse({"error": "Item not found"}, status=404)
-
-    return JsonResponse({"error": "Invalid request"}, status=400)
+# @csrf_exempt
+# def upload_item_image(request):
+#     if request.method == "POST":
+#         identifier = request.POST.get("identifier")
+#         image = request.FILES.get("image")
+#
+#         if not identifier or not image:
+#             return JsonResponse({"error": "Missing item identifier or image"}, status=400)
+#
+#         try:
+#             item = Item.objects.get(identifier=identifier)
+#
+#             # Check if an image already exists for the item
+#             item_image, created = ItemImage.objects.get_or_create(item=item)
+#             item_image.image = image  # Update image
+#             item_image.save()
+#
+#             return JsonResponse({"message": "Image uploaded successfully!", "image_url": item_image.image.url}, status=200)
+#
+#         except Item.DoesNotExist:
+#             return JsonResponse({"error": "Item not found"}, status=404)
+#
+#     return JsonResponse({"error": "Invalid request"}, status=400)
 
 
 @login_required
@@ -103,3 +103,40 @@ def ProfilePictureView(request):
     else:
         form = ProfilePictureForm(instance=profile)
     return render(request, "ProfilePicUpload/picture_upload.html", {"form":form})
+
+def itemFormView(request):
+    if request.method == 'POST':
+        form = ItemForm(request.POST, request.FILES)
+        if form.is_valid():
+            item = form.save(commit=False)
+            item.lender = request.user
+            item.status = "Available"
+            #save after updating the item lender and status (things user can't change).
+            item.save()
+            #return a JSON response instead to fit with the modal.
+            item_url = item.image.url
+            if item_url.startswith("https//"):
+                item_url = item_url.replace("https//", "https://")
+            return JsonResponse({
+                'success': True,
+                'title':item.title,
+                'description':item.description,
+                'location':item.location,
+                'image_url':item_url,
+                # lender is a json object, so when we get the json response, we can do response.lender.username or data.lender.username
+                'lender': {
+                    'username': item.lender.username,
+                },
+            }, status=200)
+        else:
+            return JsonResponse({
+                'success': False,
+                'errors': form.errors,
+            }, status=400)
+    else:
+        form = ItemForm()
+    return JsonResponse({
+        'success': False,
+        'errors': 'Invalid request',
+    }, status=400)
+
