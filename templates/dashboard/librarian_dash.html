@@ -80,16 +80,16 @@
                 {% csrf_token %}
                 <div class = "mb-3">
                     <label for="title" class="form-label">Title</label>
-                    <input type="text" class="form-control" id="title" name="title" />
+                    <input type="text" class="form-control" id="title" name="title" required/>
 
                     <label for="description" class="form-label">Description</label>
-                    <input type="text" class="form-control" id="description" name="description" />
+                    <input type="text" class="form-control" id="description" name="description" required />
 
                     <label for="location" class="form-label">Location</label>
-                    <input type="text" class="form-control" id="location" name="location" />
+                    <input type="text" class="form-control" id="location" name="location" required/>
 
                     <label for="image" class="form-label">Image</label>
-                    <input type="file" class="form-control" id="image" name="image" />
+                    <input type="file" class="form-control" id="image" name="image" required/>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
