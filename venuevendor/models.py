@@ -3,6 +3,7 @@ import uuid
 from django.contrib import admin
 from django.contrib.auth.models import AbstractUser
 from django.utils.timezone import now
+from django.conf import settings
 import os
 # Create your models here.
 
@@ -41,9 +42,10 @@ class Item(models.Model):
     status = models.CharField(max_length=50, choices = STATUS)
     description = models.TextField(max_length=200)
     pub_date = models.DateTimeField("Date Published", default=now)
-    lender = models.ForeignKey(CustomUser, on_delete=models.CASCADE, null=False, related_name="lender")
+    lender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=False, related_name="lender")
     borrower = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, related_name= "borrower")
     location = models.CharField(max_length=150, null=True)
+    image = models.ImageField(null=False, blank=True, upload_to="media/ItemImages")
     
 
     @admin.display(
@@ -52,27 +54,33 @@ class Item(models.Model):
     def __str__(self):
         return self.title
 
-    def getItemImage(self):
-        if self.item_image and self.item_image.image:
-            return self.item_image.image.url
-        else:
-            return f"https://{os.environ.get('AWS_S3_CUSTOM_DOMAIN')}/media/ItemImages/placeholder-image.jpg"
-class ItemImage(models.Model):
-    image = models.ImageField(null=True, blank=True, upload_to="ItemImages")
-    item = models.OneToOneField("Item", max_length=100, on_delete=models.CASCADE, related_name="item_image")
+    def sanitized_image_url(self):
+        if self.image and self.image.url.startswith("https//"):
+            return self.image.url.replace("https//", "https://")
+        return self.image.url
 
-    def get_image_url(self):
-        if self.image:
-            url = self.image.url
-            # Ensure the colon is always added after https
-            if url.startswith("https//"):
-                url = url.replace("https//", "https://")
-            return url
-        return "https://via.placeholder.com/150"
+    # def getItemImage(self):
+    #     if self.item_image and self.item_image.image:
+    #         return self.item_image.image.url
+    #     else:
+    #         return f"https://{os.environ.get('AWS_S3_CUSTOM_DOMAIN')}/media/ItemImages/placeholder-image.jpg"
+# class ItemImage(models.Model):
+#     image = models.ImageField(null=True, blank=True, upload_to="ItemImages")
+#     item = models.OneToOneField("Item", max_length=100, on_delete=models.CASCADE, related_name="item_image")
+#
+#     def get_image_url(self):
+#         if self.image:
+#             url = self.image.url
+#             # Ensure the colon is always added after https
+#             if url.startswith("https//"):
+#                 url = url.replace("https//", "https://")
+#             return url
+#         return "https://via.placeholder.com/150"
     
 class Profile(models.Model):
+    id = models.BigAutoField(primary_key=True)
     profile_pic = models.ImageField(null=True, blank=True, upload_to="media/")
-    user = models.OneToOneField(CustomUser, max_length=100, on_delete=models.CASCADE)
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, max_length=100, on_delete=models.CASCADE)
 
     def __str__(self):
         return self.user.username

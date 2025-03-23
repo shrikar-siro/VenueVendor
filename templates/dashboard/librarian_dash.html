@@ -12,6 +12,20 @@
       integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
       crossorigin="anonymous"
     />
+      <style>
+          .card{
+              max-width: 25rem;
+              transition: all 0.1s;
+          }
+          .card:hover{
+              outline: 1px solid grey;
+              cursor: pointer;
+          }
+          .img{
+              object-fit: cover;
+          }
+
+      </style>
   </head>
 
 <body>
@@ -27,13 +41,14 @@
             onclick="window.location.href = '{% url 'venuevendor:login' %}';">Login</button>
           <button type="button" class="btn btn-outline-danger me-2" onclick="window.location.href = '/admin';">Admin
             Login</button>
-          <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#addImageModal">
-            Add Image to Item
-        </button>
-        </div>
-      </nav>
-    </div>
-    <div class="container-fluid mx-auto my-auto d-flex justify-content-center">
+{#          <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#addImageModal">#}
+{#            Add Image to Item#}
+{#          </button>#}
+          <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#createItemModal">Create Item</button>
+      </div>
+    </nav>
+  </div>
+  <div class="container-fluid mx-auto my-auto d-flex justify-content-center">
       <div class="align-self center justify-content-center text-center">
         {% if request.user.is_authenticated %}
         <p class="h4 mt-3 mb-3 mx-auto">
@@ -44,7 +59,7 @@
         <!--button is treated as text, so we should add text-center command to it for centering.-->
         <form method="post" action="{% url 'account_logout' %}">
           {% csrf_token %}
-          <button class="btn btn-outline-secondary p-2" type="submit">
+          <button class="btn btn-outline-primary p-2" type="submit">
             Log out
           </button>
         </form>
@@ -52,107 +67,186 @@
         <p class="h2 mt-3 mb-3 mx-auto">Please Login.</p>
         {% endif %}
       </div>
-    </div>
-    <!-- Modal for Uploading Image -->
-    <div class="modal fade" id="addImageModal" tabindex="-1" aria-labelledby="addImageModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="addImageModalLabel">Upload Item Image</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+  </div>
+    <div class="modal" tabindex="-1" id="createItemModal" aria-labelledby="createItemModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Create an Item</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <form method = "POST" enctype="multipart/form-data" action = "{% url 'venuevendor:dash' %}" id = "createItemForm">
+                {% csrf_token %}
+                <div class = "mb-3">
+                    <label for="title" class="form-label">Title</label>
+                    <input type="text" class="form-control" id="title" name="title" required/>
+
+                    <label for="description" class="form-label">Description</label>
+                    <input type="text" class="form-control" id="description" name="description" required />
+
+                    <label for="location" class="form-label">Location</label>
+                    <input type="text" class="form-control" id="location" name="location" required/>
+
+                    <label for="image" class="form-label">Image</label>
+                    <input type="file" class="form-control" id="image" name="image" required/>
                 </div>
-                <div class="modal-body">
-                    <form id="imageUploadForm" enctype="multipart/form-data">
-                        <div class="mb-3">
-                            <label for="itemIdentifier" class="form-label">Item Identifier</label>
-                            <input type="text" class="form-control" id="itemIdentifier" placeholder="Enter Item ID">
-                        </div>
-                        <div class="mb-3">
-                            <label for="itemImage" class="form-label">Select Image</label>
-                            <input type="file" class="form-control" id="itemImage" accept="image/*">
-                        </div>
-                        <button type="submit" class="btn btn-success">Upload</button>
-                    </form>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Create</button>
                 </div>
-            </div>
+            </form>
+          </div>
         </div>
+      </div>
     </div>
+    <script>
+        async function handleItemSubmission(event) {
+            event.preventDefault();
+            const form = event.target;
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            const formData = new FormData(form); //create form data object to get inputs.
+            try{
+                const response = await fetch("{% url 'venuevendor:add_item'%}", {
+                    method: "POST",
+                    headers: {
+                        'X-CSRFToken': csrfToken, //get csrf token from django.
+                    },
+                    body: formData
+                })
+                if(response.ok){
+                    const data = await response.json();
+                    console.log("Image URL:", data.image_url);
+                    //check if data is good - if so, get the data and then reload appropriately.
+                    if(data.success) {
+                        const itemList = document.getElementById("itemList");
+                        // display the items correctly.
+                        const newItem = document.createElement("div");
+                        newItem.classList.add("card", "h-100", "mb-3");
+                        newItem.innerHTML = `
+                            <img src = "${data.image_url}" class = "card-img-top" alt = "Item Image">
+                            <div class="card-body">
+                                <h5 class="card-title text-center">${data.title}</h5>
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item"><strong>Description:</strong> ${data.description}</li>
+                                    <li class="list-group-item"><strong>Status:</strong> ${data.status}</li>
+                                    <li class="list-group-item"><strong>Lender:</strong> ${data.lender.username}</li>
+                                </ul>
+                            </div>`;
+                        itemList.prepend(newItem);
+
+                    }else{
+                        alert("Error. Failed to create item.");
+                    }
+                }else{
+                    alert("Error. Failed to submit item.");
+                }
+
+            }catch (error){
+                console.error(error);
+            }
+        }
+
+        //call the function here after submitting form.
+        document.getElementById("createItemForm").addEventListener("submit", handleItemSubmission);
+    </script>
+
+    <!-- Modal for Uploading Image -->
+{#    <div class="modal fade" id="addImageModal" tabindex="-1" aria-labelledby="addImageModalLabel" aria-hidden="true">#}
+{#        <div class="modal-dialog">#}
+{#            <div class="modal-content">#}
+{#                <div class="modal-header">#}
+{#                    <h5 class="modal-title" id="addImageModalLabel">Create an Item</h5>#}
+{#                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>#}
+{#                </div>#}
+{#                <div class="modal-body">#}
+{#                    <form id="imageUploadForm" enctype="multipart/form-data">#}
+{#                        <div class="mb-3">#}
+{#                            <label for="itemIdentifier" class="form-label">Item Identifier</label>#}
+{#                            <input type="text" class="form-control" id="itemIdentifier" placeholder="Enter Item ID">#}
+{#                        </div>#}
+{#                        <div class="mb-3">#}
+{#                            <label for="itemImage" class="form-label">Select Image</label>#}
+{#                            <input type="file" class="form-control" id="itemImage" accept="image/*">#}
+{#                        </div>#}
+{#                        <button type="submit" class="btn btn-success">Upload</button>#}
+{#                    </form>#}
+{#                </div>#}
+{#            </div>#}
+{#        </div>#}
+{#    </div>#}
+
+  <!-- Item Form Modal: -->
+
     
     <script>
-      function getCookie(name) {
-          let cookieValue = null;
-          if (document.cookie && document.cookie !== '') {
-              const cookies = document.cookie.split(';');
-              for (let i = 0; i < cookies.length; i++) {
-                  const cookie = cookies[i].trim();
-                  if (cookie.startsWith(name + '=')) {
-                      cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                      break;
-                  }
-              }
-          }
-          return cookieValue;
-      }
-
-      document.getElementById("imageUploadForm").addEventListener("submit", function(event) {
-      event.preventDefault();
-      const identifier = document.getElementById("itemIdentifier").value;
-      const image = document.getElementById("itemImage").files[0];
-
-      if (!identifier || !image) {
-          alert("Please enter an item identifier and select an image.");
-          return;
-      }
-
-      const formData = new FormData();
-      formData.append("identifier", identifier);
-      formData.append("image", image);
-
-      fetch('/upload-image/', {
-          method: "POST",
-          body: formData,
-          headers: {
-              "X-CSRFToken": getCookie("csrftoken")  // <span style="color:red;">Now `getCookie` is properly defined!</span>
-          }
-      })
-      .then(response => response.json())
-      .then(data => {
-          if (data.image_url) {
-              alert("Image uploaded successfully!");
-              // Update the image on the page without reloading
-              let imgElement = document.querySelector(`img[data-item-id="${identifier}"]`);
-              if (imgElement) {
-                  imgElement.src = data.image_url;
-              } else {
-                  location.reload();  // Fallback: Reload if image is missing
-              }
-          } else {
-              alert("Error: " + data.error);
-          }
-      })
-      .catch(error => console.error("Error:", error));
-  });
+  {#    function getCookie(name) {#}
+  {#        let cookieValue = null;#}
+  {#        if (document.cookie && document.cookie !== '') {#}
+  {#            const cookies = document.cookie.split(';');#}
+  {#            for (let i = 0; i < cookies.length; i++) {#}
+  {#                const cookie = cookies[i].trim();#}
+  {#                if (cookie.startsWith(name + '=')) {#}
+  {#                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));#}
+  {#                    break;#}
+  {#                }#}
+  {#            }#}
+  {#        }#}
+  {#        return cookieValue;#}
+  {#    }#}
+  {##}
+  {#    document.getElementById("imageUploadForm").addEventListener("submit", function(event) {#}
+  {#    event.preventDefault();#}
+  {#    const identifier = document.getElementById("itemIdentifier").value;#}
+  {#    const image = document.getElementById("itemImage").files[0];#}
+  {##}
+  {#    if (!identifier || !image) {#}
+  {#        alert("Please enter an item identifier and select an image.");#}
+  {#        return;#}
+  {#    }#}
+  {##}
+  {#    const formData = new FormData();#}
+  {#    formData.append("identifier", identifier);#}
+  {#    formData.append("image", image);#}
+  {##}
+  {#    fetch('/upload-image/', {#}
+  {#        method: "POST",#}
+  {#        body: formData,#}
+  {#        headers: {#}
+  {#            "X-CSRFToken": getCookie("csrftoken")  // <span style="color:red;">Now `getCookie` is properly defined!</span>#}
+  {#        }#}
+  {#    })#}
+  {#    .then(response => response.json())#}
+  {#    .then(data => {#}
+  {#        if (data.image_url) {#}
+  {#            alert("Image uploaded successfully!");#}
+  {#            // Update the image on the page without reloading#}
+  {#            let imgElement = document.querySelector(`img[data-item-id="${identifier}"]`);#}
+  {#            if (imgElement) {#}
+  {#                imgElement.src = data.image_url;#}
+  {#            } else {#}
+  {#                location.reload();  // Fallback: Reload if image is missing#}
+  {#            }#}
+  {#        } else {#}
+  {#            alert("Error: " + data.error);#}
+  {#        }#}
+  {#    })#}
+  {#    .catch(error => console.error("Error:", error));#}
+  {#  ); #}
       </script>
-      
 
-    <p class="h5 mt-5 mb-3 text-center">Some Items:</p>
     <!--add the items display code here.-->
     
     {% if item_list %}
-    <div class="container-fluid w-75 mt-4">
-      <div class="mx-auto row row-cols-1 row-cols-md-3 gap-2">
+    <div class="container-fluid w-75 mt-4" id = "itemList">
+      <div class="mx-auto row row-gap-4 mb-3">
         {% for item in item_list %}
-        <div class="col">
+        <div class="col-4 col-gap-2">
             <div class="card h-100">
-                {% if item.item_image and item.item_image.image %}
-                  <img src="{{ item.item_image.get_image_url }}" class="card-img-top" alt="Item Image" data-item-id="{{ item.identifier }}">
-                {% else %}
-                  <img src="https://via.placeholder.com/150" class="card-img-top" alt="No Image Available" data-item-id="{{ item.identifier }}">
-                {% endif %}
+                <img src = "{{item.sanitized_image_url}}" class = "card-img-top img" alt = "Item Image">
                 <div class="card-body">
                     <h5 class="card-title text-center">{{ item.title }}</h5>
                     <ul class="list-group list-group-flush">
-                        <li class="list-group-item"><strong>ID:</strong> {{ item.identifier }}</li>
                         <li class="list-group-item"><strong>Description:</strong> {{ item.description }}</li>
                         <li class="list-group-item"><strong>Status:</strong> {{ item.status }}</li>
                         <li class="list-group-item"><strong>Lender:</strong> {{ item.lender.username }}</li>

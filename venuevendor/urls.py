@@ -2,7 +2,8 @@ from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
 from . import views
-from venuevendor.views import upload_item_image
+# from venuevendor.views import upload_item_image
+from venuevendor.views import itemFormView
 
 app_name = "venuevendor"
 urlpatterns = [
@@ -10,8 +11,9 @@ urlpatterns = [
     path("dashboard/", views.dashboardview, name="dash"),
     path("setup/", views.setupview, name="setup"),
     path("login/", views.login_view, name = "login"),
-    path("ProfilePicUpload/", views.ProfilePictureView, name="profilepic"),
-    path("upload-image/", upload_item_image, name="upload-image"),
+    path("addProfilePic/", views.ProfilePictureView, name="add_profile_pic"),
+    # path("upload-image/", upload_item_image, name="upload-image"),
+    path("addItem/", views.itemFormView, name="add_item")
 
 ]
 
