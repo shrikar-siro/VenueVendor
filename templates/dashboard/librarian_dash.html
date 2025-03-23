@@ -24,6 +24,13 @@
           .img{
               object-fit: cover;
           }
+          .profile-picture-circle img {
+              height: 40px;
+              width: 40px;
+              border-radius: 50%;
+              display: block;
+              margin: 10px;
+          }
 
       </style>
   </head>
@@ -45,6 +52,9 @@
 {#            Add Image to Item#}
 {#          </button>#}
           <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#createItemModal">Create Item</button>
+          <div class = "profile-picture-circle">
+              <img src = "https://swe-project-a-16-bucket.s3.us-east-2.amazonaws.com/media/defaultProfilePicture.jpg" class = "img" alt = "Profile Picture">
+          </div>
       </div>
     </nav>
   </div>

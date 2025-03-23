@@ -23,7 +23,7 @@ def dashboardview(request):
     profile_pic = None
     if Profile.objects.filter(user=request.user).exists():
         profile = Profile.objects.get(user=request.user)
-        if profile.profile_pic:
+        if profile and profile.profile_pic:
             profile_pic = profile.profile_pic.url
             if profile_pic.startswith("https//"):
                 profile_pic = profile_pic.replace("https//", "https://")
