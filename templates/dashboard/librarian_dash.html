@@ -12,6 +12,20 @@
       integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
       crossorigin="anonymous"
     />
+      <style>
+          .card{
+              max-width: 25rem;
+              transition: all 0.1s;
+          }
+          .card:hover{
+              outline: 1px solid grey;
+              cursor: pointer;
+          }
+          .img{
+              object-fit: cover;
+          }
+
+      </style>
   </head>
 
 <body>
@@ -27,9 +41,9 @@
             onclick="window.location.href = '{% url 'venuevendor:login' %}';">Login</button>
           <button type="button" class="btn btn-outline-danger me-2" onclick="window.location.href = '/admin';">Admin
             Login</button>
-          <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#addImageModal">
-            Add Image to Item
-          </button>
+{#          <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#addImageModal">#}
+{#            Add Image to Item#}
+{#          </button>#}
           <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#createItemModal">Create Item</button>
       </div>
     </nav>
@@ -102,8 +116,7 @@
                 })
                 if(response.ok){
                     const data = await response.json();
-                    console.log(data);
-                    console.log(data.image_url)
+                    console.log("Image URL:", data.image_url);
                     //check if data is good - if so, get the data and then reload appropriately.
                     if(data.success) {
                         const itemList = document.getElementById("itemList");
@@ -226,11 +239,11 @@
     
     {% if item_list %}
     <div class="container-fluid w-75 mt-4" id = "itemList">
-      <div class="mx-auto row row-cols-1 row-cols-md-3 gap-2">
+      <div class="mx-auto row row-gap-4 mb-3">
         {% for item in item_list %}
-        <div class="col">
+        <div class="col-4 col-gap-2">
             <div class="card h-100">
-                <img src = "{{item.image.url}}" class = "card-img-top" alt = "Item Image">
+                <img src = "{{item.sanitized_image_url}}" class = "card-img-top img" alt = "Item Image">
                 <div class="card-body">
                     <h5 class="card-title text-center">{{ item.title }}</h5>
                     <ul class="list-group list-group-flush">

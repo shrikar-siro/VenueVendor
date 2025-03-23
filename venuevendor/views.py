@@ -20,7 +20,16 @@ def login_view(request):
 def dashboardview(request):
     # item_list = Item.objects.order_by("-pub_date")
     item_list = Item.objects.all()
-    context = {"item_list":item_list}
+    profile_pic = None
+    profile = Profile.objects.get(user=request.user)
+    if profile and profile.profile_pic:
+        profile_pic = profile.profile_pic.url
+        if profile_pic.startswith("https//"):
+            profile_pic = profile_pic.replace("https//", "https://")
+    context = {
+        "item_list":item_list,
+        "profile_pic_link":profile_pic
+    }
     if not request.user.has_setup:
         return HttpResponseRedirect(reverse('venuevendor:setup'))
     if request.user.is_librarian:
@@ -95,14 +104,30 @@ def ProfilePictureView(request):
 
         form = ProfilePictureForm(request.POST, request.FILES, instance=profile)
         if form.is_valid():
-            form.save()
-            return HttpResponseRedirect(reverse("venuevendor:dash"))
+            userProfile = form.save(commit=False)
+            userProfile.save()
+            print(userProfile.profile_pic.url)
+            userProfileURL = userProfile.profile_pic.url
+            if userProfileURL.startswith("https//"):
+                userProfileURL = userProfileURL.replace("https//", "https://")
+
+            return JsonResponse({
+                "success":True,
+                "message":"Profile picture updated successfully",
+                "profile_pic_url":userProfileURL,
+                "username": request.user.username,
+            }, status=200)
         else:
-            print(request.FILES)
-            print(form.errors)
+            return JsonResponse({
+                'success': False,
+                'errors': form.errors,
+            }, status=400)
     else:
         form = ProfilePictureForm(instance=profile)
-    return render(request, "ProfilePicUpload/picture_upload.html", {"form":form})
+    return JsonResponse({
+        'success': False,
+        'errors': 'Invalid request',
+    }, status=400)
 
 def itemFormView(request):
     if request.method == 'POST':
@@ -123,6 +148,7 @@ def itemFormView(request):
                 'description':item.description,
                 'location':item.location,
                 'image_url':item_url,
+                'status':item.status,
                 # lender is a json object, so when we get the json response, we can do response.lender.username or data.lender.username
                 'lender': {
                     'username': item.lender.username,

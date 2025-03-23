@@ -54,6 +54,11 @@ class Item(models.Model):
     def __str__(self):
         return self.title
 
+    def sanitized_image_url(self):
+        if self.image and self.image.url.startswith("https//"):
+            return self.image.url.replace("https//", "https://")
+        return self.image.url
+
     # def getItemImage(self):
     #     if self.item_image and self.item_image.image:
     #         return self.item_image.image.url
@@ -73,8 +78,9 @@ class Item(models.Model):
 #         return "https://via.placeholder.com/150"
     
 class Profile(models.Model):
+    id = models.BigAutoField(primary_key=True)
     profile_pic = models.ImageField(null=True, blank=True, upload_to="media/")
-    user = models.OneToOneField(CustomUser, max_length=100, on_delete=models.CASCADE)
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, max_length=100, on_delete=models.CASCADE)
 
     def __str__(self):
         return self.user.username
