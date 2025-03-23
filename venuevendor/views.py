@@ -21,11 +21,12 @@ def dashboardview(request):
     # item_list = Item.objects.order_by("-pub_date")
     item_list = Item.objects.all()
     profile_pic = None
-    profile = Profile.objects.get(user=request.user)
-    if profile and profile.profile_pic:
-        profile_pic = profile.profile_pic.url
-        if profile_pic.startswith("https//"):
-            profile_pic = profile_pic.replace("https//", "https://")
+    if Profile.objects.filter(user=request.user).exists():
+        profile = Profile.objects.get(user=request.user)
+        if profile and profile.profile_pic:
+            profile_pic = profile.profile_pic.url
+            if profile_pic.startswith("https//"):
+                profile_pic = profile_pic.replace("https//", "https://")
     context = {
         "item_list":item_list,
         "profile_pic_link":profile_pic
