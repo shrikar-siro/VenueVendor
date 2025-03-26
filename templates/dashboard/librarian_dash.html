@@ -36,6 +36,7 @@
   </head>
 
 <body>
+  <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
     integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
     crossorigin="anonymous"></script>
@@ -48,16 +49,14 @@
             onclick="window.location.href = '{% url 'venuevendor:login' %}';">Login</button>
           <button type="button" class="btn btn-outline-danger me-2" onclick="window.location.href = '/admin';">Admin
             Login</button>
-{#          <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#addImageModal">#}
-{#            Add Image to Item#}
-{#          </button>#}
           <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#createItemModal">Create Item</button>
+          <button class="btn btn-outline-success me-2" data-bs-toggle="modal" data-bs-target="#collectionModal">Create Collection</button>          
           <div class = "profile-picture-circle">
               <img src = "https://swe-project-a-16-bucket.s3.us-east-2.amazonaws.com/media/defaultProfilePicture.jpg" class = "img" alt = "Profile Picture">
           </div>
       </div>
     </nav>
-  </div>
+  </div>  
   <div class="container-fluid mx-auto my-auto d-flex justify-content-center">
       <div class="align-self center justify-content-center text-center">
         {% if request.user.is_authenticated %}
@@ -110,6 +109,58 @@
         </div>
       </div>
     </div>
+
+    <!-- Collection Modal -->
+    <div class="modal fade" id="collectionModal" tabindex="-1" aria-labelledby="collectionModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="collectionModalLabel">Create New Collection</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body" id="collection-modal-body">
+          </div>
+        </div>
+      </div>
+    </div>
+  
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const modalBody = document.getElementById("collection-modal-body");
+        $('#collectionModal').on('show.bs.modal', function () {
+          fetch("{% url 'venuevendor:create_collection' %}")
+            .then(res => res.text())
+            .then(html => {
+              modalBody.innerHTML = html;
+  
+              // Initialize Select2
+              $('select[multiple]').select2({
+                placeholder: "Select items for this collection",
+                width: '100%',
+              });
+  
+              const form = document.getElementById("collectionForm");
+              form.addEventListener("submit", function (e) {
+                e.preventDefault();
+                const formData = new FormData(form);
+                fetch("{% url 'venuevendor:create_collection' %}", {
+                  method: "POST",
+                  body: formData,
+                })
+                  .then(res => res.json())
+                  .then(data => {
+                    if (data.success) {
+                      alert("Collection created!");
+                      location.reload();
+                    } else {
+                      alert("Error: " + JSON.stringify(data.errors));
+                    }
+                  });
+              });
+            });
+        });
+      });
+    </script>
     <script>
         async function handleItemSubmission(event) {
             event.preventDefault();
@@ -161,88 +212,7 @@
         document.getElementById("createItemForm").addEventListener("submit", handleItemSubmission);
     </script>
 
-    <!-- Modal for Uploading Image -->
-{#    <div class="modal fade" id="addImageModal" tabindex="-1" aria-labelledby="addImageModalLabel" aria-hidden="true">#}
-{#        <div class="modal-dialog">#}
-{#            <div class="modal-content">#}
-{#                <div class="modal-header">#}
-{#                    <h5 class="modal-title" id="addImageModalLabel">Create an Item</h5>#}
-{#                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>#}
-{#                </div>#}
-{#                <div class="modal-body">#}
-{#                    <form id="imageUploadForm" enctype="multipart/form-data">#}
-{#                        <div class="mb-3">#}
-{#                            <label for="itemIdentifier" class="form-label">Item Identifier</label>#}
-{#                            <input type="text" class="form-control" id="itemIdentifier" placeholder="Enter Item ID">#}
-{#                        </div>#}
-{#                        <div class="mb-3">#}
-{#                            <label for="itemImage" class="form-label">Select Image</label>#}
-{#                            <input type="file" class="form-control" id="itemImage" accept="image/*">#}
-{#                        </div>#}
-{#                        <button type="submit" class="btn btn-success">Upload</button>#}
-{#                    </form>#}
-{#                </div>#}
-{#            </div>#}
-{#        </div>#}
-{#    </div>#}
-
-  <!-- Item Form Modal: -->
-
-    
-    <script>
-  {#    function getCookie(name) {#}
-  {#        let cookieValue = null;#}
-  {#        if (document.cookie && document.cookie !== '') {#}
-  {#            const cookies = document.cookie.split(';');#}
-  {#            for (let i = 0; i < cookies.length; i++) {#}
-  {#                const cookie = cookies[i].trim();#}
-  {#                if (cookie.startsWith(name + '=')) {#}
-  {#                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));#}
-  {#                    break;#}
-  {#                }#}
-  {#            }#}
-  {#        }#}
-  {#        return cookieValue;#}
-  {#    }#}
-  {##}
-  {#    document.getElementById("imageUploadForm").addEventListener("submit", function(event) {#}
-  {#    event.preventDefault();#}
-  {#    const identifier = document.getElementById("itemIdentifier").value;#}
-  {#    const image = document.getElementById("itemImage").files[0];#}
-  {##}
-  {#    if (!identifier || !image) {#}
-  {#        alert("Please enter an item identifier and select an image.");#}
-  {#        return;#}
-  {#    }#}
-  {##}
-  {#    const formData = new FormData();#}
-  {#    formData.append("identifier", identifier);#}
-  {#    formData.append("image", image);#}
-  {##}
-  {#    fetch('/upload-image/', {#}
-  {#        method: "POST",#}
-  {#        body: formData,#}
-  {#        headers: {#}
-  {#            "X-CSRFToken": getCookie("csrftoken")  // <span style="color:red;">Now `getCookie` is properly defined!</span>#}
-  {#        }#}
-  {#    })#}
-  {#    .then(response => response.json())#}
-  {#    .then(data => {#}
-  {#        if (data.image_url) {#}
-  {#            alert("Image uploaded successfully!");#}
-  {#            // Update the image on the page without reloading#}
-  {#            let imgElement = document.querySelector(`img[data-item-id="${identifier}"]`);#}
-  {#            if (imgElement) {#}
-  {#                imgElement.src = data.image_url;#}
-  {#            } else {#}
-  {#                location.reload();  // Fallback: Reload if image is missing#}
-  {#            }#}
-  {#        } else {#}
-  {#            alert("Error: " + data.error);#}
-  {#        }#}
-  {#    })#}
-  {#    .catch(error => console.error("Error:", error));#}
-  {#  ); #}
+  <script>
       </script>
 
     <!--add the items display code here.-->
