@@ -95,6 +95,10 @@
   </div>
 </div>
 
+    <div class="container-fluid w-75 mt-4">
+      <h1>Items</h1>
+    </div>
+
 {% if item_list %}
     <div class="container-fluid w-75 mt-4" id = "itemList">
       <div class="mx-auto row row-gap-4 mb-3">
@@ -121,6 +125,38 @@
     {% else %}
     <p class="h3 text-center">No items are available at this time.</p>
     {% endif %}
+
+    <br></br>
+    <hr>
+
+    <div class="container-fluid w-75 mt-4">
+      <h1>Collections</h1>
+    </div>
+
+    {% if collection_list %}
+    <div class="container-fluid w-75 mt-4" id = "collectionList">
+      <div class="mx-auto row row-gap-4 mb-3">
+        {% for collection in collection_list %}
+        <div class="col-4 col-gap-2">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-center">{{ collection.title }}</h5>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item"><strong>Description:</strong> {{ collection.description }}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        
+                
+        
+      </div>
+    </div>
+    {% else %}
+    <p class="h3 text-center">No collections are available at this time.</p>
+    {% endif %}
+    <br></br>
 
 </body>
 

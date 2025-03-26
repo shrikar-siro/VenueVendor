@@ -2,7 +2,7 @@ from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
 
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, reverse
-from venuevendor.models import CustomUser, Item, Profile
+from venuevendor.models import Collection, CustomUser, Item, Profile
 from .forms import SetupForm, ProfilePictureForm, ItemForm
 from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
@@ -19,7 +19,14 @@ def login_view(request):
 @login_required
 def dashboardview(request):
     # item_list = Item.objects.order_by("-pub_date")
-    item_list = Item.objects.all()
+    item_list = Item.objects.all() # TODO: collection permissions should change this?
+
+    collection_list = None
+    if request.user.is_librarian:
+        collection_list = Collection.objects.all()
+    else:
+        collection_list = Collection.objects.filter(is_public=True)
+
     profile_pic = None
     if Profile.objects.filter(user=request.user).exists():
         profile = Profile.objects.get(user=request.user)
@@ -29,6 +36,7 @@ def dashboardview(request):
                 profile_pic = profile_pic.replace("https//", "https://")
     context = {
         "item_list":item_list,
+        "collection_list":collection_list,
         "profile_pic_link":profile_pic
     }
     if not request.user.has_setup:
@@ -41,7 +49,9 @@ def dashboardview(request):
 def homeview(request):
     #we can set up the items here - but only show the most recent ones.
     item_list = Item.objects.order_by("-pub_date")[:3]
-    context = {"item_list":item_list}
+    collection_list = Collection.objects.filter(is_public=True).order_by("-pub_date")[:3] 
+    context = {"item_list":item_list,
+               "collection_list":collection_list}
     return render(request, "venuevendor/home.html", context)
 
 def setupview(request):

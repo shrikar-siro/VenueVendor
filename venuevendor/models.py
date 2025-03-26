@@ -92,9 +92,9 @@ class Collection(models.Model):
     title = models.CharField(max_length=100)
     description = models.TextField(max_length=200)
     pub_date = models.DateTimeField("Date Published", default=now)
-    items = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="collections")
+    items = models.ManyToManyField(Item, related_name="collections")
     is_public = models.BooleanField(default=True)
-    creator = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    creator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
 
 
 
