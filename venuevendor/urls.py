@@ -15,6 +15,7 @@ urlpatterns = [
     # path("upload-image/", upload_item_image, name="upload-image"),
     path("addItem/", views.itemFormView, name="add_item"),
     path("search/", views.searchView, name="search_view"),
+    path("item/<uuid:id>", views.itemView, name="view_item"),
 
 ]
 
