@@ -125,41 +125,53 @@
     </div>
   
     <script>
-      document.addEventListener("DOMContentLoaded", function () {
-        const modalBody = document.getElementById("collection-modal-body");
-        $('#collectionModal').on('show.bs.modal', function () {
-          fetch("{% url 'venuevendor:create_collection' %}")
-            .then(res => res.text())
-            .then(html => {
-              modalBody.innerHTML = html;
-  
-              // Initialize Select2
-              $('select[multiple]').select2({
-                placeholder: "Select items for this collection",
-                width: '100%',
-              });
-  
-              const form = document.getElementById("collectionForm");
-              form.addEventListener("submit", function (e) {
-                e.preventDefault();
-                const formData = new FormData(form);
-                fetch("{% url 'venuevendor:create_collection' %}", {
-                  method: "POST",
-                  body: formData,
-                })
-                  .then(res => res.json())
-                  .then(data => {
-                    if (data.success) {
-                      alert("Collection created!");
-                      location.reload();
-                    } else {
-                      alert("Error: " + JSON.stringify(data.errors));
-                    }
-                  });
-              });
+    async function handleCollectionModalLoad() {
+      const modal = document.getElementById("collectionModal");
+      const modalBody = document.getElementById("collection-modal-body");
+
+      if (!modal || !modalBody) return;
+
+      modal.addEventListener("show.bs.modal", async function () {
+        try {
+          const response = await fetch("{% url 'venuevendor:create_collection' %}");
+          const html = await response.text();
+          modalBody.innerHTML = html;
+
+          $('select[multiple]').select2({
+            placeholder: "Select items for this collection",
+            width: '100%',
+          });
+
+          const form = document.getElementById("collectionForm");
+          if (!form) return;
+
+          form.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const formData = new FormData(form);
+            const res = await fetch("{% url 'venuevendor:create_collection' %}", {
+              method: "POST",
+              body: formData,
             });
-        });
+
+            const data = await res.json();
+            if (data.success) {
+              console.log("Collection created:", data.collection);
+              alert("Collection created!");
+              location.reload();
+            } else {
+              console.error("Error creating collection:", data.errors);
+              alert("Error: " + JSON.stringify(data.errors));
+            }
+          });
+        } catch (err) {
+          console.error("Failed to load collection modal:", err);
+        }
       });
+    }
+
+    handleCollectionModalLoad();
+
+
     </script>
     <script>
         async function handleItemSubmission(event) {
