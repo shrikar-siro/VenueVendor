@@ -1,8 +1,5 @@
-<<<<<<< HEAD
 from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
 from django.db.models import Q
-=======
->>>>>>> item_view
 
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseRedirect, JsonResponse, HttpResponse
