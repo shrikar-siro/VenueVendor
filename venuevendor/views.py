@@ -167,3 +167,5 @@ def itemFormView(request):
         'errors': 'Invalid request',
     }, status=400)
 
+def itemView(request): 
+    pass
