@@ -1,4 +1,5 @@
 from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
+from django.db.models import Q
 
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, reverse
@@ -167,3 +168,12 @@ def itemFormView(request):
         'errors': 'Invalid request',
     }, status=400)
 
+def searchView(request):
+    query = request.GET.get('q', '')
+    items = Item.objects.filter(Q(title__icontains=query) | Q(description__icontains=query) ) if query else Item.objects.all()
+    context = {
+        'items': items,
+        'query': query,
+    }
+
+    return render(request, "venuevendor/search.html", context)
