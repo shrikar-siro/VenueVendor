@@ -1,13 +1,13 @@
-from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
-
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponseRedirect, JsonResponse, HttpResponse
 from django.shortcuts import render, reverse
 from venuevendor.models import Collection, CustomUser, Item, Profile
 from .forms import SetupForm, ProfilePictureForm, ItemForm
 from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
+from uuid import UUID
 
-import os
+from .forms import ItemForm, ProfilePictureForm, SetupForm
 
 # Create your views here.
 
@@ -177,3 +177,7 @@ def itemFormView(request):
         'errors': 'Invalid request',
     }, status=400)
 
+def itemView(request, id: UUID): 
+    item = Item.objects.get(identifier=id)
+    return render(request, 'venuevendor/item_view.html', {'item': item})
+    
