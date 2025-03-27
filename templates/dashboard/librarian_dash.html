@@ -256,7 +256,7 @@
       <div class="mx-auto row row-gap-4 mb-3">
         {% for item in item_list %}
         <div class="col-4 col-gap-2">
-            <div class="card h-100">
+            <div class="card h-100" onclick="window.location.href='{% url 'venuevendor:view_item' item.identifier %}'">
                 <img src = "{{item.sanitized_image_url}}" class = "card-img-top img" alt = "Item Image">
                 <div class="card-body">
                     <h5 class="card-title text-center">{{ item.title }}</h5>
@@ -290,7 +290,7 @@
       <div class="mx-auto row row-gap-4 mb-3">
         {% for collection in collection_list %}
         <div class="col-4 col-gap-2">
-            <div class="card h-100">
+            <div class="card h-100" onclick="window.location.href='{% url 'venuevendor:view_collection' collection.id %}'">
                 <div class="card-body">
                     <h5 class="card-title text-center">{{ collection.title }}</h5>
                     <ul class="list-group list-group-flush">

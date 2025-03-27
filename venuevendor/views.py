@@ -181,3 +181,7 @@ def itemView(request, id: UUID):
     item = Item.objects.get(identifier=id)
     return render(request, 'venuevendor/item_view.html', {'item': item})
     
+def collectionView(request, id): 
+    collection = Collection.objects.get(id=id)
+    item_list = collection.items.all()
+    return render(request, 'venuevendor/collection_view.html', {'collection': collection, 'item_list': item_list})
