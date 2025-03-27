@@ -14,15 +14,14 @@
     />
       <style>
           .card{
-              max-width: 25rem;
-              transition: all 0.1s;
+            transition: all 0.3s;
+          }
+          .card img{
+                height: 18rem;
           }
           .card:hover{
-              outline: 1px solid grey;
-              cursor: pointer;
-          }
-          .img{
-              object-fit: cover;
+                cursor: pointer;
+                transform: scale(1.02);
           }
           .profile-picture-circle img {
               height: 40px;
@@ -31,7 +30,6 @@
               display: block;
               margin: 10px;
           }
-
       </style>
   </head>
 
@@ -253,7 +251,7 @@
         {% for item in item_list %}
         <div class="col-4 col-gap-2">
             <div class="card h-100">
-                <img src = "{{item.sanitized_image_url}}" class = "card-img-top img" alt = "Item Image">
+                <img src = "{{item.sanitized_image_url}}" class = "card-img-top img" alt = "Item Image" onclick="window.location.href='{% url 'venuevendor:view_item' item.identifier %}'">
                 <div class="card-body">
                     <h5 class="card-title text-center">{{ item.title }}</h5>
                     <ul class="list-group list-group-flush">
