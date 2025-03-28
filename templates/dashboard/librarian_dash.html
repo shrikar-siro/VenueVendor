@@ -185,53 +185,53 @@
     </div>
 
 <script>
-async function handleCollectionSubmission(event) {
-  const form = event.target;
-  const formData = new FormData(form);
+    async function handleCollectionSubmission(event) {
+      const form = event.target;
+      const formData = new FormData(form);
 
-  try {
-    const response = await fetch(form.action, {
-      method: "POST",
-      body: formData,
-    });
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          body: formData,
+        });
 
-    const data = await response.json();
+        const data = await response.json();
 
-    if (data.success) {
-      console.log("Collection created:", data.collection);
-      location.reload(); // bring you back to dashboard
-    } else {
-      alert("Error: " + JSON.stringify(data.errors));
+        if (data.success) {
+          console.log("Collection created:", data.collection);
+          location.reload(); // bring you back to dashboard
+        } else {
+          alert("Error: " + JSON.stringify(data.errors));
+        }
+      } catch (err) {
+        alert("Unexpected error occurred.");
+      }
     }
-  } catch (err) {
-    alert("Unexpected error occurred.");
-  }
-}
 
-function setupCollectionModal() {
-  $('#collectionModal').on('shown.bs.modal', async function () {
-    const modalBody = document.getElementById("collection-modal-body");
-    const response = await fetch("{% url 'venuevendor:create_collection' %}");
-    const html = await response.text();
-    modalBody.innerHTML = html;
+    function setupCollectionModal() {
+      $('#collectionModal').on('shown.bs.modal', async function () {
+        const modalBody = document.getElementById("collection-modal-body");
+        const response = await fetch("{% url 'venuevendor:create_collection' %}");
+        const html = await response.text();
+        modalBody.innerHTML = html;
 
-    $('select[multiple]').select2({
-      placeholder: "Select items for this collection",
-      width: '100%',
+        $('select[multiple]').select2({
+          placeholder: "Select items for this collection",
+          width: '100%',
+        });
+
+      });
+    }
+
+    document.addEventListener("submit", function (event) {
+      const form = event.target;
+      if (form && form.id === "collectionForm") {
+        event.preventDefault();
+        handleCollectionSubmission(event);
+      }
     });
 
-  });
-}
-
-document.addEventListener("submit", function (event) {
-  const form = event.target;
-  if (form && form.id === "collectionForm") {
-    event.preventDefault(); 
-    handleCollectionSubmission(event);
-  }
-});
-
-setupCollectionModal();
+    setupCollectionModal();
 </script>
 
     <script>
