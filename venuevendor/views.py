@@ -146,3 +146,21 @@ def collectionView(request, id):
     collection = Collection.objects.get(id=id)
     item_list = collection.items.all()
     return render(request, 'venuevendor/collection_view.html', {'collection': collection, 'item_list': item_list})
+
+@login_required
+def create_collection(request):
+    if request.method == "POST":
+        form = CollectionForm(request.POST)
+        if form.is_valid():
+            collection = form.save(commit=False)
+            collection.creator = request.user
+            if not request.user.is_librarian:
+                collection.is_public = True
+            collection.save()
+            form.save_m2m()
+            return JsonResponse({"success": True, "message": "Collection created!"})
+        else:
+            return JsonResponse({"success": False, "errors": form.errors})
+    else:
+        form = CollectionForm()
+    return render(request, "dashboard/collection_modal.html", {"form": form})
