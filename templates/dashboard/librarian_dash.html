@@ -13,29 +13,81 @@
       crossorigin="anonymous"
     />
       <style>
-          .card{
-              max-width: 25rem;
-              transition: all 0.1s;
-          }
-          .card:hover{
-              outline: 1px solid grey;
-              cursor: pointer;
-          }
-          .img{
-              object-fit: cover;
-          }
-          .profile-picture-circle img {
-              height: 40px;
-              width: 40px;
-              border-radius: 50%;
-              display: block;
-              margin: 10px;
+          body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
           }
 
+        .navbar {
+          background-color: #f8f9fa;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 1rem;
+        }
+
+        .navbar-brand {
+          font-weight: bold;
+          color: #0d6efd;
+        }
+
+        .btn {
+          border-radius: 20px;
+        }
+
+        .profile-picture-circle img {
+          height: 40px;
+          width: 40px;
+          border-radius: 50%;
+          margin-left: 15px;
+          object-fit: cover;
+        }
+
+        .card {
+          transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+          border: none;
+          box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .card img{
+            height: 18rem;
+        }
+
+        .card:hover {
+          transform: translateY(-5px);
+          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-content {
+          border-radius: 10px;
+        }
+
+        #itemList {
+          animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+          from {
+            opacity: 0;
+            transform: translateY(10px);
+          }
+
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        .dropdown:hover > .dropdown-menu {
+            display: block;
+            margin: 0;
+        }
+        .logout-button{
+            border: none;
+            background-color: transparent;
+            color: black;
+        }
       </style>
   </head>
 
 <body>
+  <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
     integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
     crossorigin="anonymous"></script>
@@ -44,35 +96,42 @@
       <div class="container-fluid">
         <a class="navbar-brand" href="{% url 'venuevendor:home' %}">VenueVendor</a>
           <div class="ms-auto"></div>
-          <button type="button" class="btn btn-outline-primary me-2"
-            onclick="window.location.href = '{% url 'venuevendor:login' %}';">Login</button>
-          <button type="button" class="btn btn-outline-danger me-2" onclick="window.location.href = '/admin';">Admin
-            Login</button>
-{#          <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#addImageModal">#}
-{#            Add Image to Item#}
-{#          </button>#}
-          <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#createItemModal">Create Item</button>
-          <div class = "profile-picture-circle">
-              <img src = "https://swe-project-a-16-bucket.s3.us-east-2.amazonaws.com/media/defaultProfilePicture.jpg" class = "img" alt = "Profile Picture">
+{#          <button type="button" class="btn btn-outline-primary me-2"#}
+{#            onclick="window.location.href = '{% url 'venuevendor:login' %}';">Login</button>#}
+{#          <button type="button" class="btn btn-outline-danger me-2" onclick="window.location.href = '/admin';">Admin#}
+{#            Login</button>#}
+    {#          <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#addImageModal">#}
+    {#            Add Image to Item#}
+    {#          </button>#}
+{#          <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#createItemModal">Create Item</button>#}
+          <div class="dropdown">
+               <div class = "profile-picture-circle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img src = "https://swe-project-a-16-bucket.s3.us-east-2.amazonaws.com/media/defaultProfilePicture.jpg" class = "img" alt = "Profile Picture">
+               </div>
+              <ul class="dropdown-menu dropdown-menu-end">
+                  <li class = "dropdown-item" data-bs-toggle="modal" data-bs-target="#createItemModal">Create Item</li>
+                  <li class = "dropdown-item" data-bs-toggle="modal" data-bs-target="#collectionModal">Create Collection</li>
+                  <li class = "dropdown-item" onclick="window.location.href = '{% url 'venuevendor:login' %}';">Login</li>
+                  <li class = "dropdown-item" onclick="window.location.href = '/admin';">Admin Login</li>
+                  <li class = "dropdown-item">
+                      <form method="post" action="{% url 'account_logout' %}">
+                          {% csrf_token %}
+                          <button class = "m-0 p-0 logout-button" type="submit">
+                            Log out
+                          </button>
+                      </form>
+                  </li>
+               </ul>
           </div>
       </div>
     </nav>
-  </div>
+  </div>  
   <div class="container-fluid mx-auto my-auto d-flex justify-content-center">
       <div class="align-self center justify-content-center text-center">
         {% if request.user.is_authenticated %}
         <p class="h4 mt-3 mb-3 mx-auto">
           Welcome, {{request.user.username}}!
         </p>
-        <!--display the different venues that are lended/lending here maybe.-->
-
-        <!--button is treated as text, so we should add text-center command to it for centering.-->
-        <form method="post" action="{% url 'account_logout' %}">
-          {% csrf_token %}
-          <button class="btn btn-outline-primary p-2" type="submit">
-            Log out
-          </button>
-        </form>
         {% else %}
         <p class="h2 mt-3 mb-3 mx-auto">Please Login.</p>
         {% endif %}
@@ -110,6 +169,70 @@
         </div>
       </div>
     </div>
+
+    <!-- Collection Modal -->
+    <div class="modal fade" id="collectionModal" tabindex="-1" aria-labelledby="collectionModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="collectionModalLabel">Create New Collection</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body" id="collection-modal-body"></div>
+        </div>
+      </div>
+    </div>
+
+<script>
+    async function handleCollectionSubmission(event) {
+      const form = event.target;
+      const formData = new FormData(form);
+
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          body: formData,
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          console.log("Collection created:", data.collection);
+          location.reload(); // bring you back to dashboard
+        } else {
+          alert("Error: " + JSON.stringify(data.errors));
+        }
+      } catch (err) {
+        alert("Unexpected error occurred.");
+      }
+    }
+
+    function setupCollectionModal() {
+      $('#collectionModal').on('shown.bs.modal', async function () {
+        const modalBody = document.getElementById("collection-modal-body");
+        const response = await fetch("{% url 'venuevendor:create_collection' %}");
+        const html = await response.text();
+        modalBody.innerHTML = html;
+
+        $('select[multiple]').select2({
+          placeholder: "Select items for this collection",
+          width: '100%',
+        });
+
+      });
+    }
+
+    document.addEventListener("submit", function (event) {
+      const form = event.target;
+      if (form && form.id === "collectionForm") {
+        event.preventDefault();
+        handleCollectionSubmission(event);
+      }
+    });
+
+    setupCollectionModal();
+</script>
+
     <script>
         async function handleItemSubmission(event) {
             event.preventDefault();
@@ -161,90 +284,6 @@
         document.getElementById("createItemForm").addEventListener("submit", handleItemSubmission);
     </script>
 
-    <!-- Modal for Uploading Image -->
-{#    <div class="modal fade" id="addImageModal" tabindex="-1" aria-labelledby="addImageModalLabel" aria-hidden="true">#}
-{#        <div class="modal-dialog">#}
-{#            <div class="modal-content">#}
-{#                <div class="modal-header">#}
-{#                    <h5 class="modal-title" id="addImageModalLabel">Create an Item</h5>#}
-{#                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>#}
-{#                </div>#}
-{#                <div class="modal-body">#}
-{#                    <form id="imageUploadForm" enctype="multipart/form-data">#}
-{#                        <div class="mb-3">#}
-{#                            <label for="itemIdentifier" class="form-label">Item Identifier</label>#}
-{#                            <input type="text" class="form-control" id="itemIdentifier" placeholder="Enter Item ID">#}
-{#                        </div>#}
-{#                        <div class="mb-3">#}
-{#                            <label for="itemImage" class="form-label">Select Image</label>#}
-{#                            <input type="file" class="form-control" id="itemImage" accept="image/*">#}
-{#                        </div>#}
-{#                        <button type="submit" class="btn btn-success">Upload</button>#}
-{#                    </form>#}
-{#                </div>#}
-{#            </div>#}
-{#        </div>#}
-{#    </div>#}
-
-  <!-- Item Form Modal: -->
-
-    
-    <script>
-  {#    function getCookie(name) {#}
-  {#        let cookieValue = null;#}
-  {#        if (document.cookie && document.cookie !== '') {#}
-  {#            const cookies = document.cookie.split(';');#}
-  {#            for (let i = 0; i < cookies.length; i++) {#}
-  {#                const cookie = cookies[i].trim();#}
-  {#                if (cookie.startsWith(name + '=')) {#}
-  {#                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));#}
-  {#                    break;#}
-  {#                }#}
-  {#            }#}
-  {#        }#}
-  {#        return cookieValue;#}
-  {#    }#}
-  {##}
-  {#    document.getElementById("imageUploadForm").addEventListener("submit", function(event) {#}
-  {#    event.preventDefault();#}
-  {#    const identifier = document.getElementById("itemIdentifier").value;#}
-  {#    const image = document.getElementById("itemImage").files[0];#}
-  {##}
-  {#    if (!identifier || !image) {#}
-  {#        alert("Please enter an item identifier and select an image.");#}
-  {#        return;#}
-  {#    }#}
-  {##}
-  {#    const formData = new FormData();#}
-  {#    formData.append("identifier", identifier);#}
-  {#    formData.append("image", image);#}
-  {##}
-  {#    fetch('/upload-image/', {#}
-  {#        method: "POST",#}
-  {#        body: formData,#}
-  {#        headers: {#}
-  {#            "X-CSRFToken": getCookie("csrftoken")  // <span style="color:red;">Now `getCookie` is properly defined!</span>#}
-  {#        }#}
-  {#    })#}
-  {#    .then(response => response.json())#}
-  {#    .then(data => {#}
-  {#        if (data.image_url) {#}
-  {#            alert("Image uploaded successfully!");#}
-  {#            // Update the image on the page without reloading#}
-  {#            let imgElement = document.querySelector(`img[data-item-id="${identifier}"]`);#}
-  {#            if (imgElement) {#}
-  {#                imgElement.src = data.image_url;#}
-  {#            } else {#}
-  {#                location.reload();  // Fallback: Reload if image is missing#}
-  {#            }#}
-  {#        } else {#}
-  {#            alert("Error: " + data.error);#}
-  {#        }#}
-  {#    })#}
-  {#    .catch(error => console.error("Error:", error));#}
-  {#  ); #}
-      </script>
-
     <!--add the items display code here.-->
     
     <div class="container-fluid w-75 mt-4">
@@ -252,11 +291,11 @@
     </div>
 
     {% if item_list %}
-    <div class="container-fluid w-75 mt-4" id = "itemList">
+    <div class="container-fluid w-75 mt-5" id = "itemList">
       <div class="mx-auto row row-gap-4 mb-3">
         {% for item in item_list %}
         <div class="col-4 col-gap-2">
-            <div class="card h-100" onclick="window.location.href='{% url 'venuevendor:view_item' item.identifier %}'">
+            <div class="card h-100 shadow-sm" onclick="window.location.href='{% url 'venuevendor:view_item' item.identifier %}'">
                 <img src = "{{item.sanitized_image_url}}" class = "card-img-top img" alt = "Item Image">
                 <div class="card-body">
                     <h5 class="card-title text-center">{{ item.title }}</h5>
@@ -312,4 +351,3 @@
     <br>
     
   </body>
-</html>

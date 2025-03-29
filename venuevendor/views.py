@@ -6,6 +6,12 @@ from .forms import SetupForm, ProfilePictureForm, ItemForm
 from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
 from uuid import UUID
+from venuevendor.models import CustomUser, Item, Profile
+from venuevendor.models import CustomUser, Item, Profile, Collection
+from .forms import SetupForm, ProfilePictureForm, ItemForm, CollectionForm
+from django.conf import settings
+from django.views.decorators.csrf import csrf_exempt
+
 
 from .forms import ItemForm, ProfilePictureForm, SetupForm
 
@@ -69,50 +75,10 @@ def setupview(request):
         form = SetupForm
     return render(request, "dashboard/setup_form.html", {"form": form})
 
-# @csrf_exempt
-# def upload_item_image(request):
-#     if request.method == "POST":
-#         identifier = request.POST.get("identifier")
-#         image = request.FILES.get("image")
-#
-#         if not identifier or not image:
-#             return JsonResponse({"error": "Missing item identifier or image"}, status=400)
-#
-#         try:
-#             item = Item.objects.get(identifier=identifier)
-#
-#             # Check if an image already exists for the item
-#             item_image, created = ItemImage.objects.get_or_create(item=item)
-#             item_image.image = image  # Update image
-#             item_image.save()
-#
-#             return JsonResponse({"message": "Image uploaded successfully!", "image_url": item_image.image.url}, status=200)
-#
-#         except Item.DoesNotExist:
-#             return JsonResponse({"error": "Item not found"}, status=404)
-#
-#     return JsonResponse({"error": "Invalid request"}, status=400)
-
-
 @login_required
 def ProfilePictureView(request):
     profile, _ = Profile.objects.get_or_create(user=request.user)
     if request.method == 'POST':
-        # print(request.FILES)
-        # print(request.POST)
-        # print(f"MEDIA_ROOT is: {settings.MEDIA_ROOT}")
-        # if 'profile_pic' in request.FILES:
-        #     print(request.FILES['profile_pic'].name)
-        #     print(f"Uploaded file path (MEDIA_ROOT): {os.path.join(settings.MEDIA_ROOT, request.FILES['profile_pic'].name)}")
-        #
-        #     # Check if file is saved manually
-        #     filepath = os.path.join(settings.MEDIA_ROOT, request.FILES['profile_pic'].name)
-        #     with open(filepath, 'wb+') as dest:
-        #         for chunk in request.FILES['profile_pic'].chunks():
-        #             dest.write(chunk)
-        #
-        #     print(f"File should now exist at: {filepath}")
-
         form = ProfilePictureForm(request.POST, request.FILES, instance=profile)
         if form.is_valid():
             userProfile = form.save(commit=False)

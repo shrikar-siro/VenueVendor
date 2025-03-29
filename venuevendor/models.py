@@ -58,24 +58,6 @@ class Item(models.Model):
         if self.image and self.image.url.startswith("https//"):
             return self.image.url.replace("https//", "https://")
         return self.image.url
-
-    # def getItemImage(self):
-    #     if self.item_image and self.item_image.image:
-    #         return self.item_image.image.url
-    #     else:
-    #         return f"https://{os.environ.get('AWS_S3_CUSTOM_DOMAIN')}/media/ItemImages/placeholder-image.jpg"
-# class ItemImage(models.Model):
-#     image = models.ImageField(null=True, blank=True, upload_to="ItemImages")
-#     item = models.OneToOneField("Item", max_length=100, on_delete=models.CASCADE, related_name="item_image")
-#
-#     def get_image_url(self):
-#         if self.image:
-#             url = self.image.url
-#             # Ensure the colon is always added after https
-#             if url.startswith("https//"):
-#                 url = url.replace("https//", "https://")
-#             return url
-#         return "https://via.placeholder.com/150"
     
 class Profile(models.Model):
     id = models.BigAutoField(primary_key=True)
@@ -95,7 +77,6 @@ class Collection(models.Model):
     items = models.ManyToManyField(Item, related_name="collections")
     is_public = models.BooleanField(default=True)
     creator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
-
 
 
 
