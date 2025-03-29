@@ -141,6 +141,8 @@ def create_collection(request):
         if form.is_valid():
             collection = form.save(commit=False)
             collection.creator = request.user
+            if not request.user.is_librarian:
+                collection.is_public = True
             collection.save()
             form.save_m2m()
             return JsonResponse({"success": True, "message": "Collection created!"})
