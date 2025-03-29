@@ -2,15 +2,10 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseRedirect, JsonResponse, HttpResponse
 from django.shortcuts import render, reverse
 from venuevendor.models import Collection, CustomUser, Item, Profile
-from .forms import SetupForm, ProfilePictureForm, ItemForm
 from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
 from uuid import UUID
-from venuevendor.models import CustomUser, Item, Profile
-from venuevendor.models import CustomUser, Item, Profile, Collection
 from .forms import SetupForm, ProfilePictureForm, ItemForm, CollectionForm
-from django.conf import settings
-from django.views.decorators.csrf import csrf_exempt
 
 
 from .forms import ItemForm, ProfilePictureForm, SetupForm
