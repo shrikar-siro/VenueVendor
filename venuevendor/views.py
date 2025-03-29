@@ -20,7 +20,7 @@ def login_view(request):
 @login_required
 def dashboardview(request):
     # item_list = Item.objects.order_by("-pub_date")
-    item_list = Item.objects.all() # TODO: collection permissions should change this?
+    item_list = Item.objects.exclude(collections__in=Collection.objects.filter(is_public=False))
 
     collection_list = None
     if request.user.is_librarian:
