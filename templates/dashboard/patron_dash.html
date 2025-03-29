@@ -15,6 +15,7 @@
     .navbar {
       background-color: #f8f9fa;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        padding: 1rem;
     }
 
     .navbar-brand {
@@ -38,6 +39,10 @@
       transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
       border: none;
       box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .card img{
+        height: 18rem;
     }
 
     .card:hover {
@@ -64,31 +69,55 @@
         transform: translateY(0);
       }
     }
+     .dropdown:hover > .dropdown-menu {
+            display: block;
+            margin: 0;
+        }
+    .logout-button{
+        border: none;
+        background-color: transparent;
+        color: black;
+    }
   </style>
 </head>
 
 <body class="bg-light">
+  <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Select2 JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0/select2.min.js"></script>
 
   <div class="container">
     <nav class="navbar navbar-expand-lg mb-4">
       <div class="container-fluid align-items-center">
         <a class="navbar-brand" href="{% url 'venuevendor:home' %}">VenueVendor</a>
         <div class="d-flex align-items-center ms-auto">
-          <button type="button" class="btn btn-outline-primary me-2"
-            onclick="window.location.href = '{% url 'venuevendor:login' %}';">Login</button>
-          <button class="btn btn-outline-primary me-2" data-bs-toggle="modal"
-            data-bs-target="#profilePicModal">Change Pic</button>
-          <button type="button" class="btn btn-outline-danger me-2" onclick="window.location.href = '/admin';">Admin</button>
-          {% if profile_pic_link %}
-          <div class="profile-picture-circle" id="profileLogo">
-            <img src="{{profile_pic_link}}" class="img" alt="Profile Picture">
+              <div class="dropdown">
+              {% if profile_pic_link %}
+                  <div class="profile-picture-circle" data-bs-toggle = 'dropdown' id="profileLogo">
+                    <img src="{{profile_pic_link}}" class="img" alt="Profile Picture">
+                  </div>
+                  {% else %}
+                  <div class = "profile-picture-circle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img src = "https://swe-project-a-16-bucket.s3.us-east-2.amazonaws.com/media/defaultProfilePicture.jpg" class = "img" alt = "Profile Picture">
+                  </div>
+              {% endif %}
+              <ul class="dropdown-menu dropdown-menu-end">
+                  <li class = "dropdown-item" data-bs-toggle="modal" data-bs-target="#profilePicModal">Change Picture</li>
+                  <li class = "dropdown-item" data-bs-toggle="modal" data-bs-target="#collectionModal">Create Collection</li>
+                  <li class="dropdown-divider"></li>
+                  <li class = "dropdown-item" onclick="window.location.href = '{% url 'venuevendor:login' %}';">Login</li>
+                  <li class = "dropdown-item" onclick="window.location.href = '/admin';">Admin Login</li>
+                  <li class = "dropdown-item">
+                      <form method="post" action="{% url 'account_logout' %}">
+                          {% csrf_token %}
+                          <button class = "m-0 p-0 logout-button" type="submit">
+                            Log out
+                          </button>
+                      </form>
+                  </li>
+              </ul>
           </div>
-          {% else %}
-          <div class="profile-picture-circle">
-            <img src="https://swe-project-a-16-bucket.s3.us-east-2.amazonaws.com/media/defaultProfilePicture.jpg" class="img" alt="Profile Picture">
-          </div>
-          {% endif %}
         </div>
       </div>
     </nav>
@@ -97,10 +126,6 @@
   <div class="container text-center mb-4">
     {% if request.user.is_authenticated %}
     <h3 class="mb-3">Welcome, {{request.user.username}}!</h3>
-    <form method="post" action="{% url 'account_logout' %}">
-      {% csrf_token %}
-      <button class="btn btn-secondary" type="submit">Log out</button>
-    </form>
     {% else %}
     <h4>Please Login.</h4>
     {% endif %}
@@ -136,8 +161,21 @@
     </div>
   </div>
 
+  <!-- Collection Modal -->
+  <div class="modal fade" id="collectionModal" tabindex="-1" aria-labelledby="collectionModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="collectionModalLabel">Create New Collection</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body" id="collection-modal-body"></div>
+        </div>
+      </div>
+  </div>
+
   {% if item_list %}
-  <div class="container w-75" id="itemList">
+  <div class="container w-75 mt-5" id="itemList">
     <div class="row row-gap-4 mb-5">
       {% for item in item_list %}
       <div class="col-12 col-sm-6 col-lg-4">
@@ -159,6 +197,58 @@
   {% else %}
   <p class="h4 text-center">No items are available at this time.</p>
   {% endif %}
+
+
+  <script>
+      async function handleCollectionSubmission(event) {
+      const form = event.target;
+      const formData = new FormData(form);
+
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          body: formData,
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          console.log("Collection created:", data.collection);
+          location.reload(); // bring you back to dashboard
+        } else {
+          alert("Error: " + JSON.stringify(data.errors));
+        }
+      } catch (err) {
+        alert("Unexpected error occurred.");
+      }
+    }
+
+    function setupCollectionModal() {
+      $('#collectionModal').on('shown.bs.modal', async function () {
+        const modalBody = document.getElementById("collection-modal-body");
+        const response = await fetch("{% url 'venuevendor:create_collection' %}");
+        const html = await response.text();
+        modalBody.innerHTML = html;
+
+        $('select[multiple]').select2({
+          placeholder: "Select items for this collection",
+          width: '100%',
+        });
+
+      });
+    }
+
+    document.addEventListener("submit", function (event) {
+      const form = event.target;
+      if (form && form.id === "collectionForm") {
+        event.preventDefault();
+        handleCollectionSubmission(event);
+      }
+    });
+
+    setupCollectionModal();
+  </script>
+
 
   <script>
     async function handlePicSubmission(event) {
