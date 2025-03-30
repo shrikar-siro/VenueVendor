@@ -17,6 +17,8 @@ urlpatterns = [
     path("item/<uuid:id>", views.itemView, name="view_item"),
     path("collection/<id>", views.collectionView, name="view_collection"),
     path("collections/create/", views.create_collection, name="create_collection"),
+    path("collections/<int:id>/edit/", views.edit_collection, name="edit_collection"),
+    path("collections/<int:id>/delete/", views.delete_collection, name="delete_collection"),
 
 ]
 
