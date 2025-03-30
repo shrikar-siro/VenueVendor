@@ -176,6 +176,8 @@ def edit_collection(request, id):
     if request.method == "POST":
         form = CollectionForm(request.POST, instance=collection)
         if form.is_valid():
+            if not request.user.is_librarian:
+                collection.is_public = True
             form.save()
             return HttpResponseRedirect(reverse("venuevendor:dash"))
         else:

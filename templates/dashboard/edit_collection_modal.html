@@ -36,7 +36,22 @@
   </div>
 
   <div class="modal-body">
-    {{ form.as_p }}
+    <div class="mb-3">
+      {{ form.title }}
+    </div>
+    <div class="mb-3">
+      {{ form.description }}
+    </div>
+    <div class="mb-3">
+      <label for="items" class="form-label">Items</label>
+        {{ form.items }}
+    </div>
+      {% if user.is_librarian %}
+        <div class="mb-3 form-check">
+          {{ form.is_public }}
+          <label class="form-check-label" for="is_public">Is Public</label>
+        </div>
+      {% endif %}
   </div>
 
   <div class="modal-footer">
