@@ -177,7 +177,7 @@ def edit_collection(request, id):
         form = CollectionForm(request.POST, instance=collection)
         if form.is_valid():
             form.save()
-            return JsonResponse({"success": True, "message": "Collection updated successfully!"})
+            return HttpResponseRedirect(reverse("venuevendor:dash"))
         else:
             return JsonResponse({"success": False, "errors": form.errors}, status=400)
     else:
