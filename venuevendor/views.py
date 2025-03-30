@@ -1,11 +1,12 @@
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseRedirect, JsonResponse, HttpResponse
-from django.shortcuts import render, reverse
+from django.shortcuts import render, reverse, redirect
 from venuevendor.models import Collection, CustomUser, Item, Profile
 from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
 from uuid import UUID
 from .forms import SetupForm, ProfilePictureForm, ItemForm, CollectionForm
+from django.shortcuts import get_object_or_404
 
 
 from .forms import ItemForm, ProfilePictureForm, SetupForm
@@ -167,29 +168,33 @@ def create_collection(request):
 
 @login_required
 def edit_collection(request, id):
-    collection = Collection.objects.get(id=id)
+    collection = get_object_or_404(Collection, id=id)
+
     if collection.creator != request.user:
-        return JsonResponse({"success": False, "error": "Permission denied."}, status=403)
+        return JsonResponse({"success": False, "error": "You are not authorized to edit this collection."}, status=403)
 
     if request.method == "POST":
         form = CollectionForm(request.POST, instance=collection)
         if form.is_valid():
             form.save()
-            return JsonResponse({"success": True, "message": "Collection updated!"})
+            return JsonResponse({"success": True, "message": "Collection updated successfully!"})
         else:
-            return JsonResponse({"success": False, "errors": form.errors})
+            return JsonResponse({"success": False, "errors": form.errors}, status=400)
     else:
         form = CollectionForm(instance=collection)
         return render(request, "dashboard/edit_collection_modal.html", {"form": form, "collection": collection})
 
 
+
 @login_required
 def delete_collection(request, id):
-    collection = Collection.objects.get(id=id)
+    collection = get_object_or_404(Collection, id=id)
+
     if collection.creator != request.user:
-        return JsonResponse({"success": False, "error": "Permission denied."}, status=403)
+        return JsonResponse({"success": False, "error": "You are not authorized to delete this collection."}, status=403)
 
     if request.method == "POST":
         collection.delete()
-        return JsonResponse({"success": True, "message": "Collection deleted!"})
+        return redirect("venuevendor:dash")
+
     return JsonResponse({"success": False, "error": "Invalid request method."}, status=400)
