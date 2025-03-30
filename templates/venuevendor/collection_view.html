@@ -13,6 +13,7 @@
   <h2>Date Published: {{ collection.pub_date}}</h2>
 
   <p>{{ collection.description }}</p>
+  <p>Is collection public: {{ collection.is_public }}</p>
   <p>ID: {{ collection.id }}</p>
 
   {% if item_list %}
@@ -28,6 +29,7 @@
               <li class="list-group-item"><strong>Description:</strong> {{ item.description }}</li>
               <li class="list-group-item"><strong>Status:</strong> {{ item.status }}</li>
               <li class="list-group-item"><strong>Lender:</strong> {{ item.lender.username }}</li>
+                <li class="list-group-item"><strong>Private:</strong> {{ item.isInPrivateCollection }}</li>
             </ul>
           </div>
         </div>

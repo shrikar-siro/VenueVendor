@@ -46,6 +46,7 @@ class Item(models.Model):
     borrower = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, related_name= "borrower")
     location = models.CharField(max_length=150, null=True)
     image = models.ImageField(null=False, blank=True, upload_to="media/ItemImages")
+    isInPrivateCollection = models.BooleanField(default=False)
     
 
     @admin.display(

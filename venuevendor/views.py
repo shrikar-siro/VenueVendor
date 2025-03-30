@@ -21,12 +21,12 @@ def login_view(request):
 def dashboardview(request):
     # item_list = Item.objects.order_by("-pub_date")
     item_list = Item.objects.exclude(collections__in=Collection.objects.filter(is_public=False))
-
     collection_list = None
     if request.user.is_librarian:
         collection_list = Collection.objects.all()
     else:
         collection_list = Collection.objects.filter(is_public=True)
+
 
     profile_pic = None
     if Profile.objects.filter(user=request.user).exists():
@@ -154,8 +154,15 @@ def create_collection(request):
         if form.is_valid():
             collection = form.save(commit=False)
             collection.creator = request.user
-            if not request.user.is_librarian:
-                collection.is_public = True
+            is_public = form.cleaned_data.get("is_public")
+            items = form.cleaned_data['items']
+            # if not request.user.is_librarian:
+            #     collection.is_public = True
+            if not is_public and request.user.is_librarian:
+                # for item in items:
+                #     item.isInPrivateCollection = True
+                # works for all items?
+                items.update(isInPrivateCollection=True)
             collection.save()
             form.save_m2m()
             return JsonResponse({"success": True, "message": "Collection created!"})
