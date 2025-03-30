@@ -1,13 +1,11 @@
-
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseRedirect, JsonResponse, HttpResponse
 from django.shortcuts import render, reverse
-from uuid import UUID
-from venuevendor.models import CustomUser, Item, Profile
-from venuevendor.models import CustomUser, Item, Profile, Collection
-from .forms import SetupForm, ProfilePictureForm, ItemForm, CollectionForm
+from venuevendor.models import Collection, CustomUser, Item, Profile
 from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
+from uuid import UUID
+from .forms import SetupForm, ProfilePictureForm, ItemForm, CollectionForm
 
 
 from .forms import ItemForm, ProfilePictureForm, SetupForm
@@ -22,7 +20,14 @@ def login_view(request):
 @login_required
 def dashboardview(request):
     # item_list = Item.objects.order_by("-pub_date")
-    item_list = Item.objects.all()
+    item_list = Item.objects.exclude(collections__in=Collection.objects.filter(is_public=False))
+
+    collection_list = None
+    if request.user.is_librarian:
+        collection_list = Collection.objects.all()
+    else:
+        collection_list = Collection.objects.filter(is_public=True)
+
     profile_pic = None
     if Profile.objects.filter(user=request.user).exists():
         profile = Profile.objects.get(user=request.user)
@@ -32,6 +37,7 @@ def dashboardview(request):
                 profile_pic = profile_pic.replace("https//", "https://")
     context = {
         "item_list":item_list,
+        "collection_list":collection_list,
         "profile_pic_link":profile_pic
     }
     if not request.user.has_setup:
@@ -44,7 +50,9 @@ def dashboardview(request):
 def homeview(request):
     #we can set up the items here - but only show the most recent ones.
     item_list = Item.objects.order_by("-pub_date")[:3]
-    context = {"item_list":item_list}
+    collection_list = Collection.objects.filter(is_public=True).order_by("-pub_date")[:3] 
+    context = {"item_list":item_list,
+               "collection_list":collection_list}
     return render(request, "venuevendor/home.html", context)
 
 def setupview(request):
@@ -133,6 +141,11 @@ def itemFormView(request):
 def itemView(request, id: UUID): 
     item = Item.objects.get(identifier=id)
     return render(request, 'venuevendor/item_view.html', {'item': item})
+    
+def collectionView(request, id): 
+    collection = Collection.objects.get(id=id)
+    item_list = collection.items.all()
+    return render(request, 'venuevendor/collection_view.html', {'collection': collection, 'item_list': item_list})
 
 @login_required
 def create_collection(request):
@@ -151,4 +164,3 @@ def create_collection(request):
     else:
         form = CollectionForm()
     return render(request, "dashboard/collection_modal.html", {"form": form})
-
