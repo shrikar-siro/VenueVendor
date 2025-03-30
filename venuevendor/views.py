@@ -164,3 +164,32 @@ def create_collection(request):
     else:
         form = CollectionForm()
     return render(request, "dashboard/collection_modal.html", {"form": form})
+
+@login_required
+def edit_collection(request, id):
+    collection = Collection.objects.get(id=id)
+    if collection.creator != request.user:
+        return JsonResponse({"success": False, "error": "Permission denied."}, status=403)
+
+    if request.method == "POST":
+        form = CollectionForm(request.POST, instance=collection)
+        if form.is_valid():
+            form.save()
+            return JsonResponse({"success": True, "message": "Collection updated!"})
+        else:
+            return JsonResponse({"success": False, "errors": form.errors})
+    else:
+        form = CollectionForm(instance=collection)
+        return render(request, "dashboard/edit_collection_modal.html", {"form": form, "collection": collection})
+
+
+@login_required
+def delete_collection(request, id):
+    collection = Collection.objects.get(id=id)
+    if collection.creator != request.user:
+        return JsonResponse({"success": False, "error": "Permission denied."}, status=403)
+
+    if request.method == "POST":
+        collection.delete()
+        return JsonResponse({"success": True, "message": "Collection deleted!"})
+    return JsonResponse({"success": False, "error": "Invalid request method."}, status=400)
