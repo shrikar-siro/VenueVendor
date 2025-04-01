@@ -21,6 +21,7 @@ class CollectionForm(forms.ModelForm):
     items = forms.ModelMultipleChoiceField(
         queryset = Item.objects.filter(isInPrivateCollection = False),
         widget = forms.CheckboxSelectMultiple,
+        required = False
     )
     class Meta:
         model = Collection
