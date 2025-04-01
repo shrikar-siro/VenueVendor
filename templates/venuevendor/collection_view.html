@@ -51,16 +51,16 @@
               <li class="list-group-item p-3"><b>Creator: </b>{{ collection.creator.username }}</li>
               <li class="list-group-item p-3"><b>Items: </b>{{ item_list.count }}</li>
           </ul>
-          {% if request.user == collection.creator %}
-          <div class="my-3 d-flex gap-2">
-            <a href="{% url 'venuevendor:edit_collection' collection.id %}" class="btn btn-outline-warning">
-              Edit
-            </a>
-            <form method="POST" action="{% url 'venuevendor:delete_collection' collection.id %}" onsubmit="return confirm('Are you sure you want to delete this collection?');">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-outline-danger">Delete</button>
-            </form>
-          </div>
+          {% if request.user == collection.creator or request.user.is_librarian %}
+              <div class="my-3 d-flex gap-2">
+                <a href="{% url 'venuevendor:edit_collection' collection.id %}" class="btn btn-outline-warning">
+                  Edit
+                </a>
+                <form method="POST" action="{% url 'venuevendor:delete_collection' collection.id %}" onsubmit="return confirm('Are you sure you want to delete this collection?');">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline-danger">Delete</button>
+                </form>
+              </div>
           {% endif %}
       </div>
         <div class = "mx-auto col-6 col-md-5 justify-content-center" id="itemList">

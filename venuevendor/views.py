@@ -21,7 +21,7 @@ def login_view(request):
 @login_required
 def dashboardview(request):
     # item_list = Item.objects.order_by("-pub_date")
-    item_list = Item.objects.exclude(collections__in=Collection.objects.filter(is_public=False))
+    item_list = Item.objects.exclude(isInPrivateCollection=True)
     collection_list = None
     if request.user.is_librarian:
         collection_list = Collection.objects.all()
@@ -167,6 +167,9 @@ def create_collection(request):
                 # works for all items?
                 items.update(isInPrivateCollection=True)
             collection.save()
+            for item in items:
+                collection.items.add(item)
+            collection.save()
             form.save_m2m()
             return JsonResponse({"success": True, "message": "Collection created!"})
         else:
@@ -201,10 +204,14 @@ def edit_collection(request, id):
 def delete_collection(request, id):
     collection = get_object_or_404(Collection, id=id)
 
-    if collection.creator != request.user:
+    if collection.creator != request.user and not request.user.is_librarian:
         return JsonResponse({"success": False, "error": "You are not authorized to delete this collection."}, status=403)
 
     if request.method == "POST":
+        for items in collection.items.all():
+            items.isInPrivateCollection = False
+            items.save()
+        collection.items.clear()
         collection.delete()
         return redirect("venuevendor:dash")
 

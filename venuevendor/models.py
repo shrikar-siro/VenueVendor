@@ -79,6 +79,14 @@ class Collection(models.Model):
     is_public = models.BooleanField(default=True)
     creator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
 
+    def delete(self, *args, **kwargs):
+        # clear the many to many relationships before deleting the collection.
+        for item in self.items.all():
+            item.isInPrivateCollection = False
+            item.save()
+        self.items.clear()
+        super().delete(*args, **kwargs)
+
 
 
 
