@@ -27,7 +27,7 @@ def dashboardview(request):
     
     accessrequest_list = None
     if request.user.is_librarian:
-        accessrequest_list = request.user.pending_accesses.filter(seen=False).all()
+        accessrequest_list = AccessRequest.objects.filter(seen=False)
     else:    
         accessrequest_list = request.user.access_requests.filter(seen=True).all()
 
