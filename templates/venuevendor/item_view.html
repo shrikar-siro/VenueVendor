@@ -10,12 +10,30 @@
             width: 80%;
             height: 80%;
         }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        #itemDetail {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+          from {
+            opacity: 0;
+            transform: translateY(10px);
+          }
+
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
     </style>
 </head>
 
 <body>
   {% load static %}
-  <div class="container-fluid mx-auto p-5">
+  <div class="container-fluid mx-auto p-5" id="itemDetail">
       <h1>{{ item.title }}</h1>
       <div class = "container-fluid row row-cols-2">
           <div class = "container-fluid mx-auto p-3">

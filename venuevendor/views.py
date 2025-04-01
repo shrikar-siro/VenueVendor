@@ -4,8 +4,12 @@ from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseRedirect, JsonResponse, HttpResponse
 from django.shortcuts import render, reverse
+from venuevendor.models import Collection, CustomUser, Item, Profile
+from django.conf import settings
+from django.views.decorators.csrf import csrf_exempt
 from uuid import UUID
-from venuevendor.models import CustomUser, Item, Profile
+from .forms import SetupForm, ProfilePictureForm, ItemForm, CollectionForm
+
 
 from .forms import ItemForm, ProfilePictureForm, SetupForm
 
@@ -19,7 +23,14 @@ def login_view(request):
 @login_required
 def dashboardview(request):
     # item_list = Item.objects.order_by("-pub_date")
-    item_list = Item.objects.all()
+    item_list = Item.objects.exclude(collections__in=Collection.objects.filter(is_public=False))
+
+    collection_list = None
+    if request.user.is_librarian:
+        collection_list = Collection.objects.all()
+    else:
+        collection_list = Collection.objects.filter(is_public=True)
+
     profile_pic = None
     if Profile.objects.filter(user=request.user).exists():
         profile = Profile.objects.get(user=request.user)
@@ -29,6 +40,7 @@ def dashboardview(request):
                 profile_pic = profile_pic.replace("https//", "https://")
     context = {
         "item_list":item_list,
+        "collection_list":collection_list,
         "profile_pic_link":profile_pic
     }
     if not request.user.has_setup:
@@ -41,7 +53,9 @@ def dashboardview(request):
 def homeview(request):
     #we can set up the items here - but only show the most recent ones.
     item_list = Item.objects.order_by("-pub_date")[:3]
-    context = {"item_list":item_list}
+    collection_list = Collection.objects.filter(is_public=True).order_by("-pub_date")[:3] 
+    context = {"item_list":item_list,
+               "collection_list":collection_list}
     return render(request, "venuevendor/home.html", context)
 
 def setupview(request):
@@ -59,50 +73,10 @@ def setupview(request):
         form = SetupForm
     return render(request, "dashboard/setup_form.html", {"form": form})
 
-# @csrf_exempt
-# def upload_item_image(request):
-#     if request.method == "POST":
-#         identifier = request.POST.get("identifier")
-#         image = request.FILES.get("image")
-#
-#         if not identifier or not image:
-#             return JsonResponse({"error": "Missing item identifier or image"}, status=400)
-#
-#         try:
-#             item = Item.objects.get(identifier=identifier)
-#
-#             # Check if an image already exists for the item
-#             item_image, created = ItemImage.objects.get_or_create(item=item)
-#             item_image.image = image  # Update image
-#             item_image.save()
-#
-#             return JsonResponse({"message": "Image uploaded successfully!", "image_url": item_image.image.url}, status=200)
-#
-#         except Item.DoesNotExist:
-#             return JsonResponse({"error": "Item not found"}, status=404)
-#
-#     return JsonResponse({"error": "Invalid request"}, status=400)
-
-
 @login_required
 def ProfilePictureView(request):
     profile, _ = Profile.objects.get_or_create(user=request.user)
     if request.method == 'POST':
-        # print(request.FILES)
-        # print(request.POST)
-        # print(f"MEDIA_ROOT is: {settings.MEDIA_ROOT}")
-        # if 'profile_pic' in request.FILES:
-        #     print(request.FILES['profile_pic'].name)
-        #     print(f"Uploaded file path (MEDIA_ROOT): {os.path.join(settings.MEDIA_ROOT, request.FILES['profile_pic'].name)}")
-        #
-        #     # Check if file is saved manually
-        #     filepath = os.path.join(settings.MEDIA_ROOT, request.FILES['profile_pic'].name)
-        #     with open(filepath, 'wb+') as dest:
-        #         for chunk in request.FILES['profile_pic'].chunks():
-        #             dest.write(chunk)
-        #
-        #     print(f"File should now exist at: {filepath}")
-
         form = ProfilePictureForm(request.POST, request.FILES, instance=profile)
         if form.is_valid():
             userProfile = form.save(commit=False)
@@ -181,3 +155,25 @@ def itemView(request, id: UUID):
     item = Item.objects.get(identifier=id)
     return render(request, 'venuevendor/item_view.html', {'item': item})
     
+def collectionView(request, id): 
+    collection = Collection.objects.get(id=id)
+    item_list = collection.items.all()
+    return render(request, 'venuevendor/collection_view.html', {'collection': collection, 'item_list': item_list})
+
+@login_required
+def create_collection(request):
+    if request.method == "POST":
+        form = CollectionForm(request.POST)
+        if form.is_valid():
+            collection = form.save(commit=False)
+            collection.creator = request.user
+            if not request.user.is_librarian:
+                collection.is_public = True
+            collection.save()
+            form.save_m2m()
+            return JsonResponse({"success": True, "message": "Collection created!"})
+        else:
+            return JsonResponse({"success": False, "errors": form.errors})
+    else:
+        form = CollectionForm()
+    return render(request, "dashboard/collection_modal.html", {"form": form})

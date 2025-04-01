@@ -1,0 +1,22 @@
+<form id="collectionForm" method="POST" action="{% url 'venuevendor:create_collection' %}">
+  {% csrf_token %}
+  <div class="mb-3">
+    <label for="title" class="form-label">Title</label>
+    <input type="text" class="form-control" id="title" name="title" />
+  </div>
+  <div class="mb-3">
+    <label for="description" class="form-label">Description</label>
+    <textarea class="form-control" id="description" name="description"></textarea>
+  </div>
+  <div class="mb-3">
+    <label for="items" class="form-label">Items</label>
+      {{ form.items }}
+  </div>
+    {% if user.is_librarian %}
+      <div class="mb-3 form-check">
+        {{ form.is_public }}
+        <label class="form-check-label" for="is_public">Is Public</label>
+      </div>
+    {% endif %}
+  <button type="submit" class="btn btn-primary">Create Collection</button>
+</form>

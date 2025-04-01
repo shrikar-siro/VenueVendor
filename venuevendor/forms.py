@@ -1,5 +1,5 @@
 from django import forms
-from .models import Profile, Item
+from .models import Profile, Item, Collection
 
 class SetupForm(forms.Form):
     is_librarian = forms.BooleanField(label = "Are you a librarian?", required = False)
@@ -14,4 +14,12 @@ class ItemForm(forms.ModelForm):
     class Meta:
         model = Item
         fields = ['title', 'description', 'location', 'image']
+
+class CollectionForm(forms.ModelForm):
+    class Meta:
+        model = Collection
+        fields = ['title', 'description', 'items', 'is_public']
+        widgets = {
+            'items': forms.SelectMultiple(attrs={'class': 'form-select'}),
+        }
 
