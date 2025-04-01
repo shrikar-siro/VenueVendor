@@ -21,11 +21,10 @@ class CollectionForm(forms.ModelForm):
     items = forms.ModelMultipleChoiceField(
         queryset = Item.objects.filter(isInPrivateCollection = False),
         widget = forms.CheckboxSelectMultiple,
-        required = True
     )
     class Meta:
         model = Collection
-        fields = ['title', 'description', 'items', 'is_public']
+        fields = ['title', 'description', 'items', 'is_public', 'access_list']
         # widgets = {
         #     'items': forms.SelectMultiple(attrs={'class': 'form-select'}),
         # }

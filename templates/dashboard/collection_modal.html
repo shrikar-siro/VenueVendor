@@ -17,6 +17,10 @@
         <label class="form-check-label" for="is_public">Is The Collection Public?</label>
         <input type="checkbox" class="form-check-input" id="is_public" name="is_public" />
       </div>
+      <div class="mb-3">
+        <label for="access_list" class="form-label">Access List</label>
+          {{ form.access_list }}
+      </div>
     {% endif %}
   <div class="modal-footer">
       <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>

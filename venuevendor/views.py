@@ -1,7 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseRedirect, JsonResponse, HttpResponse
 from django.shortcuts import render, reverse, redirect
-from venuevendor.models import Collection, CustomUser, Item, Profile
+from venuevendor.models import AccessRequest, Collection, CustomUser, Item, Profile
 from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
 from uuid import UUID
@@ -22,11 +22,14 @@ def login_view(request):
 def dashboardview(request):
     # item_list = Item.objects.order_by("-pub_date")
     item_list = Item.objects.exclude(isInPrivateCollection=True)
-    collection_list = None
+#    item_list = Item.objects.exclude(collections__in=Collection.objects.filter(is_public=False))
+    collection_list = Collection.objects.all()
+    
+    accessrequest_list = None
     if request.user.is_librarian:
-        collection_list = Collection.objects.all()
-    else:
-        collection_list = Collection.objects.filter(is_public=True)
+        accessrequest_list = request.user.pending_accesses.filter(seen=False).all()
+    else:    
+        accessrequest_list = request.user.access_requests.filter(seen=True).all()
 
 
     profile_pic = None
@@ -39,6 +42,7 @@ def dashboardview(request):
     context = {
         "item_list":item_list,
         "collection_list":collection_list,
+        "accessrequest_list": accessrequest_list,
         "profile_pic_link":profile_pic
     }
     if not request.user.has_setup:
@@ -216,3 +220,35 @@ def delete_collection(request, id):
         return redirect("venuevendor:dash")
 
     return JsonResponse({"success": False, "error": "Invalid request method."}, status=400)
+
+@login_required
+def request_access(request, id):
+    collection = get_object_or_404(Collection, id=id)
+    AccessRequest.objects.create(requester=request.user, collection=collection, collection_creator=collection.creator)
+    return HttpResponseRedirect(reverse("venuevendor:dash"))
+
+@login_required
+def approve_access(request, id):
+    access_request = get_object_or_404(AccessRequest, id=id)
+    access_request.seen = True
+    access_request.approved = True
+    access_request.collection.access_list.add(access_request.requester)
+    access_request.save()
+    return HttpResponseRedirect(reverse("venuevendor:dash"))
+
+@login_required
+def deny_access(request, id):
+    access_request = get_object_or_404(AccessRequest, id=id)
+    access_request.seen = True
+    access_request.approved = False
+    access_request.save()
+    return HttpResponseRedirect(reverse("venuevendor:dash"))
+
+@login_required
+def dismiss_request(request, id):
+    access_request = get_object_or_404(AccessRequest, id=id)
+    access_request.delete()
+    return HttpResponseRedirect(reverse("venuevendor:dash"))
+    
+    
+

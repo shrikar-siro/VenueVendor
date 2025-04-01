@@ -43,7 +43,7 @@ class Item(models.Model):
     description = models.TextField(max_length=200)
     pub_date = models.DateTimeField("Date Published", default=now)
     lender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=False, related_name="lender")
-    borrower = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, related_name= "borrower")
+    borrower = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, blank=True, related_name= "borrower")
     location = models.CharField(max_length=150, null=True)
     image = models.ImageField(null=False, blank=True, upload_to="media/ItemImages")
     isInPrivateCollection = models.BooleanField(default=False)
@@ -75,9 +75,10 @@ class Collection(models.Model):
     title = models.CharField(max_length=100)
     description = models.TextField(max_length=200)
     pub_date = models.DateTimeField("Date Published", default=now)
-    items = models.ManyToManyField(Item, related_name="collections")
+    items = models.ManyToManyField(Item, blank=True, related_name="collections")
     is_public = models.BooleanField(default=True)
     creator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    access_list = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="accessible_collections")
 
     def delete(self, *args, **kwargs):
         # clear the many to many relationships before deleting the collection.
@@ -89,4 +90,10 @@ class Collection(models.Model):
 
 
 
+class AccessRequest(models.Model):
+    requester = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="access_requests")
+    collection = models.ForeignKey(Collection, on_delete=models.CASCADE)
+    collection_creator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="pending_accesses")
+    seen = models.BooleanField(default=False)
+    approved = models.BooleanField(default=False)
 
