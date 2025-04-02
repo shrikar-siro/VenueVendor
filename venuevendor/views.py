@@ -159,23 +159,21 @@ def create_collection(request):
         if form.is_valid():
             collection = form.save(commit=False)
             collection.creator = request.user
-            if not request.user.is_librarian:
-                collection.is_public = True
             is_public = form.cleaned_data.get("is_public")
             items = form.cleaned_data['items']
+            print(items)
             # if not request.user.is_librarian:
             #     collection.is_public = True
             if not is_public and request.user.is_librarian:
                 # for item in items:
                 #     item.isInPrivateCollection = True
                 # works for all items?
-                items.update(isInPrivateCollection=True)
-            collection.save()
-            for item in items:
-                collection.items.add(item)
+                for item in items:
+                    item.isInPrivateCollection = True
+                    item.save()
             collection.save()
             form.save_m2m()
-            return JsonResponse({"success": True, "message": "Collection created!"})
+            return JsonResponse({"success": True, "message": "Collection created!", 'item_list': collection.items.all()})
         else:
             return JsonResponse({"success": False, "errors": form.errors})
     else:
@@ -186,14 +184,25 @@ def create_collection(request):
 def edit_collection(request, id):
     collection = get_object_or_404(Collection, id=id)
 
-    if collection.creator != request.user:
+    if collection.creator != request.user and not request.user.is_librarian:
         return JsonResponse({"success": False, "error": "You are not authorized to edit this collection."}, status=403)
 
     if request.method == "POST":
         form = CollectionForm(request.POST, instance=collection)
         if form.is_valid():
-            if not request.user.is_librarian:
-                collection.is_public = True
+            is_public = form.cleaned_data.get("is_public")
+            if is_public:
+                form.cleaned_data['items'].update(isInPrivateCollection=False)
+                for item in form.cleaned_data['items']:
+                    item.save()
+            elif request.user.is_librarian and not form.cleaned_data.get("is_public"):
+                print("Reached this case!")
+                for item in form.cleaned_data['items']:
+                    item.isInPrivateCollection = True
+                for item in form.cleaned_data['items']:
+                    print(f"Item Name: {item.title}")
+                    print(f"Is Item In Private Collection: {item.isInPrivateCollection}")
+                    item.save()
             form.save()
             return HttpResponseRedirect(reverse("venuevendor:dash"))
         else:
@@ -212,9 +221,10 @@ def delete_collection(request, id):
         return JsonResponse({"success": False, "error": "You are not authorized to delete this collection."}, status=403)
 
     if request.method == "POST":
-        for items in collection.items.all():
-            items.isInPrivateCollection = False
-            items.save()
+        if not collection.is_public:
+            for items in collection.items.all():
+                items.isInPrivateCollection = False
+                items.save()
         collection.items.clear()
         collection.delete()
         return redirect("venuevendor:dash")
