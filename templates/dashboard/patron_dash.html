@@ -230,6 +230,7 @@
                     <h5 class="card-title text-center">{{ collection.title }}</h5>
                     <ul class="list-group list-group-flush">
                         <li class="list-group-item"><strong>Description:</strong> {{ collection.description }}</li>
+                        <li class="list-group-item"><strong>Is Public:</strong> {{ collection.is_public }}</li>
                     </ul>
                     <a href="{% url 'venuevendor:request_access' collection.id %}" class="btn btn-outline-warning">
                       Request access

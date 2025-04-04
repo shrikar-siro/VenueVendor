@@ -159,18 +159,20 @@ def create_collection(request):
         if form.is_valid():
             collection = form.save(commit=False)
             collection.creator = request.user
-            is_public = form.cleaned_data.get("is_public")
+            if not request.user.is_librarian:
+                collection.is_public = True
+            else:
+                collection.is_public = form.cleaned_data.get("is_public")
             items = form.cleaned_data['items']
+            print(collection.is_public)
             print(items)
             # if not request.user.is_librarian:
             #     collection.is_public = True
-            if not is_public and request.user.is_librarian:
-                # for item in items:
-                #     item.isInPrivateCollection = True
-                # works for all items?
+            if not collection.is_public and request.user.is_librarian:
                 for item in items:
                     item.isInPrivateCollection = True
                     item.save()
+            collection.access_list.add(request.user)
             collection.save()
             form.save_m2m()
             return JsonResponse({"success": True, "message": "Collection created!", 'item_list': collection.items.all()})

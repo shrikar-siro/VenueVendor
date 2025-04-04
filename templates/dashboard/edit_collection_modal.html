@@ -27,7 +27,6 @@
     background-color: #6c757d;
   }
 </style>
-
 <form method="POST" action="{% url 'venuevendor:edit_collection' collection.id %}" id="editCollectionForm">
   {% csrf_token %}
   <div class="modal-header">
