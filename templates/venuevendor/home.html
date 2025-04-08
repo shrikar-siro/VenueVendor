@@ -27,8 +27,14 @@
         <a class="navbar-brand" href="{% url 'venuevendor:home' %}">VenueVendor</a>
 
         <div class="ms-auto">
+          {% load socialaccount %}
+          {% if user.is_authenticated %}
+          <button type="button" class="btn btn-outline-primary me-2"
+            onclick="window.location.href = '{% url 'venuevendor:dash' %}';">Dashboard</button>
+          {% else %}
           <button type="button" class="btn btn-outline-primary me-2"
             onclick="window.location.href = '{% url 'venuevendor:login' %}';">Login</button>
+          {% endif %}
           <button type="button" class="btn btn-outline-danger" onclick="window.location.href = '/admin';">Admin
             Login</button>
         </div>
