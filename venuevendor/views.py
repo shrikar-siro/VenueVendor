@@ -51,11 +51,16 @@ def dashboardview(request):
         return render(request, "dashboard/patron_dash.html", context)
 
 def homeview(request):
+    query = request.GET.get('q', '')
+    items = Item.objects.filter(Q(title__icontains=query) | Q(description__icontains=query) ) if query else Item.objects.all()
+    item_list = items.order_by("-pub_date")[:3]
+
     #we can set up the items here - but only show the most recent ones.
-    item_list = Item.objects.order_by("-pub_date")[:3]
+    # item_list = Item.objects.order_by("-pub_date")[:3]
     collection_list = Collection.objects.filter(is_public=True).order_by("-pub_date")[:3] 
     context = {"item_list":item_list,
-               "collection_list":collection_list}
+               "collection_list":collection_list,
+               "query": query}
     return render(request, "venuevendor/home.html", context)
 
 def setupview(request):
