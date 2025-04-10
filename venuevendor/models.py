@@ -43,7 +43,7 @@ class Item(models.Model):
     description = models.TextField(max_length=200)
     pub_date = models.DateTimeField("Date Published", default=now)
     lender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=False, related_name="lender")
-    borrower = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, blank=True, related_name= "borrower")
+    borrower = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, blank=True, related_name= "reserved_items")
     location = models.CharField(max_length=150, null=True)
     image = models.ImageField(null=False, blank=True, upload_to="media/ItemImages")
     isInPrivateCollection = models.BooleanField(default=False)
@@ -97,3 +97,8 @@ class AccessRequest(models.Model):
     seen = models.BooleanField(default=False)
     approved = models.BooleanField(default=False)
 
+class ReserveRequest(models.Model):
+    requester = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reserve_requests")
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="pending_reserves")
+    seen = models.BooleanField(default=False)
+    approved = models.BooleanField(default=False)

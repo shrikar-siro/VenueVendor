@@ -4,7 +4,7 @@ from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseRedirect, JsonResponse, HttpResponse
 from django.shortcuts import render, reverse, redirect
-from venuevendor.models import AccessRequest, Collection, CustomUser, Item, Profile
+from venuevendor.models import AccessRequest, Collection, CustomUser, Item, Profile, ReserveRequest
 from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
 from uuid import UUID
@@ -33,7 +33,12 @@ def dashboardview(request):
         accessrequest_list = AccessRequest.objects.filter(seen=False)
     else:    
         accessrequest_list = request.user.access_requests.filter(seen=True).all()
-
+    
+    reserverequest_list = None
+    if request.user.is_librarian:
+        reserverequest_list = ReserveRequest.objects.filter(seen=False)
+    else:
+        reserverequest_list = request.user.reserve_requests.filter(seen=True).all()
 
     profile_pic = None
     if Profile.objects.filter(user=request.user).exists():
@@ -46,6 +51,7 @@ def dashboardview(request):
         "item_list":item_list,
         "collection_list":collection_list,
         "accessrequest_list": accessrequest_list,
+        "reserverequest_list": reserverequest_list,
         "profile_pic_link":profile_pic
     }
     if not request.user.has_setup:
@@ -275,9 +281,48 @@ def deny_access(request, id):
     return HttpResponseRedirect(reverse("venuevendor:dash"))
 
 @login_required
-def dismiss_request(request, id):
+def dismiss_access(request, id):
     access_request = get_object_or_404(AccessRequest, id=id)
     access_request.delete()
+    return HttpResponseRedirect(reverse("venuevendor:dash"))
+
+@login_required
+def request_reserve(request, id):
+    item = get_object_or_404(Item, identifier=id)
+    ReserveRequest.objects.create(requester=request.user, item=item)
+    return HttpResponseRedirect(reverse("venuevendor:dash"))
+
+@login_required
+def approve_reserve(request, id):
+    reserve_request = get_object_or_404(ReserveRequest, id=id)
+    reserve_request.seen = True
+    reserve_request.approved = True
+    reserve_request.item.borrower = reserve_request.requester
+    reserve_request.item.status = 'UNAVL'
+    reserve_request.item.save()
+    reserve_request.save()
+    return HttpResponseRedirect(reverse("venuevendor:dash"))
+
+@login_required
+def deny_reserve(request, id):
+    reserve_request = get_object_or_404(ReserveRequest, id=id)
+    reserve_request.seen = True
+    reserve_request.approved = False
+    reserve_request.save()
+    return HttpResponseRedirect(reverse("venuevendor:dash"))
+
+@login_required
+def dismiss_reserve(request, id):
+    reserve_request = get_object_or_404(ReserveRequest, id=id)
+    reserve_request.delete()
+    return HttpResponseRedirect(reverse("venuevendor:dash"))
+
+@login_required
+def cancel_reservation(request, id):
+    item = get_object_or_404(Item, identifier=id)
+    item.status = 'AVL'
+    item.borrower = None
+    item.save()
     return HttpResponseRedirect(reverse("venuevendor:dash"))
     
     
