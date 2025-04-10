@@ -6,10 +6,10 @@ from django.contrib.auth.decorators import login_required
 # Create your views here.
 
 
-@login_required
-def homeview(request):
-    if request.user.is_librarian:
-        return render(request, "dashboard/librarian_dash.html")
-    else:
-        return render(request, "dashboard/patron_dash.html")
+# @login_required
+# def homeview(request):
+#     if request.user.is_librarian:
+#         return render(request, "dashboard/librarian_dash.html")
+#     else:
+#         return render(request, "dashboard/patron_dash.html")
     
