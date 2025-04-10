@@ -13,10 +13,17 @@
       {{ form.items }}
   </div>
     {% if user.is_librarian %}
-      <div class="mb-3 form-check">
-        {{ form.is_public }}
-        <label class="form-check-label" for="is_public">Is Public</label>
+      <div class="mb-3 form-check form-switch">
+        <label class="form-check-label" for="is_public">Is The Collection Public?</label>
+        <input type="checkbox" class="form-check-input" id="is_public" name="is_public" />
+      </div>
+      <div class="mb-3">
+        <label for="access_list" class="form-label">Access List</label>
+          {{ form.access_list }}
       </div>
     {% endif %}
-  <button type="submit" class="btn btn-primary">Create Collection</button>
+  <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      <button type="submit" class="btn btn-primary">Create Collection</button>
+  </div>
 </form>

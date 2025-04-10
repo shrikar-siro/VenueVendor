@@ -1,11 +1,12 @@
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseRedirect, JsonResponse, HttpResponse
-from django.shortcuts import render, reverse
-from venuevendor.models import Collection, CustomUser, Item, Profile
+from django.shortcuts import render, reverse, redirect
+from venuevendor.models import AccessRequest, Collection, CustomUser, Item, Profile
 from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
 from uuid import UUID
 from .forms import SetupForm, ProfilePictureForm, ItemForm, CollectionForm
+from django.shortcuts import get_object_or_404
 
 
 from .forms import ItemForm, ProfilePictureForm, SetupForm
@@ -20,13 +21,16 @@ def login_view(request):
 @login_required
 def dashboardview(request):
     # item_list = Item.objects.order_by("-pub_date")
-    item_list = Item.objects.exclude(collections__in=Collection.objects.filter(is_public=False))
-
-    collection_list = None
+    item_list = Item.objects.exclude(isInPrivateCollection=True)
+#    item_list = Item.objects.exclude(collections__in=Collection.objects.filter(is_public=False))
+    collection_list = Collection.objects.all()
+    
+    accessrequest_list = None
     if request.user.is_librarian:
-        collection_list = Collection.objects.all()
-    else:
-        collection_list = Collection.objects.filter(is_public=True)
+        accessrequest_list = AccessRequest.objects.filter(seen=False)
+    else:    
+        accessrequest_list = request.user.access_requests.filter(seen=True).all()
+
 
     profile_pic = None
     if Profile.objects.filter(user=request.user).exists():
@@ -38,6 +42,7 @@ def dashboardview(request):
     context = {
         "item_list":item_list,
         "collection_list":collection_list,
+        "accessrequest_list": accessrequest_list,
         "profile_pic_link":profile_pic
     }
     if not request.user.has_setup:
@@ -156,11 +161,106 @@ def create_collection(request):
             collection.creator = request.user
             if not request.user.is_librarian:
                 collection.is_public = True
+            else:
+                collection.is_public = form.cleaned_data.get("is_public")
+            items = form.cleaned_data['items']
+            print(collection.is_public)
+            print(items)
+            # if not request.user.is_librarian:
+            #     collection.is_public = True
+            if not collection.is_public and request.user.is_librarian:
+                for item in items:
+                    item.isInPrivateCollection = True
+                    item.save()
+            collection.access_list.add(request.user)
             collection.save()
             form.save_m2m()
-            return JsonResponse({"success": True, "message": "Collection created!"})
+            return JsonResponse({"success": True, "message": "Collection created!", 'item_list': collection.items.all()})
         else:
             return JsonResponse({"success": False, "errors": form.errors})
     else:
         form = CollectionForm()
     return render(request, "dashboard/collection_modal.html", {"form": form})
+
+@login_required
+def edit_collection(request, id):
+    collection = get_object_or_404(Collection, id=id)
+
+    if collection.creator != request.user and not request.user.is_librarian:
+        return JsonResponse({"success": False, "error": "You are not authorized to edit this collection."}, status=403)
+
+    if request.method == "POST":
+        form = CollectionForm(request.POST, instance=collection)
+        if form.is_valid():
+            is_public = form.cleaned_data.get("is_public")
+            if is_public:
+                form.cleaned_data['items'].update(isInPrivateCollection=False)
+                for item in form.cleaned_data['items']:
+                    item.save()
+            elif request.user.is_librarian and not form.cleaned_data.get("is_public"):
+                print("Reached this case!")
+                for item in form.cleaned_data['items']:
+                    item.isInPrivateCollection = True
+                for item in form.cleaned_data['items']:
+                    print(f"Item Name: {item.title}")
+                    print(f"Is Item In Private Collection: {item.isInPrivateCollection}")
+                    item.save()
+            form.save()
+            return HttpResponseRedirect(reverse("venuevendor:dash"))
+        else:
+            return JsonResponse({"success": False, "errors": form.errors}, status=400)
+    else:
+        form = CollectionForm(instance=collection)
+        return render(request, "dashboard/edit_collection_modal.html", {"form": form, "collection": collection})
+
+
+
+@login_required
+def delete_collection(request, id):
+    collection = get_object_or_404(Collection, id=id)
+
+    if collection.creator != request.user and not request.user.is_librarian:
+        return JsonResponse({"success": False, "error": "You are not authorized to delete this collection."}, status=403)
+
+    if request.method == "POST":
+        if not collection.is_public:
+            for items in collection.items.all():
+                items.isInPrivateCollection = False
+                items.save()
+        collection.items.clear()
+        collection.delete()
+        return redirect("venuevendor:dash")
+
+    return JsonResponse({"success": False, "error": "Invalid request method."}, status=400)
+
+@login_required
+def request_access(request, id):
+    collection = get_object_or_404(Collection, id=id)
+    AccessRequest.objects.create(requester=request.user, collection=collection, collection_creator=collection.creator)
+    return HttpResponseRedirect(reverse("venuevendor:dash"))
+
+@login_required
+def approve_access(request, id):
+    access_request = get_object_or_404(AccessRequest, id=id)
+    access_request.seen = True
+    access_request.approved = True
+    access_request.collection.access_list.add(access_request.requester)
+    access_request.save()
+    return HttpResponseRedirect(reverse("venuevendor:dash"))
+
+@login_required
+def deny_access(request, id):
+    access_request = get_object_or_404(AccessRequest, id=id)
+    access_request.seen = True
+    access_request.approved = False
+    access_request.save()
+    return HttpResponseRedirect(reverse("venuevendor:dash"))
+
+@login_required
+def dismiss_request(request, id):
+    access_request = get_object_or_404(AccessRequest, id=id)
+    access_request.delete()
+    return HttpResponseRedirect(reverse("venuevendor:dash"))
+    
+    
+

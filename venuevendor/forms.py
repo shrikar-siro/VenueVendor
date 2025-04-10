@@ -16,10 +16,17 @@ class ItemForm(forms.ModelForm):
         fields = ['title', 'description', 'location', 'image']
 
 class CollectionForm(forms.ModelForm):
+
+    # rewrite the way we make collection items displayed on the form.
+    items = forms.ModelMultipleChoiceField(
+        queryset = Item.objects.filter(isInPrivateCollection = False),
+        widget = forms.CheckboxSelectMultiple,
+        required = False
+    )
     class Meta:
         model = Collection
-        fields = ['title', 'description', 'items', 'is_public']
-        widgets = {
-            'items': forms.SelectMultiple(attrs={'class': 'form-select'}),
-        }
+        fields = ['title', 'description', 'items', 'is_public', 'access_list']
+        # widgets = {
+        #     'items': forms.SelectMultiple(attrs={'class': 'form-select'}),
+        # }
 

@@ -191,6 +191,7 @@
               <li class="list-group-item"><strong>Description:</strong> {{ item.description }}</li>
               <li class="list-group-item"><strong>Status:</strong> {{ item.status }}</li>
               <li class="list-group-item"><strong>Lender:</strong> {{ item.lender.username }}</li>
+                <li class = "list-group-item"><strong>Private: </strong>{{ item.isInPrivateCollection }}</li>
             </ul>
           </div>
         </div>
@@ -214,6 +215,7 @@
       <div class="mx-auto row row-gap-4 mb-3">
         {% for collection in collection_list %}
         <div class="col-4 col-gap-2">
+            {% if collection.is_public or request.user in collection.access_list.all %}
             <div class="card h-100" onclick="window.location.href='{% url 'venuevendor:view_collection' collection.id %}'">
                 <div class="card-body">
                     <h5 class="card-title text-center">{{ collection.title }}</h5>
@@ -222,6 +224,20 @@
                     </ul>
                 </div>
             </div>
+            {% else %}
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-center">{{ collection.title }}</h5>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item"><strong>Description:</strong> {{ collection.description }}</li>
+                        <li class="list-group-item"><strong>Is Public:</strong> {{ collection.is_public }}</li>
+                    </ul>
+                    <a href="{% url 'venuevendor:request_access' collection.id %}" class="btn btn-outline-warning">
+                      Request access
+                    </a>
+                </div>
+            </div>
+            {% endif %}
         </div>
         {% endfor %}
         
@@ -233,6 +249,35 @@
     <p class="h3 text-center">No collections are available at this time.</p>
     {% endif %}
     <br></br>
+
+    <div class="container-fluid w-75 mt-4">
+      <h1>Access Requests</h1>
+    </div>
+
+    {% if accessrequest_list %}
+    <div class="container-fluid w-75 mt-4" id = "accessrequest_list">
+      <div class="mx-auto row row-gap-4 mb-3">
+        {% for request in accessrequest_list %}
+        <div class="col-4 col-gap-2">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-center">Request</h5>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item"><strong>Collection:</strong> {{ request.collection.title }}</li>
+                        <li class="list-group-item"><strong>Approved:</strong> {{ request.approved }}</li>
+                    </ul>
+                    <a href="{% url 'venuevendor:dismiss_request' request.id %}" class="btn btn-outline-warning">
+                      Dismiss request
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% else %}
+    <p class="h3 text-center">No requests are available at this time.</p>
+    {% endif %}
 
 </body>
 
