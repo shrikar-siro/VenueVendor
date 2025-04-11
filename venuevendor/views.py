@@ -208,12 +208,14 @@ def create_collection(request):
             print(items)
             # if not request.user.is_librarian:
             #     collection.is_public = True
+
             if not collection.is_public and request.user.is_librarian:
                 for item in items:
                     item.isInPrivateCollection = True
                     item.save()
-            collection.access_list.add(request.user)
+            
             collection.save()
+            collection.access_list.add(request.user)
             form.save_m2m()
             return JsonResponse({"success": True, "message": "Collection created!", 'item_list': collection.items.all()})
         else:
