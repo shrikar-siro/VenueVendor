@@ -170,6 +170,14 @@ def collectionView(request, id):
     item_list = collection.items.all()
     return render(request, 'venuevendor/collection_view.html', {'collection': collection, 'item_list': item_list})
 
+def remove_private_items_from_other_collections(collection):
+    # we assume that the collection passed in is private before executing this method.
+    for otherCollection in Collection.objects.exclude(id=collection.id):
+        for item in otherCollection.items.all():
+            if item in collection.items.all():
+                otherCollection.items.remove(item)
+        otherCollection.save()
+
 @login_required
 def create_collection(request):
     if request.method == "POST":
@@ -194,6 +202,12 @@ def create_collection(request):
             collection.save()
             form.save_m2m()
             item_list = list(collection.items.all().values())
+            # when a collection is made, we also have to check if that collection is private.
+            # if that collection is private, then all items the user wants must not be present in any other collection
+            # we need to go through every collection and take out the items from that collection that are in this one.
+
+            if not collection.is_public:
+                remove_private_items_from_other_collections(collection)
             return JsonResponse({"success": True, "message": "Collection created!", 'item_list': item_list, 'collection': collection})
         else:
             return JsonResponse({"success": False, "errors": form.errors})
