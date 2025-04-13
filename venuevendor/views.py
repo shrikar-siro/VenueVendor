@@ -193,7 +193,8 @@ def create_collection(request):
             collection.access_list.add(request.user)
             collection.save()
             form.save_m2m()
-            return JsonResponse({"success": True, "message": "Collection created!", 'item_list': collection.items.all()})
+            item_list = list(collection.items.all().values())
+            return JsonResponse({"success": True, "message": "Collection created!", 'item_list': item_list, 'collection': collection})
         else:
             return JsonResponse({"success": False, "errors": form.errors})
     else:

@@ -68,6 +68,7 @@
         <div class = "mx-auto col-6 col-md-5 justify-content-center" id="itemList">
             {% if item_list %}
                 <p class = "h2 mb-3">Items:</p>
+                <!-- item_list is coming from create_collection in views.py-->
               {% for item in item_list %}
                   <div class="card mb-3" style="width: 40rem;" onclick="window.location.href='{% url 'venuevendor:view_item' item.identifier %}'">
                       <div class="row g-0">
