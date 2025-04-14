@@ -178,21 +178,22 @@
       <h1>Reserved Items</h1>
     </div>
 
-  {% if request.user.reserved_items.all %}
-  <div class="container w-75 mt-5" id="itemList">
+  {% if reservation_list %}
+  <div class="container w-75 mt-5" id="reservationList">
     <div class="row row-gap-4 mb-5">
-      {% for item in request.user.reserved_items.all %}
+      {% for reservation in reservation_list %}
       <div class="col-12 col-sm-6 col-lg-4">
-        <div class="card h-100 shadow-sm" onclick="window.location.href='{% url 'venuevendor:view_item' item.identifier %}'">
-          <img src="{{item.sanitized_image_url}}" class="card-img-top img" alt="Item Image">
+        <div class="card h-100 shadow-sm">
+          <img src="{{reservation.item.sanitized_image_url}}" class="card-img-top img" alt="Item Image">
           <div class="card-body">
             <h5 class="card-title text-center">{{ item.title }}</h5>
             <ul class="list-group list-group-flush">
-              <li class="list-group-item"><strong>Description:</strong> {{ item.description }}</li>
-              <li class="list-group-item"><strong>Status:</strong> {{ item.status }}</li>
-              <li class="list-group-item"><strong>Lender:</strong> {{ item.lender.username }}</li>
-                <li class = "list-group-item"><strong>Private: </strong>{{ item.isInPrivateCollection }}</li>
-              <a href="{% url 'venuevendor:cancel_reservation' item.identifier %}" class="btn btn-outline-warning">
+              <li class="list-group-item"><strong>Room:</strong> {{ reservation.item.title }}</li>
+              <li class="list-group-item"><strong>Reason:</strong> {{ reservation.reason }}</li>
+              <li class="list-group-item"><strong>Day:</strong> {{ reservation.day }}</li>
+              <li class="list-group-item"><strong>Reserved time:</strong> {{ reservation.time }}</li>
+              <li class="list-group-item"><strong>Time ordered:</strong> {{ reservation.time_ordered }}</li>
+              <a href="{% url 'venuevendor:cancel_reservation' reservation.id %}" class="btn btn-outline-warning">
                 Cancel reservation
               </a>
             </ul>
@@ -229,7 +230,7 @@
               <li class="list-group-item"><strong>Lender:</strong> {{ item.lender.username }}</li>
                 <li class = "list-group-item"><strong>Private: </strong>{{ item.isInPrivateCollection }}</li>
               {% if item.status == 'AVL' %}
-              <a href="{% url 'venuevendor:request_reserve' item.identifier %}" class="btn btn-outline-warning">
+              <a href="{% url 'venuevendor:reserve' item.identifier %}" class="btn btn-outline-warning">
                 Request reserve
               </a>
               {% endif %}
@@ -338,7 +339,7 @@
                 <div class="card-body">
                     <h5 class="card-title text-center">Request</h5>
                     <ul class="list-group list-group-flush">
-                        <li class="list-group-item"><strong>Item:</strong> {{ request.item.title }}</li>
+                        <li class="list-group-item"><strong>Item:</strong> {{ request.reservation.item.title }}</li>
                         <li class="list-group-item"><strong>Approved:</strong> {{ request.approved }}</li>
                     </ul>
                     <a href="{% url 'venuevendor:dismiss_reserve' request.id %}" class="btn btn-outline-warning">

@@ -24,11 +24,12 @@ urlpatterns = [
     path("accessrequests/<int:id>/approve", views.approve_access, name="approve_access"),
     path("accessrequests/<int:id>/deny", views.deny_access, name="deny_access"),
     path("accessrequests/<int:id>/dismiss", views.dismiss_access, name="dismiss_access"),
-    path("items/<uuid:id>/reserve", views.request_reserve, name="request_reserve"),
-    path("reserverequests/<int:id>/approve", views.approve_reserve, name="approve_reserve"),
-    path("reserverequests/<int:id>/deny", views.deny_reserve, name="deny_reserve"),
-    path("reserverequests/<int:id>/dismiss", views.dismiss_reserve, name="dismiss_reserve"),
-    path("reserverequests/<uuid:id>/cancel", views.cancel_reservation, name="cancel_reservation"),
+    path("items/<uuid:id>/reserve", views.reserve, name="reserve"),
+    path("items/<uuid:id>/reserve/submit", views.reserveSubmit, name="submit_reserve"),
+    path("requests/reservation/<int:id>/approve", views.approve_reserve, name="approve_reserve"),
+    path("requests/reservation/<int:id>/deny", views.deny_reserve, name="deny_reserve"),
+    path("requests/reservation/<int:id>/dismiss", views.dismiss_reserve, name="dismiss_reserve"),
+    path("reservation/<int:id>/cancel", views.cancel_reservation, name="cancel_reservation"),
 ]
 
 # # Serve media files in development

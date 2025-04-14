@@ -350,6 +350,7 @@
     {% endif %}
 
     <br>
+    <hr>
 
     <div class="container-fluid w-75 mt-4">
       <h1>Access Requests</h1>
@@ -384,6 +385,7 @@
     {% endif %}
     
     <br>
+    <hr>
 
     <div class="container-fluid w-75 mt-4">
       <h1>Reserve Requests</h1>
@@ -399,7 +401,10 @@
                     <h5 class="card-title text-center">Request</h5>
                     <ul class="list-group list-group-flush">
                         <li class="list-group-item"><strong>Requester:</strong> {{ request.requester.username }}</li>
-                        <li class="list-group-item"><strong>Item:</strong> {{ request.item.title }}</li>
+                        <li class="list-group-item"><strong>Room:</strong> {{ request.reservation.item.title }}</li>
+                        <li class="list-group-item"><strong>Reason:</strong> {{ request.reservation.reason }}</li>
+                        <li class="list-group-item"><strong>Reserved time:</strong> {{ request.reservation.time }}</li>
+                        <li class="list-group-item"><strong>Time ordered:</strong> {{ request.reservation.time_ordered }}</li>
                     </ul>
                     <a href="{% url 'venuevendor:approve_reserve' request.id %}" class="btn btn-outline-warning">
                       Approve reserve
@@ -416,5 +421,6 @@
     {% else %}
     <p class="h3 text-center">No requests are available at this time.</p>
     {% endif %}
+    <br>
     <br>
   </body>

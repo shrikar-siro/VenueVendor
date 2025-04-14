@@ -49,15 +49,9 @@
         <li class="list-group-item p-3"><b>Item ID</b>: {{ item.identifier }}</li>
         <li class="list-group-item p-3"><b>Borrower</b>: {{ item.borrower }}</li>
         {% if user.is_authenticated and not user.is_librarian %}
-          {% if item.status == 'AVL' %}
-            <a href="{% url 'venuevendor:request_reserve' item.identifier %}" class="btn btn-outline-warning">
-              Request reservation
-            </a>
-          {% elif item in user.reserved_items.all %}
-            <a href="{% url 'venuevendor:cancel_reservation' item.identifier %}" class="btn btn-outline-warning">
-              Cancel reservation
-            </a>
-          {% endif %}
+          <a href="{% url 'venuevendor:reserve' item.identifier %}" class="btn btn-outline-warning">
+            Request reservation
+          </a>
         {% endif %}
 
       </ul>
