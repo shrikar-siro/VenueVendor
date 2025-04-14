@@ -369,7 +369,7 @@ def reserveSubmit(request, id):
 
         if reason != None:
             if day <= maxDate and day >= minDate:
-                if item.reservations.filter(day=day, approved=True).count() < 11:
+                if item.reservations.filter(day=day, approved=True).count() < 15:
                     if item.reservations.filter(day=day, time=time, approved=True).count() < 1:
                         reservation = Reservation.objects.create(
                             user = user,
@@ -406,7 +406,7 @@ def validWeekday(days):
 def isWeekdayValid(x, item):
     validateWeekdays = []
     for j in x:
-        if item.reservations.filter(day=j, approved=True).count() < 10:
+        if item.reservations.filter(day=j, approved=True).count() < 15:
             validateWeekdays.append(j)
     return validateWeekdays
 
