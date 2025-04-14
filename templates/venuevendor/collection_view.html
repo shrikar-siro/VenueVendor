@@ -60,6 +60,9 @@
                   {% csrf_token %}
                   <button type="submit" class="btn btn-outline-danger">Delete</button>
                 </form>
+                  <a href="{% url 'venuevendor:dash' %}" class="btn btn-outline-success">
+                      Return To Dashboard
+                  </a>
               </div>
           {% endif %}
       </div>
