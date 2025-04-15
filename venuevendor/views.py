@@ -8,7 +8,7 @@ from venuevendor.models import AccessRequest, Collection, CustomUser, Item, Prof
 from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
 from uuid import UUID
-from .forms import SetupForm, ProfilePictureForm, ItemForm, CollectionForm
+from .forms import SetupForm, ProfilePictureForm, ItemForm, CollectionForm, EditCollectionForm
 from django.shortcuts import get_object_or_404
 from datetime import datetime, timedelta
 
@@ -182,6 +182,14 @@ def collectionView(request, id):
     item_list = collection.items.all()
     return render(request, 'venuevendor/collection_view.html', {'collection': collection, 'item_list': item_list})
 
+def remove_private_items_from_other_collections(collection):
+    # we assume that the collection passed in is private before executing this method.
+    for otherCollection in Collection.objects.exclude(id=collection.id):
+        for item in otherCollection.items.all():
+            if item in collection.items.all():
+                otherCollection.items.remove(item)
+        otherCollection.save()
+
 @login_required
 def create_collection(request):
     if request.method == "POST":
@@ -202,10 +210,17 @@ def create_collection(request):
                 for item in items:
                     item.isInPrivateCollection = True
                     item.save()
-            collection.access_list.add(request.user)
             collection.save()
+            collection.access_list.add(request.user)
             form.save_m2m()
-            return JsonResponse({"success": True, "message": "Collection created!", 'item_list': collection.items.all()})
+            item_list = list(collection.items.all().values())
+            # when a collection is made, we also have to check if that collection is private.
+            # if that collection is private, then all items the user wants must not be present in any other collection
+            # we need to go through every collection and take out the items from that collection that are in this one.
+            print(collection)
+            if not collection.is_public:
+                remove_private_items_from_other_collections(collection)
+            return JsonResponse({"success": True, "message": "Collection created!", 'item_list': item_list})
         else:
             return JsonResponse({"success": False, "errors": form.errors})
     else:
@@ -220,12 +235,12 @@ def edit_collection(request, id):
         return JsonResponse({"success": False, "error": "You are not authorized to edit this collection."}, status=403)
 
     if request.method == "POST":
-        form = CollectionForm(request.POST, instance=collection)
+        form = EditCollectionForm(request.POST, instance=collection, collection=collection)
         if form.is_valid():
             is_public = form.cleaned_data.get("is_public")
             if is_public:
-                form.cleaned_data['items'].update(isInPrivateCollection=False)
                 for item in form.cleaned_data['items']:
+                    item.isInPrivateCollection = False
                     item.save()
             elif request.user.is_librarian and not form.cleaned_data.get("is_public"):
                 print("Reached this case!")
@@ -240,7 +255,7 @@ def edit_collection(request, id):
         else:
             return JsonResponse({"success": False, "errors": form.errors}, status=400)
     else:
-        form = CollectionForm(instance=collection)
+        form = EditCollectionForm(instance=collection, collection=collection)
         return render(request, "dashboard/edit_collection_modal.html", {"form": form, "collection": collection})
 
 
