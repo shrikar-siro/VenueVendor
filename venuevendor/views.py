@@ -328,7 +328,7 @@ def deny_reserve(request, id):
 @login_required
 def dismiss_reserve(request, id):
     reserve_request = get_object_or_404(ReserveRequest, id=id)
-    reserve_request.reservation.delete()
+    reserve_request.delete()
     return HttpResponseRedirect(reverse("venuevendor:dash"))
 
 @login_required
