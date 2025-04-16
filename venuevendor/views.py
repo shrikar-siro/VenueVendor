@@ -69,15 +69,37 @@ def dashboardview(request):
 
 def homeview(request):
     query = request.GET.get('q', '')
-    items = Item.objects.filter(Q(title__icontains=query) | Q(description__icontains=query) ) if query else Item.objects.all()
-    item_list = items.order_by("-pub_date")[:3]
-
+    collection_id = request.GET.get('collection', None)
+    items = Item.objects.all()
+    
+    if query:
+        if collection_id:
+            try:
+                selected_collection = Collection.objects.get(id=collection_id, is_public=True)
+                collectionItems = selected_collection.items.all()
+                items = collectionItems.filter(Q(title__icontains=query)) 
+            except Collection.DoesNotExist:
+                items = Item.objects.none()
+        else:    
+            items = Item.objects.filter(Q(title__icontains=query)) 
+    else:        
+        if collection_id:
+            try:
+                selected_collection = Collection.objects.get(id=collection_id, is_public=True)
+                items = selected_collection.items.all()
+            except Collection.DoesNotExist:
+                items = Item.objects.none()
+        else:
+             items = Item.objects.all()
+  
+    item_list = items.order_by("-pub_date")
+    collection_list = Collection.objects.filter(is_public=True).order_by("-pub_date")
     #we can set up the items here - but only show the most recent ones.
     # item_list = Item.objects.order_by("-pub_date")[:3]
-    collection_list = Collection.objects.filter(is_public=True).order_by("-pub_date")[:3] 
     context = {"item_list":item_list,
                "collection_list":collection_list,
-               "query": query}
+               "query": query,
+               "selected_collection_id": collection_id}
     return render(request, "venuevendor/home.html", context)
 
 def setupview(request):
@@ -206,6 +228,7 @@ def create_collection(request):
             print(items)
             # if not request.user.is_librarian:
             #     collection.is_public = True
+
             if not collection.is_public and request.user.is_librarian:
                 for item in items:
                     item.isInPrivateCollection = True
