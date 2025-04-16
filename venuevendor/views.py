@@ -175,7 +175,7 @@ def searchView(request):
 
 def itemView(request, id: UUID): 
     item = Item.objects.get(identifier=id)
-    ratings = RatingAndComment.objects.filter(item=item).order_by('-pub_date')
+    ratings = RatingAndComment.objects.filter(item=item).order_by('-updated_at')
     # need to add rating functionality.
     return render(request, 'venuevendor/item_view.html', {'item': item, 'ratings': ratings})
     
@@ -442,12 +442,14 @@ def RatingFormView(request, item_id:UUID):
             rating.user = request.user
             rating.item = Item.objects.get(identifier=item_id)
             rating.comment = form.cleaned_data['comment']
+            rating.rating = form.cleaned_data['rating']
             print(rating.comment)
             rating.save()
             return JsonResponse({
                 'success': True,
                 'message': 'Rating submitted successfully',
                 'user':rating.user.username,
+                'rating':rating.rating,
                 'comment':rating.comment
             }, status=200)
         else:
