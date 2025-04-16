@@ -5,6 +5,7 @@ from django.contrib.auth.models import AbstractUser
 from django.utils.timezone import now
 from django.conf import settings
 import os
+from datetime import datetime
 # Create your models here.
 
 #we create the item,, which will have a user as a possible foreign key (mainly)
@@ -43,7 +44,7 @@ class Item(models.Model):
     description = models.TextField(max_length=200)
     pub_date = models.DateTimeField("Date Published", default=now)
     lender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=False, related_name="lender")
-    borrower = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, blank=True, related_name= "borrower")
+    borrower = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, blank=True, related_name= "reserved_items")
     location = models.CharField(max_length=150, null=True)
     image = models.ImageField(null=False, blank=True, upload_to="media/ItemImages")
     isInPrivateCollection = models.BooleanField(default=False)
@@ -97,3 +98,43 @@ class AccessRequest(models.Model):
     seen = models.BooleanField(default=False)
     approved = models.BooleanField(default=False)
 
+REASON_CHOICES = (
+    ("Conference", "Conference"),
+    ("Study", "Study"),
+    )
+
+TIME_CHOICES = (
+    ("2 PM", "2:30 PM"),
+    ("2:30 PM", "3 PM"),
+    ("3 PM", "3 PM"),
+    ("3:30 PM", "3:30 PM"),
+    ("4 PM", "4 PM"),
+    ("4:30 PM", "4:30 PM"),
+    ("5 PM", "5 PM"),
+    ("5:30 PM", "5:30 PM"),
+    ("6 PM", "6 PM"),
+    ("6:30 PM", "6:30 PM"),
+    ("7 PM", "7 PM"),
+    ("7:30 PM", "7:30 PM"),
+    ("7:30 PM", "8 PM"),
+    ("8 PM", "8:30 PM"),
+    ("8:30 PM", "9 PM"),
+)
+
+class Reservation(models.Model):
+    user = models.ForeignKey(CustomUser, on_delete=models.CASCADE, null=True, blank=True, related_name="reservations")
+    reason = models.CharField(max_length=50, choices=REASON_CHOICES, default="Conference")
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, null=True, blank=True, related_name="reservations")
+    day = models.DateField(default=datetime.now)
+    time = models.CharField(max_length=10, choices=TIME_CHOICES, default="3 PM")
+    time_ordered = models.DateTimeField(default=datetime.now, blank=True)
+    approved = models.BooleanField(default=False)
+    
+    def __str__(self):
+        return f"{self.user.username} | day: {self.day} | time: {self.time}"
+
+class ReserveRequest(models.Model):
+    requester = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reserve_requests")
+    reservation = models.OneToOneField(Reservation, on_delete=models.CASCADE, null=True, blank=True)
+    seen = models.BooleanField(default=False)
+    approved = models.BooleanField(default=False)

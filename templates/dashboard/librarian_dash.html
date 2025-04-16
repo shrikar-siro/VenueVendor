@@ -183,55 +183,54 @@
       </div>
     </div>
 
-<script>
-    async function handleCollectionSubmission(event) {
-      const form = event.target;
-      const formData = new FormData(form);
+    <script>
+        async function handleCollectionSubmission(event) {
+          const form = event.target;
+          const formData = new FormData(form);
 
-      try {
-        const response = await fetch(form.action, {
-          method: "POST",
-          body: formData,
-        });
+          try {
+            const response = await fetch(form.action, {
+              method: "POST",
+              body: formData,
+            });
 
-        const data = await response.json();
+            const data = await response.json();
 
-        if (data.success) {
-          console.log("Collection created:", data.collection);
-          location.reload(); // bring you back to dashboard
-        } else {
-          alert("Error: " + JSON.stringify(data.errors));
+            if (data.success) {
+              console.log("Collection created:", data.collection);
+              location.reload(); // bring you back to dashboard
+            } else {
+              alert("Error: " + JSON.stringify(data.errors));
+            }
+          } catch (err) {
+            alert("Unexpected error occurred.");
+          }
         }
-      } catch (err) {
-        alert("Unexpected error occurred.");
-      }
-    }
 
-    function setupCollectionModal() {
-      $('#collectionModal').on('shown.bs.modal', async function () {
-        const modalBody = document.getElementById("collection-modal-body");
-        const response = await fetch("{% url 'venuevendor:create_collection' %}");
-        const html = await response.text();
-        modalBody.innerHTML = html;
+        function setupCollectionModal() {
+          $('#collectionModal').on('shown.bs.modal', async function () {
+            const modalBody = document.getElementById("collection-modal-body");
+            const response = await fetch("{% url 'venuevendor:create_collection' %}");
+            modalBody.innerHTML = await response.text();
 
-        $('select[multiple]').select2({
-          placeholder: "Select items for this collection",
-          width: '100%',
+            $('select[multiple]').select2({
+              placeholder: "Select items for this collection",
+              width: '100%',
+            });
+
+          });
+        }
+
+        document.addEventListener("submit", function (event) {
+          const form = event.target;
+          if (form && form.id === "collectionForm") {
+            event.preventDefault();
+            handleCollectionSubmission(event);
+          }
         });
 
-      });
-    }
-
-    document.addEventListener("submit", function (event) {
-      const form = event.target;
-      if (form && form.id === "collectionForm") {
-        event.preventDefault();
-        handleCollectionSubmission(event);
-      }
-    });
-
-    setupCollectionModal();
-</script>
+        setupCollectionModal();
+        </script>
 
     <script>
         async function handleItemSubmission(event) {
@@ -350,6 +349,7 @@
     {% endif %}
 
     <br>
+    <hr>
 
     <div class="container-fluid w-75 mt-4">
       <h1>Access Requests</h1>
@@ -383,5 +383,43 @@
     <p class="h3 text-center">No requests are available at this time.</p>
     {% endif %}
     
+    <br>
+    <hr>
+
+    <div class="container-fluid w-75 mt-4">
+      <h1>Reserve Requests</h1>
+    </div>
+
+    {% if reserverequest_list %}
+    <div class="container-fluid w-75 mt-4" id = "reserverequest_list">
+      <div class="mx-auto row row-gap-4 mb-3">
+        {% for request in reserverequest_list %}
+        <div class="col-4 col-gap-2">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-center">Request</h5>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item"><strong>Requester:</strong> {{ request.requester.username }}</li>
+                        <li class="list-group-item"><strong>Room:</strong> {{ request.reservation.item.title }}</li>
+                        <li class="list-group-item"><strong>Reason:</strong> {{ request.reservation.reason }}</li>
+                        <li class="list-group-item"><strong>Reserved time:</strong> {{ request.reservation.time }}</li>
+                        <li class="list-group-item"><strong>Time ordered:</strong> {{ request.reservation.time_ordered }}</li>
+                    </ul>
+                    <a href="{% url 'venuevendor:approve_reserve' request.id %}" class="btn btn-outline-warning">
+                      Approve reserve
+                    </a>
+                    <a href="{% url 'venuevendor:deny_reserve' request.id %}" class="btn btn-outline-warning">
+                      Deny reserve
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% else %}
+    <p class="h3 text-center">No requests are available at this time.</p>
+    {% endif %}
+    <br>
     <br>
   </body>

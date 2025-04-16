@@ -1,5 +1,6 @@
 from django import forms
-from .models import Profile, Item, Collection
+from .models import Profile, Item, Collection, CustomUser
+from django.db.models import Q
 
 class SetupForm(forms.Form):
     is_librarian = forms.BooleanField(label = "Are you a librarian?", required = False)
@@ -19,7 +20,12 @@ class CollectionForm(forms.ModelForm):
 
     # rewrite the way we make collection items displayed on the form.
     items = forms.ModelMultipleChoiceField(
-        queryset = Item.objects.filter(isInPrivateCollection = False),
+        queryset = Item.objects.filter(Q(isInPrivateCollection=False)),
+        widget = forms.CheckboxSelectMultiple,
+        required = False
+    )
+    access_list = forms.ModelMultipleChoiceField(
+        queryset = CustomUser.objects.all(),
         widget = forms.CheckboxSelectMultiple,
         required = False
     )
@@ -30,3 +36,27 @@ class CollectionForm(forms.ModelForm):
         #     'items': forms.SelectMultiple(attrs={'class': 'form-select'}),
         # }
 
+class EditCollectionForm(forms.ModelForm):
+    items = forms.ModelMultipleChoiceField(
+        queryset = Item.objects.none(),
+        widget = forms.CheckboxSelectMultiple,
+        required = False
+    )
+    access_list = forms.ModelMultipleChoiceField(
+        queryset=CustomUser.objects.all(),
+        widget=forms.CheckboxSelectMultiple,
+        required=False
+    )
+    class Meta:
+        model = Collection
+        fields = ['title', 'description', 'items', 'is_public', 'access_list']
+
+    # define the item list dynamically - it should contain items not in a private collection AND
+    # items already in the collection.
+    def __init__(self, *args, **kwargs):
+        # get the collection parameter (would be named collection)
+        collection = kwargs.pop('collection', None)
+        super().__init__(*args, **kwargs)
+        if collection:
+            # change the queryset property of items (defined above) to be filtered according to the collection.
+            self.fields['items'].queryset = Item.objects.filter(Q(isInPrivateCollection=False) | Q(collections=collection))

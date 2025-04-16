@@ -49,7 +49,9 @@
         <li class="list-group-item p-3"><b>Item ID</b>: {{ item.identifier }}</li>
         <li class="list-group-item p-3"><b>Borrower</b>: {{ item.borrower }}</li>
         {% if user.is_authenticated and not user.is_librarian %}
-        <li class="list-group-item p-3"><button>Borrow</button></li>
+          <a href="{% url 'venuevendor:reserve' item.identifier %}" class="btn btn-outline-warning">
+            Request reservation
+          </a>
         {% endif %}
 
       </ul>
