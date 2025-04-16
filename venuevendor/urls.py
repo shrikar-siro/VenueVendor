@@ -30,6 +30,7 @@ urlpatterns = [
     path("requests/reservation/<int:id>/deny", views.deny_reserve, name="deny_reserve"),
     path("requests/reservation/<int:id>/dismiss", views.dismiss_reserve, name="dismiss_reserve"),
     path("reservation/<int:id>/cancel", views.cancel_reservation, name="cancel_reservation"),
+    path("item/<uuid:item_id>/addRating", views.RatingFormView, name="add_rating"),
 ]
 
 # # Serve media files in development
