@@ -138,3 +138,17 @@ class ReserveRequest(models.Model):
     reservation = models.OneToOneField(Reservation, on_delete=models.CASCADE, null=True, blank=True)
     seen = models.BooleanField(default=False)
     approved = models.BooleanField(default=False)
+
+
+class RatingAndComment(models.Model):
+    item = models.ForeignKey('Item', on_delete=models.CASCADE, related_name='RatingsAndComments')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='RatingsAndComments')
+    rating = models.IntegerField(default=1, choices=[(i, i) for i in range(1, 6)])
+    comment = models.TextField(max_length=1000, blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f'Rating {self.rating} for {self.item} by {self.user}, who commented: {self.comment if self.comment else "No comment"}'
+
+

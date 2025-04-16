@@ -4,11 +4,11 @@ from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseRedirect, JsonResponse, HttpResponse
 from django.shortcuts import render, reverse, redirect
-from venuevendor.models import AccessRequest, Collection, CustomUser, Item, Profile, ReserveRequest, Reservation
+from venuevendor.models import AccessRequest, Collection, CustomUser, Item, Profile, ReserveRequest, Reservation, RatingAndComment
 from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
 from uuid import UUID
-from .forms import SetupForm, ProfilePictureForm, ItemForm, CollectionForm, EditCollectionForm
+from .forms import SetupForm, ProfilePictureForm, ItemForm, CollectionForm, EditCollectionForm, RatingsAndCommentsForm
 from django.shortcuts import get_object_or_404
 from datetime import datetime, timedelta
 
@@ -175,7 +175,9 @@ def searchView(request):
 
 def itemView(request, id: UUID): 
     item = Item.objects.get(identifier=id)
-    return render(request, 'venuevendor/item_view.html', {'item': item})
+    ratings = RatingAndComment.objects.filter(item=item).order_by('-pub_date')
+    # need to add rating functionality.
+    return render(request, 'venuevendor/item_view.html', {'item': item, 'ratings': ratings})
     
 def collectionView(request, id): 
     collection = Collection.objects.get(id=id)
@@ -431,3 +433,32 @@ def checkTime(times, day, item):
         if item.reservations.filter(day=day, time=k, approved=True).count() < 1:
             x.append(k)
     return x
+
+def RatingFormView(request, item_id:UUID):
+    if request.method == 'POST':
+        form = RatingsAndCommentsForm(request.POST)
+        if form.is_valid():
+            rating = form.save(commit=False)
+            rating.user = request.user
+            rating.item = Item.objects.get(identifier=item_id)
+            rating.comment = form.cleaned_data['comment']
+            print(rating.comment)
+            rating.save()
+            return JsonResponse({
+                'success': True,
+                'message': 'Rating submitted successfully',
+                'user':rating.user.username,
+                'comment':rating.comment
+            }, status=200)
+        else:
+            return JsonResponse({
+                'success': False,
+                'errors': form.errors,
+            }, status=400)
+    else:
+        form = RatingsAndCommentsForm()
+    return JsonResponse({
+        'success': False,
+        'errors': 'Invalid request',
+    }, status=400)
+

@@ -1,5 +1,5 @@
 from django.contrib import admin
-from venuevendor.models import AccessRequest, Collection, Item, Profile, Reservation, ReserveRequest
+from venuevendor.models import AccessRequest, Collection, Item, Profile, Reservation, ReserveRequest, RatingAndComment
 from django.contrib.auth import get_user_model
 
 # Register your models here.
@@ -13,3 +13,4 @@ admin.site.register(Profile)
 admin.site.register(AccessRequest)
 admin.site.register(ReserveRequest)
 admin.site.register(Reservation)
+admin.site.register(RatingAndComment)

@@ -1,5 +1,5 @@
 from django import forms
-from .models import Profile, Item, Collection, CustomUser
+from .models import Profile, Item, Collection, CustomUser, RatingAndComment
 from django.db.models import Q
 
 class SetupForm(forms.Form):
@@ -60,3 +60,9 @@ class EditCollectionForm(forms.ModelForm):
         if collection:
             # change the queryset property of items (defined above) to be filtered according to the collection.
             self.fields['items'].queryset = Item.objects.filter(Q(isInPrivateCollection=False) | Q(collections=collection))
+
+
+class RatingsAndCommentsForm(forms.ModelForm):
+    class Meta:
+        model = RatingAndComment
+        fields = ['rating', 'comment']
