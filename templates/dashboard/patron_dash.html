@@ -175,6 +175,42 @@
   </div>
 
     <div class="container-fluid w-75 mt-4">
+      <h1>Reserved Items</h1>
+    </div>
+
+  {% if reservation_list %}
+  <div class="container w-75 mt-5" id="reservationList">
+    <div class="row row-gap-4 mb-5">
+      {% for reservation in reservation_list %}
+      <div class="col-12 col-sm-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+          <img src="{{reservation.item.sanitized_image_url}}" class="card-img-top img" alt="Item Image">
+          <div class="card-body">
+            <h5 class="card-title text-center">{{ item.title }}</h5>
+            <ul class="list-group list-group-flush">
+              <li class="list-group-item"><strong>Room:</strong> {{ reservation.item.title }}</li>
+              <li class="list-group-item"><strong>Reason:</strong> {{ reservation.reason }}</li>
+              <li class="list-group-item"><strong>Day:</strong> {{ reservation.day }}</li>
+              <li class="list-group-item"><strong>Reserved time:</strong> {{ reservation.time }}</li>
+              <li class="list-group-item"><strong>Time ordered:</strong> {{ reservation.time_ordered }}</li>
+              <a href="{% url 'venuevendor:cancel_reservation' reservation.id %}" class="btn btn-outline-warning">
+                Cancel reservation
+              </a>
+            </ul>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <p class="h4 text-center">No items are reserved at this time.</p>
+  {% endif %}
+
+    <br></br>
+    <hr>
+
+    <div class="container-fluid w-75 mt-4">
       <h1>Items</h1>
     </div>
 
@@ -182,6 +218,7 @@
   <div class="container w-75 mt-5" id="itemList">
     <div class="row row-gap-4 mb-5">
       {% for item in item_list %}
+      {% if request.user != item.borrower %}
       <div class="col-12 col-sm-6 col-lg-4">
         <div class="card h-100 shadow-sm" onclick="window.location.href='{% url 'venuevendor:view_item' item.identifier %}'">
           <img src="{{item.sanitized_image_url}}" class="card-img-top img" alt="Item Image">
@@ -192,10 +229,16 @@
               <li class="list-group-item"><strong>Status:</strong> {{ item.status }}</li>
               <li class="list-group-item"><strong>Lender:</strong> {{ item.lender.username }}</li>
                 <li class = "list-group-item"><strong>Private: </strong>{{ item.isInPrivateCollection }}</li>
+              {% if item.status == 'AVL' %}
+              <a href="{% url 'venuevendor:reserve' item.identifier %}" class="btn btn-outline-warning">
+                Request reserve
+              </a>
+              {% endif %}
             </ul>
           </div>
         </div>
       </div>
+      {% endif %}
       {% endfor %}
     </div>
   </div>
@@ -249,6 +292,7 @@
     <p class="h3 text-center">No collections are available at this time.</p>
     {% endif %}
     <br></br>
+    <hr>
 
     <div class="container-fluid w-75 mt-4">
       <h1>Access Requests</h1>
@@ -266,7 +310,7 @@
                         <li class="list-group-item"><strong>Collection:</strong> {{ request.collection.title }}</li>
                         <li class="list-group-item"><strong>Approved:</strong> {{ request.approved }}</li>
                     </ul>
-                    <a href="{% url 'venuevendor:dismiss_request' request.id %}" class="btn btn-outline-warning">
+                    <a href="{% url 'venuevendor:dismiss_access' request.id %}" class="btn btn-outline-warning">
                       Dismiss request
                     </a>
                 </div>
@@ -278,6 +322,39 @@
     {% else %}
     <p class="h3 text-center">No requests are available at this time.</p>
     {% endif %}
+
+    <br></br>
+    <hr>
+
+    <div class="container-fluid w-75 mt-4">
+      <h1>Reserve Requests</h1>
+    </div>
+
+    {% if reserverequest_list %}
+    <div class="container-fluid w-75 mt-4" id = "reserverequest_list">
+      <div class="mx-auto row row-gap-4 mb-3">
+        {% for request in reserverequest_list %}
+        <div class="col-4 col-gap-2">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-center">Request</h5>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item"><strong>Item:</strong> {{ request.reservation.item.title }}</li>
+                        <li class="list-group-item"><strong>Approved:</strong> {{ request.approved }}</li>
+                    </ul>
+                    <a href="{% url 'venuevendor:dismiss_reserve' request.id %}" class="btn btn-outline-warning">
+                      Dismiss request
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% else %}
+    <p class="h3 text-center">No requests are available at this time.</p>
+    {% endif %}
+    <br></br>
 
 </body>
 

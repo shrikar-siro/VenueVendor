@@ -4,12 +4,13 @@ from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseRedirect, JsonResponse, HttpResponse
 from django.shortcuts import render, reverse, redirect
-from venuevendor.models import AccessRequest, Collection, CustomUser, Item, Profile
+from venuevendor.models import AccessRequest, Collection, CustomUser, Item, Profile, ReserveRequest, Reservation
 from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
 from uuid import UUID
 from .forms import SetupForm, ProfilePictureForm, ItemForm, CollectionForm, EditCollectionForm
 from django.shortcuts import get_object_or_404
+from datetime import datetime, timedelta
 
 
 from .forms import ItemForm, ProfilePictureForm, SetupForm
@@ -33,7 +34,16 @@ def dashboardview(request):
         accessrequest_list = AccessRequest.objects.filter(seen=False)
     else:    
         accessrequest_list = request.user.access_requests.filter(seen=True).all()
+    
+    reserverequest_list = None
+    if request.user.is_librarian:
+        reserverequest_list = ReserveRequest.objects.filter(seen=False)
+    else:
+        reserverequest_list = request.user.reserve_requests.filter(seen=True).all()
 
+    reservation_list = None
+    if not request.user.is_librarian:
+        reservation_list = request.user.reservations.filter(approved=True).all()
 
     profile_pic = None
     if Profile.objects.filter(user=request.user).exists():
@@ -46,6 +56,8 @@ def dashboardview(request):
         "item_list":item_list,
         "collection_list":collection_list,
         "accessrequest_list": accessrequest_list,
+        "reserverequest_list": reserverequest_list,
+        "reservation_list": reservation_list,
         "profile_pic_link":profile_pic
     }
     if not request.user.has_setup:
@@ -290,10 +302,132 @@ def deny_access(request, id):
     return HttpResponseRedirect(reverse("venuevendor:dash"))
 
 @login_required
-def dismiss_request(request, id):
+def dismiss_access(request, id):
     access_request = get_object_or_404(AccessRequest, id=id)
     access_request.delete()
     return HttpResponseRedirect(reverse("venuevendor:dash"))
-    
-    
 
+@login_required
+def approve_reserve(request, id):
+    reserve_request = get_object_or_404(ReserveRequest, id=id)
+    reserve_request.seen = True
+    reserve_request.approved = True
+    reserve_request.reservation.approved = True
+    reserve_request.reservation.save()
+    reserve_request.save()
+    return HttpResponseRedirect(reverse("venuevendor:dash"))
+
+@login_required
+def deny_reserve(request, id):
+    reserve_request = get_object_or_404(ReserveRequest, id=id)
+    reserve_request.seen = True
+    reserve_request.approved = False
+    reserve_request.save()
+    return HttpResponseRedirect(reverse("venuevendor:dash"))
+
+@login_required
+def dismiss_reserve(request, id):
+    reserve_request = get_object_or_404(ReserveRequest, id=id)
+    reserve_request.delete()
+    return HttpResponseRedirect(reverse("venuevendor:dash"))
+
+@login_required
+def cancel_reservation(request, id):
+    reservation = get_object_or_404(Reservation, id=id)
+    reservation.delete()
+    return HttpResponseRedirect(reverse("venuevendor:dash"))
+    
+@login_required
+def reserve(request, id):
+    item = get_object_or_404(Item, identifier=id)
+    weekdays = validWeekday(22)
+
+    validateWeekdays = isWeekdayValid(weekdays, item)
+    
+    if request.method == 'POST':
+        reason = request.POST.get('reason')
+        day = request.POST.get('day')
+        if reason == None:
+            return redirect('venuevendor:reserve', id=id)
+
+        request.session['day'] = day
+        request.session['reason'] = reason
+
+        return redirect('venuevendor:submit_reserve', id=id)
+
+    return render(request, 'venuevendor/reserve.html', {
+            'weekdays':weekdays,
+            'validateWeekdays':validateWeekdays,
+            'id':id,
+        })
+
+@login_required
+def reserveSubmit(request, id):
+    user = request.user
+    times = [
+        "2 PM", "2:30 PM", "3 PM", "3:30 PM", "4 PM", "4:30 PM", "5 PM", "5:30 PM", "6 PM", "6:30 PM", "7 PM", "7:30 PM", "8 PM", "8:30 PM", "9 PM"
+    ]
+    today = datetime.now()
+    minDate = today.strftime('%Y-%m-%d')
+    deltatime = today + timedelta(days=21)
+    strdeltatime = deltatime.strftime('%Y-%m-%d')
+    maxDate = strdeltatime
+
+    day = request.session.get('day')
+    reason = request.session.get('reason')
+    item = get_object_or_404(Item, identifier=id)
+
+    hour = checkTime(times, day, item)
+
+    if request.method == 'POST':
+        time = request.POST.get("time")
+
+        if reason != None:
+            if day <= maxDate and day >= minDate:
+                if item.reservations.filter(day=day, approved=True).count() < 15:
+                    if item.reservations.filter(day=day, time=time, approved=True).count() < 1:
+                        reservation = Reservation.objects.create(
+                            user = user,
+                            reason = reason,
+                            item = item,
+                            day = day,
+                            time = time,
+                        )
+                        ReserveRequest.objects.create(
+                            requester = user,
+                            reservation = reservation,
+                        )
+                        return redirect('venuevendor:dash')
+
+    return render(request, 'venuevendor/reserve_submit.html', {
+        'times':hour,
+        'id':id,
+    })
+    
+def dayToWeekday(x):
+    z = datetime.strptime(x, "%Y-%m-%d")
+    y = z.strftime('%A')
+    return y
+
+
+def validWeekday(days):
+    today = datetime.now()
+    weekdays = []
+    for i in range (0, days):
+        x = today + timedelta(days=i)
+        weekdays.append(x.strftime('%Y-%m-%d'))
+    return weekdays
+    
+def isWeekdayValid(x, item):
+    validateWeekdays = []
+    for j in x:
+        if item.reservations.filter(day=j, approved=True).count() < 15:
+            validateWeekdays.append(j)
+    return validateWeekdays
+
+def checkTime(times, day, item):
+    x = []
+    for k in times:
+        if item.reservations.filter(day=day, time=k, approved=True).count() < 1:
+            x.append(k)
+    return x

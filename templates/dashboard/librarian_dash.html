@@ -349,6 +349,7 @@
     {% endif %}
 
     <br>
+    <hr>
 
     <div class="container-fluid w-75 mt-4">
       <h1>Access Requests</h1>
@@ -382,5 +383,43 @@
     <p class="h3 text-center">No requests are available at this time.</p>
     {% endif %}
     
+    <br>
+    <hr>
+
+    <div class="container-fluid w-75 mt-4">
+      <h1>Reserve Requests</h1>
+    </div>
+
+    {% if reserverequest_list %}
+    <div class="container-fluid w-75 mt-4" id = "reserverequest_list">
+      <div class="mx-auto row row-gap-4 mb-3">
+        {% for request in reserverequest_list %}
+        <div class="col-4 col-gap-2">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-center">Request</h5>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item"><strong>Requester:</strong> {{ request.requester.username }}</li>
+                        <li class="list-group-item"><strong>Room:</strong> {{ request.reservation.item.title }}</li>
+                        <li class="list-group-item"><strong>Reason:</strong> {{ request.reservation.reason }}</li>
+                        <li class="list-group-item"><strong>Reserved time:</strong> {{ request.reservation.time }}</li>
+                        <li class="list-group-item"><strong>Time ordered:</strong> {{ request.reservation.time_ordered }}</li>
+                    </ul>
+                    <a href="{% url 'venuevendor:approve_reserve' request.id %}" class="btn btn-outline-warning">
+                      Approve reserve
+                    </a>
+                    <a href="{% url 'venuevendor:deny_reserve' request.id %}" class="btn btn-outline-warning">
+                      Deny reserve
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% else %}
+    <p class="h3 text-center">No requests are available at this time.</p>
+    {% endif %}
+    <br>
     <br>
   </body>
