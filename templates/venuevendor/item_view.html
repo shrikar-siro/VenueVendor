@@ -76,7 +76,14 @@
                               <div class="mb-3">
                                   <label for="rating" class="form-label mb-1">Rating</label>
                                   <input type="number" class="form-control" id="rating" name="rating" min="1" max="5" required>
-
+{#                                  <select class="form-select" id = "rating" aria-label="Default select example">#}
+{#                                      <option selected>Select Rating</option>#}
+{#                                      <option value="1">1</option>#}
+{#                                      <option value="2">2</option>#}
+{#                                      <option value="3">3</option>#}
+{#                                      <option value="4">4</option>#}
+{#                                      <option value="5">5</option>#}
+{#                                  </select>#}
                                   <label for="comment" class="form-label">Comment</label>
                                   <textarea class="form-control" id="comment" name="comment" rows="3" required></textarea>
                               </div>
@@ -117,8 +124,8 @@
                         const newRating = document.createElement("div");
                         newRating.classList.add("card", "h-100", "mb-3");
                         newRating.innerHTML = `
-                            <div class = "card-body">
-                                <p class = "h5">${data.user}</p>
+                            <div class = "card-body text-center">
+                                <p class = "h5 text-center">${data.user}</p>
                                 <ul class="list-group list-group-flush">
                                     <li class = "list-group-item"><b>Rating: </b>${data.rating}</li>
                                     <li class = "list-group-item">${data.comment}</li>
@@ -140,7 +147,8 @@
     </script>
     <!-- add rating and comment model display code here (means passing it in through the view)-->
     {% if ratings %}
-        <div class = "container-fluid w-75 mt-5" id="ratingList">
+        <div class = "container-fluid w-75 mt-3 text-center" id="ratingList">
+        <p class = "h3 mb-5">Ratings & Comments</p>
             <div class = "mx-auto row row-gap-4 mb-3">
                 {% for rating in ratings %}
                     <div class = "col-4 col-gap-2">
