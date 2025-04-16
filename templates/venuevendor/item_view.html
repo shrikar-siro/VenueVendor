@@ -101,7 +101,6 @@
     <!-- add script for modal submission -->
     <script>
         async function handleRatingSubmission(event){
-            event.preventDefault();
             const form = event.target;
             const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]').value;
             const formData = new FormData(form);
@@ -122,15 +121,18 @@
                     if(data.success){
                         const ratingList = document.getElementById("ratingList");
                         const newRating = document.createElement("div");
-                        newRating.classList.add("card", "h-100", "mb-3");
                         newRating.innerHTML = `
-                            <div class = "card-body text-center">
-                                <p class = "h5 text-center">${data.user}</p>
-                                <ul class="list-group list-group-flush">
-                                    <li class = "list-group-item"><b>Rating: </b>${data.rating}</li>
-                                    <li class = "list-group-item">${data.comment}</li>
-                                </ul>
-                            </div>`;
+                        <div class = "col-4 col-gap-2">
+                            <div class = "card h-100 shadow-sm">
+                                <div class = "card-body">
+                                    <p class = "h5">${data.user}</p>
+                                    <ul class="list-group list-group-flush">
+                                        <li class = "list-group-item"><b>Rating: </b>${data.rating}</li>
+                                        <li class = "list-group-item text-center">${data.comment}</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>`;
                         ratingList.prepend(newRating);
                     }
                 }
