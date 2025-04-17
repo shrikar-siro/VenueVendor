@@ -18,6 +18,8 @@ import os
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+load_dotenv()
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
@@ -85,20 +87,31 @@ WSGI_APPLICATION = "lending_site.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
-DATABASES = {
-    "default": {
+
+DATABASE_CONFIG = os.environ.get("DB_CONF", 'local')
+
+if DATABASE_CONFIG == 'remote':
+    DATABASES = {
+        "default": {
       "ENGINE": "django.db.backends.postgresql_psycopg2",
-      "NAME": "efrydqxrgdtkucpqcsci",
-      "USER": "postgres",
-      "PASSWORD": "64n8XyD4gB1dbmD2",
-      "HOST": "efrydqxrgdtkucpqcsci.db.us-east-1.nhost.run",
-      "PORT": "5432",  
-    },
-    "local": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+      "NAME": os.environ.get('DB_NAME'),
+      "USER": os.environ.get('DB_USER'),
+      "PASSWORD": os.environ.get('DB_PASSWORD'),
+      "HOST": os.environ.get('DB_HOST'),
+      "PORT": os.environ.get('DB_PORT'),  
+        }
+        }
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": os.environ.get("DB_FNAME", "local.db")
+
+        }
     }
-}
+    
+
+
 
 
 # Password validation
@@ -185,7 +198,6 @@ ACCOUNT_RATE_LIMITS = {'login_failed': 3}
 # Custom adapter to disable password login for regular users
 ACCOUNT_ADAPTER = "venuevendor.adapter.NoPasswordAdapter"
 
-load_dotenv()
 
 AWS_ACCESS_KEY_ID = os.environ.get("AWS_ACCESS_KEY_ID")
 
