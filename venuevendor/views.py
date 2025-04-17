@@ -154,7 +154,7 @@ def itemFormView(request):
         if form.is_valid():
             item = form.save(commit=False)
             item.lender = request.user
-            item.status = "Available"
+            item.status = Item.AVL
             #save after updating the item lender and status (things user can't change).
             item.save()
             #return a JSON response instead to fit with the modal.
@@ -198,8 +198,10 @@ def searchView(request):
 def itemView(request, id: UUID): 
     item = Item.objects.get(identifier=id)
     ratings = RatingAndComment.objects.filter(item=item).order_by('-updated_at')
+    reservation = Reservation.objects.filter(item=item, user=request.user).first()
+
     # need to add rating functionality.
-    return render(request, 'venuevendor/item_view.html', {'item': item, 'ratings': ratings})
+    return render(request, 'venuevendor/item_view.html', {'item': item, 'ratings': ratings, 'reservation':reservation})
     
 def collectionView(request, id): 
     collection = Collection.objects.get(id=id)

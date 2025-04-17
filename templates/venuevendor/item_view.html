@@ -61,9 +61,13 @@
         <li class="list-group-item p-3"><b>Borrower</b>: {{ item.borrower }}</li>
         {% if user.is_authenticated and not user.is_librarian %}
         <li class="row row-cols-lg-auto p-3">
+          <!-- Disable request button (and make it return) if user is the borrower -->
+          {% if reservation %}
+          {% else %}
           <a href="{% url 'venuevendor:reserve' item.identifier %}" class="m-1 btn btn-outline-warning">
             Request reservation
           </a>
+          {% endif %}
           <button type="button" class="m-1 btn btn-outline-success" data-bs-toggle="modal"
             data-bs-target="#ratingModal">
             Rate Item
