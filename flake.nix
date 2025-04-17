@@ -17,13 +17,32 @@
       let
         pkgs = import nixpkgs { inherit system; };
         pythonPkgs = pkgs.python3Packages;
+        djlsp = pythonPkgs.buildPythonPackage rec {
+          pname = "django_template_lsp";
+          version = "1.2.0";
+          pyproject = true;
+          build-system = with pythonPkgs; [
+            setuptools
+          ];
+          dependencies = with pythonPkgs; [
+            pygls
+            jedi
+          ];
+
+          src = pkgs.fetchPypi {
+            inherit pname version;
+            hash = "sha256-ivBsbZLTOdIKKGdNdeZ8M5rsFemX4UKbmIB+dwGG6R8=";
+          };
+        };
       in
       {
         devShells.default = pkgs.mkShell {
-          buildInputs =
-            with pythonPkgs;
-            [
+          buildInputs = with pkgs; [
+            superhtml
+            vscode-langservers-extracted
+            (with pythonPkgs; [
               # Python dependencies
+              djlsp
               python
               ruff
               python-lsp-server
@@ -40,8 +59,8 @@
               python-dotenv
               django-storages
               pillow
-            ]
-            ++ [ pkgs.postgresql ];
+            ])
+          ];
           shellHook = ''
             python --version
           '';
