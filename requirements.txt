@@ -19,3 +19,5 @@ dotenv
 django-storages
 
 Pillow
+
+boto3
