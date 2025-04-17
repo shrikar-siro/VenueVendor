@@ -40,6 +40,7 @@
           buildInputs = with pkgs; [
             superhtml
             vscode-langservers-extracted
+            postgresql
             (with pythonPkgs; [
               # Python dependencies
               djlsp
