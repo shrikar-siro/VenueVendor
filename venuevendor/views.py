@@ -168,6 +168,7 @@ def itemFormView(request):
                 'location':item.location,
                 'image_url':item_url,
                 'status':item.status,
+                'identifier':item.identifier,
                 # lender is a json object, so when we get the json response, we can do response.lender.username or data.lender.username
                 'lender': {
                     'username': item.lender.username,
@@ -265,11 +266,15 @@ def edit_collection(request, id):
         form = EditCollectionForm(request.POST, instance=collection, collection=collection)
         if form.is_valid():
             is_public = form.cleaned_data.get("is_public")
-            if is_public:
+            if not request.user.is_librarian:
+                collection.is_public = True
+            else:
+                collection.is_public = is_public
+            if collection.is_public:
                 for item in form.cleaned_data['items']:
                     item.isInPrivateCollection = False
                     item.save()
-            elif request.user.is_librarian and not form.cleaned_data.get("is_public"):
+            elif request.user.is_librarian and not collection.is_public:
                 print("Reached this case!")
                 for item in form.cleaned_data['items']:
                     item.isInPrivateCollection = True

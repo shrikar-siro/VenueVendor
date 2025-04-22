@@ -232,56 +232,6 @@
         setupCollectionModal();
         </script>
 
-    <script>
-        async function handleItemSubmission(event) {
-            event.preventDefault();
-            const form = event.target;
-            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-            const formData = new FormData(form); //create form data object to get inputs.
-            try{
-                const response = await fetch("{% url 'venuevendor:add_item'%}", {
-                    method: "POST",
-                    headers: {
-                        'X-CSRFToken': csrfToken, //get csrf token from django.
-                    },
-                    body: formData
-                })
-                if(response.ok){
-                    const data = await response.json();
-                    console.log("Image URL:", data.image_url);
-                    //check if data is good - if so, get the data and then reload appropriately.
-                    if(data.success) {
-                        const itemList = document.getElementById("itemList");
-                        // display the items correctly.
-                        const newItem = document.createElement("div");
-                        newItem.classList.add("card", "h-100", "mb-3");
-                        newItem.innerHTML = `
-                            <img src = "${data.image_url}" class = "card-img-top" alt = "Item Image">
-                            <div class="card-body">
-                                <h5 class="card-title text-center">${data.title}</h5>
-                                <ul class="list-group list-group-flush">
-                                    <li class="list-group-item"><strong>Description:</strong> ${data.description}</li>
-                                    <li class="list-group-item"><strong>Status:</strong> ${data.status}</li>
-                                    <li class="list-group-item"><strong>Lender:</strong> ${data.lender.username}</li>
-                                </ul>
-                            </div>`;
-                        itemList.prepend(newItem);
-
-                    }else{
-                        alert("Error. Failed to create item.");
-                    }
-                }else{
-                    alert("Error. Failed to submit item.");
-                }
-
-            }catch (error){
-                console.error(error);
-            }
-        }
-
-        //call the function here after submitting form.
-        document.getElementById("createItemForm").addEventListener("submit", handleItemSubmission);
-    </script>
 
     <!--add the items display code here.-->
     
@@ -289,8 +239,8 @@
       <h1>Items</h1>
     </div>
 
-    {% if item_list %}
     <div class="container-fluid w-75 mt-5" id = "itemList">
+    {% if item_list %}
       <div class="mx-auto row row-gap-4 mb-3">
         {% for item in item_list %}
         <div class="col-4 col-gap-2">
@@ -302,7 +252,6 @@
                         <li class="list-group-item"><strong>Description:</strong> {{ item.description }}</li>
                         <li class="list-group-item"><strong>Status:</strong> {{ item.status }}</li>
                         <li class="list-group-item"><strong>Lender:</strong> {{ item.lender.username }}</li>
-                        <li class = "list-group-item"><strong>Private: </strong>{{ item.isInPrivateCollection }}</li>
                     </ul>
                 </div>
             </div>
@@ -312,10 +261,10 @@
                 
         
       </div>
-    </div>
     {% else %}
     <p class="h3 text-center">No items are available at this time.</p>
     {% endif %}
+    </div>
 
     <br>
     <hr>
@@ -334,6 +283,7 @@
                     <h5 class="card-title text-center">{{ collection.title }}</h5>
                     <ul class="list-group list-group-flush">
                         <li class="list-group-item"><strong>Description:</strong> {{ collection.description }}</li>
+                        <li class = "list-group-item"><strong>Creator:</strong> {{ collection.creator }}</li>
                     </ul>
                 </div>
             </div>
@@ -422,4 +372,59 @@
     {% endif %}
     <br>
     <br>
+
+    <script>
+        async function handleItemSubmission(event) {
+            event.preventDefault();
+            const form = event.target;
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            const formData = new FormData(form); //create form data object to get inputs.
+            try{
+                const response = await fetch("{% url 'venuevendor:add_item'%}", {
+                    method: "POST",
+                    headers: {
+                        'X-CSRFToken': csrfToken, //get csrf token from django.
+                    },
+                    body: formData
+                })
+                if(response.ok){
+                    const data = await response.json();
+                    console.log("Image URL:", data.image_url);
+                    //check if data is good - if so, get the data and then reload appropriately.
+                    if(data.success) {
+                        const itemList = document.getElementById("itemList");
+                        // display the items correctly.
+                        const newItem = document.createElement("div");
+                        newItem.classList.add("card", "h-100", "mb-3");
+                        newItem.innerHTML = `<div class = "col-4 col-gap-2">
+                                                <div class="card h-100 shadow-sm" onclick="window.location.href="item/${data.identifier}>
+                                                    <img src = ${data.image_url} class = "card-img-top img" alt = "Item Image">
+                                                    <div class="card-body">
+                                                        <h5 class="card-title text-center">${data.title}</h5>
+                                                        <ul class="list-group list-group-flush">
+                                                            <li class="list-group-item"><strong>Description:</strong> ${data.description}</li>
+                                                            <li class="list-group-item"><strong>Status:</strong> ${data.status}</li>
+                                                            <li class="list-group-item"><strong>Lender:</strong> ${data.lender.username}</li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>`;
+                        itemList.prepend(newItem);
+                        $('#createItemModal').modal('hide');
+
+                    }else{
+                        alert("Error. Failed to create item.");
+                    }
+                }else{
+                    alert("Error. Failed to submit item.");
+                }
+
+            }catch (error){
+                console.error(error);
+            }
+        }
+
+        //call the function here after submitting form.
+        document.getElementById("createItemForm").addEventListener("submit", handleItemSubmission);
+    </script>
   </body>

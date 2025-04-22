@@ -100,7 +100,7 @@
               <img src="{{profile_pic_link}}" class="img" alt="Profile Picture">
             </div>
             {% else %}
-            <div class="profile-picture-circle" data-bs-toggle="dropdown" aria-expanded="false">
+            <div class="profile-picture-circle" data-bs-toggle="dropdown" aria-expanded="false" id="profileLogo">
               <img src="https://swe-project-a-16-bucket.s3.us-east-2.amazonaws.com/media/defaultProfilePicture.jpg"
                 class="img" alt="Profile Picture">
             </div>
@@ -156,7 +156,7 @@
             </div>
             <div class="modal-footer">
               <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-              <button type="submit" class="btn btn-primary">Change</button>
+              <button type="submit" class="btn btn-primary" id="submitChange">Change</button>
             </div>
           </form>
         </div>
@@ -222,27 +222,28 @@
   <!-- All item list (not sure this belongs here) -->
   {% if item_list %}
   <div class="container w-75 mt-5" id="itemList">
-    <div class="row row-gap-4 mb-5">
+    <div class="row row-cols-1 row-cols-md-3 g-4">
       {% for item in item_list %}
       {% if request.user != item.borrower %}
-      <div class="col-12 col-sm-6 col-lg-4">
-        <div class="card h-100 shadow-sm"
-          onclick="window.location.href='{% url 'venuevendor:view_item' item.identifier %}'">
+      <div class="col">
+        <div class="card h-100 shadow-sm" onclick="window.location.href='{% url 'venuevendor:view_item' item.identifier %}'">
           <img src="{{item.sanitized_image_url}}" class="card-img-top img" alt="Item Image">
           <div class="card-body">
-            <h5 class="card-title text-center">{{ item.title }}</h5>
-            <ul class="list-group list-group-flush">
-              <li class="list-group-item"><strong>Description:</strong> {{ item.description }}</li>
-              <li class="list-group-item"><strong>Status:</strong> {{ item.status }}</li>
-              <li class="list-group-item"><strong>Lender:</strong> {{ item.lender.username }}</li>
-              <li class="list-group-item"><strong>Private: </strong>{{ item.isInPrivateCollection }}</li>
-              {% if item.status == 'AVL' %}
-              <a href="{% url 'venuevendor:reserve' item.identifier %}" class="btn btn-outline-warning">
-                Request reserve
-              </a>
-              {% endif %}
-            </ul>
+                <h5 class="card-title text-center">{{ item.title }}</h5>
+                <ul class="list-group list-group-flush">
+                  <li class="list-group-item"><strong>Description:</strong> {{ item.description }}</li>
+                  <li class="list-group-item"><strong>Status:</strong> {{ item.status }}</li>
+                  <li class="list-group-item"><strong>Lender:</strong> {{ item.lender.username }}</li>
+                  <li class="list-group-item"><strong>Private: </strong>{{ item.isInPrivateCollection }}</li>
+                </ul>
           </div>
+            {% if item.status == 'AVL' %}
+                  <div class="card-footer d-flex justify-content-center">
+                      <button type="button" onclick="window.location.href='{% url 'venuevendor:reserve' item.identifier %}'" class="btn btn-outline-warning btn-block">
+                        Request reserve
+                      </button>
+                  </div>
+            {% endif %}
         </div>
       </div>
       {% endif %}
@@ -271,6 +272,7 @@
             <h5 class="card-title text-center">{{ collection.title }}</h5>
             <ul class="list-group list-group-flush">
               <li class="list-group-item"><strong>Description:</strong> {{ collection.description }}</li>
+                <li class = "list-group-item"><strong>Creator:</strong> {{ collection.creator.username }}</li>
             </ul>
           </div>
         </div>
@@ -389,7 +391,8 @@
           // display the items correctly.
           const profileImg = profilePic.querySelector("img");
           profileImg.src = data.profile_pic_url;
-
+          // close modal after
+          $('#profilePicModal').modal('hide');
         }
       }
       else {

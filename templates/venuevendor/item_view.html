@@ -57,7 +57,6 @@
         <li class="list-group-item p-3"><b>Date Published</b>: {{ item.pub_date }}</li>
         <li class="list-group-item p-3"><b>Description</b>: {{ item.description }}</li>
         <li class="list-group-item p-3"><b>Lender</b>: {{ item.lender.username }}</li>
-        <li class="list-group-item p-3"><b>Item ID</b>: {{ item.identifier }}</li>
         <li class="list-group-item p-3"><b>Borrower</b>: {{ item.borrower }}</li>
         {% if user.is_authenticated and not user.is_librarian %}
         <li class="row row-cols-lg-auto p-3">
