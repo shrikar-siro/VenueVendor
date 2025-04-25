@@ -90,7 +90,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0/select2.min.js"></script>
   {% include 'venuevendor/navbar.html' %}
   <div class="container">
-    <nav class="navbar navbar-expand-lg mb-4">
+    <nav class="navbar navbar-expand-lg mb-5">
       <div class="container-fluid align-items-center">
         <a class="navbar-brand" href="{% url 'venuevendor:home' %}">VenueVendor</a>
         <div class="d-flex align-items-center ms-auto">
@@ -100,7 +100,7 @@
               <img src="{{profile_pic_link}}" class="img" alt="Profile Picture">
             </div>
             {% else %}
-            <div class="profile-picture-circle" data-bs-toggle="dropdown" aria-expanded="false">
+            <div class="profile-picture-circle" data-bs-toggle="dropdown" aria-expanded="false" id="profileLogo">
               <img src="https://swe-project-a-16-bucket.s3.us-east-2.amazonaws.com/media/defaultProfilePicture.jpg"
                 class="img" alt="Profile Picture">
             </div>
@@ -134,6 +134,19 @@
     {% endif %}
   </div>
 
+  <!-- if any messages exist from previous actions on a different page, they should be displayed here when the user comes back.-->
+  {% if messages %}
+      {% for message in messages %}
+          <div class = "alert alert-success mx-auto alert-dismissible fade show w-75 justify-content-center" id="msgAlert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+      {% endfor %}
+  {% endif %}
+  <!-- alert when you submit profile picture. -->
+  <div class = "alert alert-success mx-auto alert-dismissible fade d-none w-75 justify-content-center" id = "success-alert">
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
   <!-- Profile Picture Modal -->
   <div class="modal fade" id="profilePicModal" tabindex="-1" aria-labelledby="profilePicModalLabel" aria-hidden="true">
     <div class="modal-dialog">
@@ -156,7 +169,7 @@
             </div>
             <div class="modal-footer">
               <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-              <button type="submit" class="btn btn-primary">Change</button>
+              <button type="submit" class="btn btn-primary" id="submitChange">Change</button>
             </div>
           </form>
         </div>
@@ -177,10 +190,58 @@
     </div>
   </div>
 
+
+
   <div class="container-fluid w-75 mt-4">
-    <h1>Reserved Items</h1>
+    <h1>Collections</h1>
   </div>
 
+  {% if collection_list %}
+  <div class="container-fluid w-75 mt-4" id="collectionList">
+    <div class="mx-auto row row-gap-4 mb-3">
+      {% for collection in collection_list %}
+      <div class="col-4 col-gap-2">
+        {% if collection.is_public or request.user in collection.access_list.all %}
+        <div class="card h-100" onclick="window.location.href='{% url 'venuevendor:view_collection' collection.id %}'">
+          <div class="card-body">
+            <h5 class="card-title text-center">{{ collection.title }}</h5>
+            <ul class="list-group list-group-flush">
+              <li class="list-group-item"><strong>Description:</strong> {{ collection.description }}</li>
+                <li class = "list-group-item"><strong>Creator:</strong> {{ collection.creator.username }}</li>
+            </ul>
+          </div>
+        </div>
+        {% else %}
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title text-center">{{ collection.title }}</h5>
+            <ul class="list-group list-group-flush">
+              <li class="list-group-item"><strong>Description:</strong> {{ collection.description }}</li>
+              <li class="list-group-item"><strong>Is Public:</strong> {{ collection.is_public }}</li>
+            </ul>
+            <a href="{% url 'venuevendor:request_access' collection.id %}" class="btn btn-outline-warning" id="requestAccess">
+              Request access
+            </a>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+
+
+
+    </div>
+  </div>
+  {% else %}
+  <p class="h3 text-center">No collections are available at this time.</p>
+  {% endif %}
+
+  <br />
+  <hr>
+
+    <div class="container-fluid w-75 mt-4">
+        <h1>Reserved Items</h1>
+    </div>
   <!-- List of reserved items -->
   {% if reservation_list %}
   <div class="container w-75 mt-5" id="reservationList">
@@ -222,27 +283,27 @@
   <!-- All item list (not sure this belongs here) -->
   {% if item_list %}
   <div class="container w-75 mt-5" id="itemList">
-    <div class="row row-gap-4 mb-5">
+    <div class="row row-cols-1 row-cols-md-3 g-4">
       {% for item in item_list %}
       {% if request.user != item.borrower %}
-      <div class="col-12 col-sm-6 col-lg-4">
-        <div class="card h-100 shadow-sm"
-          onclick="window.location.href='{% url 'venuevendor:view_item' item.identifier %}'">
-          <img src="{{item.sanitized_image_url}}" class="card-img-top img" alt="Item Image">
-          <div class="card-body">
-            <h5 class="card-title text-center">{{ item.title }}</h5>
-            <ul class="list-group list-group-flush">
-              <li class="list-group-item"><strong>Description:</strong> {{ item.description }}</li>
-              <li class="list-group-item"><strong>Status:</strong> {{ item.status }}</li>
-              <li class="list-group-item"><strong>Lender:</strong> {{ item.lender.username }}</li>
-              <li class="list-group-item"><strong>Private: </strong>{{ item.isInPrivateCollection }}</li>
-              {% if item.status == 'AVL' %}
-              <a href="{% url 'venuevendor:reserve' item.identifier %}" class="btn btn-outline-warning">
-                Request reserve
-              </a>
-              {% endif %}
-            </ul>
+      <div class="col">
+        <div class="card h-100 shadow-sm">
+          <img src="{{item.sanitized_image_url}}" class="card-img-top img" alt="Item Image" onclick="window.location.href='{% url 'venuevendor:view_item' item.identifier %}'">
+          <div class="card-body" onclick="window.location.href='{% url 'venuevendor:view_item' item.identifier %}'">
+                <h5 class="card-title text-center">{{ item.title }}</h5>
+                <ul class="list-group list-group-flush">
+                  <li class="list-group-item"><strong>Description:</strong> {{ item.description }}</li>
+                  <li class="list-group-item"><strong>Lender:</strong> {{ item.lender.username }}</li>
+                  <li class="list-group-item"><strong>Private: </strong>{{ item.isInPrivateCollection }}</li>
+                </ul>
           </div>
+            {% if item.status == 'AVL' %}
+                  <div class="card-footer d-flex justify-content-center">
+                      <button type="button" onclick="window.location.href='{% url 'venuevendor:reserve' item.identifier %}'" class="btn btn-outline-warning btn-block">
+                        Request reserve
+                      </button>
+                  </div>
+            {% endif %}
         </div>
       </div>
       {% endif %}
@@ -253,51 +314,7 @@
   <p class="h4 text-center">No items are available at this time.</p>
   {% endif %}
 
-  <br></br>
-  <hr>
 
-  <div class="container-fluid w-75 mt-4">
-    <h1>Collections</h1>
-  </div>
-
-  {% if collection_list %}
-  <div class="container-fluid w-75 mt-4" id="collectionList">
-    <div class="mx-auto row row-gap-4 mb-3">
-      {% for collection in collection_list %}
-      <div class="col-4 col-gap-2">
-        {% if collection.is_public or request.user in collection.access_list.all %}
-        <div class="card h-100" onclick="window.location.href='{% url 'venuevendor:view_collection' collection.id %}'">
-          <div class="card-body">
-            <h5 class="card-title text-center">{{ collection.title }}</h5>
-            <ul class="list-group list-group-flush">
-              <li class="list-group-item"><strong>Description:</strong> {{ collection.description }}</li>
-            </ul>
-          </div>
-        </div>
-        {% else %}
-        <div class="card h-100">
-          <div class="card-body">
-            <h5 class="card-title text-center">{{ collection.title }}</h5>
-            <ul class="list-group list-group-flush">
-              <li class="list-group-item"><strong>Description:</strong> {{ collection.description }}</li>
-              <li class="list-group-item"><strong>Is Public:</strong> {{ collection.is_public }}</li>
-            </ul>
-            <a href="{% url 'venuevendor:request_access' collection.id %}" class="btn btn-outline-warning">
-              Request access
-            </a>
-          </div>
-        </div>
-        {% endif %}
-      </div>
-      {% endfor %}
-
-
-
-    </div>
-  </div>
-  {% else %}
-  <p class="h3 text-center">No collections are available at this time.</p>
-  {% endif %}
   <br></br>
   <hr>
 
@@ -366,6 +383,53 @@
 </body>
 
 <script>
+    function changeToPending(event){
+        event.preventDefault();
+        const request = document.getElementById('requestAccess');
+        if(request){
+            request.classList.remove('btn-outline-warning');
+            request.classList.add('btn-outline-info');
+            request.textContent = 'Pending';
+        }
+
+        setTimeout(() =>{
+            window.location.href = request.href;
+        }, 500)
+    }
+    function removeMsgAlerts(){
+        const alert = document.getElementById('msgAlert')
+        if(alert){
+          setTimeout(() => {
+            alert.classList.remove('show'); // This triggers fade-out
+
+            // After fade-out completes (~150ms), hide it again
+            setTimeout(() => {
+              alert.classList.add('d-none');
+            }, 220); // Small buffer to match Bootstrap transition time
+          }, 1500);
+        }
+    }
+    // function to show alert, then have it disappear.
+    function showAlert(text){
+        const alert = document.getElementById('success-alert');
+        alert.innerHTML = `
+                ${text}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        `;
+        alert.classList.remove('d-none'); // Show it
+        alert.classList.add('show');      // Animate
+        alert.style.display = 'block';
+
+        // Fade out after 3 seconds
+      setTimeout(() => {
+        alert.classList.remove('show'); // This triggers fade-out
+
+        // After fade-out completes (~150ms), hide it again
+        setTimeout(() => {
+          alert.classList.add('d-none');
+        }, 220); // Small buffer to match Bootstrap transition time
+      }, 1500);
+    }
   async function handlePicSubmission(event) {
     event.preventDefault();
     const form = event.target;
@@ -389,7 +453,9 @@
           // display the items correctly.
           const profileImg = profilePic.querySelector("img");
           profileImg.src = data.profile_pic_url;
-
+          // close modal after
+          $('#profilePicModal').modal('hide');
+          showAlert("Your profile picture was changed successfully.");
         }
       }
       else {
@@ -399,8 +465,9 @@
       console.error(error);
     }
   }
-
-  document.getElementById("profilePicForm").addEventListener("submit", handlePicSubmission);
+    document.getElementById("profilePicForm").addEventListener("submit", handlePicSubmission);
+    document.getElementById('requestAccess').addEventListener('click', changeToPending)
+    removeMsgAlerts();
 </script>
 
 </html>
@@ -453,6 +520,7 @@
   });
 
   setupCollectionModal();
+  removeMsgAlerts();
 </script>
 
 
@@ -487,6 +555,7 @@
   }
 
   document.getElementById("profilePicForm").addEventListener("submit", handlePicSubmission);
+  removeMsgAlerts();
 </script>
 </body>
 
