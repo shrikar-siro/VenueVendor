@@ -2,6 +2,7 @@ from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
 from django.db.models import Q
 
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 from django.http import HttpResponseRedirect, JsonResponse, HttpResponse
 from django.shortcuts import render, reverse, redirect
 from venuevendor.models import AccessRequest, Collection, CustomUser, Item, Profile, ReserveRequest, Reservation, RatingAndComment
@@ -132,7 +133,7 @@ def ProfilePictureView(request):
 
             return JsonResponse({
                 "success":True,
-                "message":"Profile picture updated successfully",
+                "message": "Profile picture updated successfully",
                 "profile_pic_url":userProfileURL,
                 "username": request.user.username,
             }, status=200)
@@ -283,7 +284,8 @@ def edit_collection(request, id):
                     print(f"Is Item In Private Collection: {item.isInPrivateCollection}")
                     item.save()
             form.save()
-            return HttpResponseRedirect(reverse("venuevendor:dash"))
+            messages.success(request, "Collection updated successfully.")
+            return redirect("venuevendor:view_collection", id=collection.id)
         else:
             return JsonResponse({"success": False, "errors": form.errors}, status=400)
     else:
@@ -306,6 +308,7 @@ def delete_collection(request, id):
                 items.save()
         collection.items.clear()
         collection.delete()
+        messages.success(request, "Collection deleted successfully!")
         return redirect("venuevendor:dash")
 
     return JsonResponse({"success": False, "error": "Invalid request method."}, status=400)
@@ -314,6 +317,7 @@ def delete_collection(request, id):
 def request_access(request, id):
     collection = get_object_or_404(Collection, id=id)
     AccessRequest.objects.create(requester=request.user, collection=collection, collection_creator=collection.creator)
+    messages.success(request, "Your request was sent for approval.")
     return HttpResponseRedirect(reverse("venuevendor:dash"))
 
 @login_required
@@ -323,6 +327,7 @@ def approve_access(request, id):
     access_request.approved = True
     access_request.collection.access_list.add(access_request.requester)
     access_request.save()
+    messages.success(request, "Your request was approved!")
     return HttpResponseRedirect(reverse("venuevendor:dash"))
 
 @login_required
@@ -367,6 +372,7 @@ def dismiss_reserve(request, id):
 def cancel_reservation(request, id):
     reservation = get_object_or_404(Reservation, id=id)
     reservation.delete()
+    messages.success(request, "Your reservation was cancelled successfully.")
     return HttpResponseRedirect(reverse("venuevendor:dash"))
     
 @login_required

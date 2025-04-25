@@ -137,6 +137,19 @@
         {% endif %}
       </div>
   </div>
+   <!-- if any messages exist from previous actions on a different page, they should be displayed here when the user comes back.-->
+  {% if messages %}
+      {% for message in messages %}
+          <div class = "alert alert-success mx-auto alert-dismissible fade show w-75 justify-content-center" id="msgAlert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+      {% endfor %}
+  {% endif %}
+  <!-- alert when you submit a request (such as making an item or collection)-->
+  <div class = "alert alert-success mx-auto alert-dismissible fade d-none w-75 justify-content-center" id = "success-alert">
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
     <div class="modal" tabindex="-1" id="createItemModal" aria-labelledby="createItemModalLabel" aria-hidden="true">
       <div class="modal-dialog">
         <div class="modal-content">
@@ -169,7 +182,6 @@
         </div>
       </div>
     </div>
-
     <!-- Collection Modal -->
     <div class="modal fade" id="collectionModal" tabindex="-1" aria-labelledby="collectionModalLabel" aria-hidden="true">
       <div class="modal-dialog">
@@ -184,6 +196,40 @@
     </div>
 
     <script>
+            // function to show alert, then have it disappear.
+            function removeMsgAlerts(){
+                const alert = document.getElementById('msgAlert')
+                if(alert){
+                  setTimeout(() => {
+                    alert.classList.remove('show'); // This triggers fade-out
+
+                    // After fade-out completes (~150ms), hide it again
+                    setTimeout(() => {
+                      alert.classList.add('d-none');
+                    }, 220); // Small buffer to match Bootstrap transition time
+                  }, 1500);
+                }
+            }
+        function showAlert(text){
+            const alert = document.getElementById('success-alert');
+            alert.innerHTML = `
+                ${text}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            alert.classList.remove('d-none'); // Show it
+            alert.classList.add('show');      // Animate
+            alert.style.display = 'block';
+
+            // Fade out after 3 seconds
+          setTimeout(() => {
+            alert.classList.remove('show'); // This triggers fade-out
+
+            // After fade-out completes (~150ms), hide it again
+            setTimeout(() => {
+              alert.classList.add('d-none');
+            }, 220); // Small buffer to match Bootstrap transition time
+          }, 1500);
+        }
         async function handleCollectionSubmission(event) {
           const form = event.target;
           const formData = new FormData(form);
@@ -198,7 +244,11 @@
 
             if (data.success) {
               console.log("Collection created:", data.collection);
-              location.reload(); // bring you back to dashboard
+              $('#collectionModal').modal('hide');
+              showAlert("Your collection was created successfully. It will show in a few seconds.");
+              setTimeout(() => {
+                  location.reload(); // show alert first, then call this function after a short while.
+              }, 2000)
             } else {
               alert("Error: " + JSON.stringify(data.errors));
             }
@@ -230,6 +280,7 @@
         });
 
         setupCollectionModal();
+        removeMsgAlerts();
         </script>
 
 
@@ -410,6 +461,7 @@
                                             </div>`;
                         itemList.prepend(newItem);
                         $('#createItemModal').modal('hide');
+                        showAlert("Your item was created successfully.");
 
                     }else{
                         alert("Error. Failed to create item.");

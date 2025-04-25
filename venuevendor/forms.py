@@ -59,7 +59,7 @@ class EditCollectionForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if collection:
             # change the queryset property of items (defined above) to be filtered according to the collection.
-            self.fields['items'].queryset = Item.objects.filter(Q(isInPrivateCollection=False) | Q(collections=collection))
+            self.fields['items'].queryset = Item.objects.filter((Q(isInPrivateCollection=False) & ~Q(collections=collection)) | Q(collections=collection))
 
 
 class RatingsAndCommentsForm(forms.ModelForm):

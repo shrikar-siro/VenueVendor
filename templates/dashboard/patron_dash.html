@@ -134,6 +134,19 @@
     {% endif %}
   </div>
 
+  <!-- if any messages exist from previous actions on a different page, they should be displayed here when the user comes back.-->
+  {% if messages %}
+      {% for message in messages %}
+          <div class = "alert alert-success mx-auto alert-dismissible fade show w-75 justify-content-center" id="msgAlert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+      {% endfor %}
+  {% endif %}
+  <!-- alert when you submit profile picture. -->
+  <div class = "alert alert-success mx-auto alert-dismissible fade d-none w-75 justify-content-center" id = "success-alert">
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
   <!-- Profile Picture Modal -->
   <div class="modal fade" id="profilePicModal" tabindex="-1" aria-labelledby="profilePicModalLabel" aria-hidden="true">
     <div class="modal-dialog">
@@ -206,7 +219,7 @@
               <li class="list-group-item"><strong>Description:</strong> {{ collection.description }}</li>
               <li class="list-group-item"><strong>Is Public:</strong> {{ collection.is_public }}</li>
             </ul>
-            <a href="{% url 'venuevendor:request_access' collection.id %}" class="btn btn-outline-warning">
+            <a href="{% url 'venuevendor:request_access' collection.id %}" class="btn btn-outline-warning" id="requestAccess">
               Request access
             </a>
           </div>
@@ -370,6 +383,53 @@
 </body>
 
 <script>
+    function changeToPending(event){
+        event.preventDefault();
+        const request = document.getElementById('requestAccess');
+        if(request){
+            request.classList.remove('btn-outline-warning');
+            request.classList.add('btn-outline-info');
+            request.textContent = 'Pending';
+        }
+
+        setTimeout(() =>{
+            window.location.href = request.href;
+        }, 500)
+    }
+    function removeMsgAlerts(){
+        const alert = document.getElementById('msgAlert')
+        if(alert){
+          setTimeout(() => {
+            alert.classList.remove('show'); // This triggers fade-out
+
+            // After fade-out completes (~150ms), hide it again
+            setTimeout(() => {
+              alert.classList.add('d-none');
+            }, 220); // Small buffer to match Bootstrap transition time
+          }, 1500);
+        }
+    }
+    // function to show alert, then have it disappear.
+    function showAlert(text){
+        const alert = document.getElementById('success-alert');
+        alert.innerHTML = `
+                ${text}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        `;
+        alert.classList.remove('d-none'); // Show it
+        alert.classList.add('show');      // Animate
+        alert.style.display = 'block';
+
+        // Fade out after 3 seconds
+      setTimeout(() => {
+        alert.classList.remove('show'); // This triggers fade-out
+
+        // After fade-out completes (~150ms), hide it again
+        setTimeout(() => {
+          alert.classList.add('d-none');
+        }, 220); // Small buffer to match Bootstrap transition time
+      }, 1500);
+    }
   async function handlePicSubmission(event) {
     event.preventDefault();
     const form = event.target;
@@ -395,6 +455,7 @@
           profileImg.src = data.profile_pic_url;
           // close modal after
           $('#profilePicModal').modal('hide');
+          showAlert("Your profile picture was changed successfully.");
         }
       }
       else {
@@ -404,8 +465,9 @@
       console.error(error);
     }
   }
-
-  document.getElementById("profilePicForm").addEventListener("submit", handlePicSubmission);
+    document.getElementById("profilePicForm").addEventListener("submit", handlePicSubmission);
+    document.getElementById('requestAccess').addEventListener('click', changeToPending)
+    removeMsgAlerts();
 </script>
 
 </html>
@@ -458,6 +520,7 @@
   });
 
   setupCollectionModal();
+  removeMsgAlerts();
 </script>
 
 
@@ -492,6 +555,7 @@
   }
 
   document.getElementById("profilePicForm").addEventListener("submit", handlePicSubmission);
+  removeMsgAlerts();
 </script>
 </body>
 
