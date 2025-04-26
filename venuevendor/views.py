@@ -1,3 +1,5 @@
+from os.path import exists
+
 from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
 from django.db.models import Q
 
@@ -71,18 +73,18 @@ def dashboardview(request):
 def homeview(request):
     query = request.GET.get('q', '')
     collection_id = request.GET.get('collection', None)
-    items = Item.objects.all()
+    items = Item.objects.exclude(isInPrivateCollection=True)
     
     if query:
         if collection_id:
             try:
                 selected_collection = Collection.objects.get(id=collection_id, is_public=True)
                 collectionItems = selected_collection.items.all()
-                items = collectionItems.filter(Q(title__icontains=query)) 
+                items = collectionItems.filter(Q(title__icontains=query))
             except Collection.DoesNotExist:
                 items = Item.objects.none()
         else:    
-            items = Item.objects.filter(Q(title__icontains=query)) 
+            items = Item.objects.filter(Q(title__icontains=query))
     else:        
         if collection_id:
             try:
@@ -91,7 +93,7 @@ def homeview(request):
             except Collection.DoesNotExist:
                 items = Item.objects.none()
         else:
-             items = Item.objects.all()
+             items = Item.objects.exclude(isInPrivateCollection=True)
   
     item_list = items.order_by("-pub_date")
     collection_list = Collection.objects.filter(is_public=True).order_by("-pub_date")
@@ -199,11 +201,18 @@ def searchView(request):
 
 def itemView(request, id: UUID): 
     item = Item.objects.get(identifier=id)
+    userRating = None
+    ratingFound = False
     ratings = RatingAndComment.objects.filter(item=item).order_by('-updated_at')
+    try:
+        userRating = RatingAndComment.objects.get(user=request.user, item=item)
+        ratingFound = True
+    except RatingAndComment.DoesNotExist:
+        ratingFound = False
     reservation = Reservation.objects.filter(item=item, user=request.user).first()
 
     # need to add rating functionality.
-    return render(request, 'venuevendor/item_view.html', {'item': item, 'ratings': ratings, 'reservation':reservation})
+    return render(request, 'venuevendor/item_view.html', {'item': item, 'ratings': ratings, 'reservation':reservation, 'userRating': userRating if ratingFound else None})
     
 def collectionView(request, id): 
     collection = Collection.objects.get(id=id)
@@ -471,8 +480,17 @@ def checkTime(times, day, item):
     return x
 
 def RatingFormView(request, item_id:UUID):
+
     if request.method == 'POST':
-        form = RatingsAndCommentsForm(request.POST)
+        item = get_object_or_404(Item, identifier=item_id)
+
+        rating, created = RatingAndComment.objects.get_or_create(
+            user=request.user,
+            item=item,
+            defaults={'comment': ''}  # already default value for rating, so only specify comment text field.
+        )
+
+        form = RatingsAndCommentsForm(request.POST, instance=rating)
         if form.is_valid():
             rating = form.save(commit=False)
             rating.user = request.user
@@ -483,7 +501,7 @@ def RatingFormView(request, item_id:UUID):
             rating.save()
             return JsonResponse({
                 'success': True,
-                'message': 'Rating submitted successfully',
+                'message': 'Rating edited successfully.' if created else 'Rating created successfully.',
                 'user':rating.user.username,
                 'rating':rating.rating,
                 'comment':rating.comment
@@ -499,4 +517,30 @@ def RatingFormView(request, item_id:UUID):
         'success': False,
         'errors': 'Invalid request',
     }, status=400)
+
+# def editRating(request, item_id: UUID, id):
+#     rating = get_object_or_404(RatingAndComment, id=id)
+#     if request.method == 'POST':
+#         form = RatingsAndCommentsForm(request.POST, instance=rating)
+#         if form.is_valid():
+#             rating = form.save(commit=False)
+#             rating.user = request.user
+#             rating.rating = form.cleaned_data['rating']
+#             rating.comment = form.cleaned_data['comment']
+#             rating.save()
+#             messages.success(request, 'Rating edited successfully.')
+#             return redirect('venuevendor:view_item', id=item_id)
+#     else:
+#         form = RatingsAndCommentsForm(instance=rating)
+#     return render(request, 'venuevendor/item_view.html', {'form': form})
+
+def deleteRating(request, item_id:UUID, id):
+    rating = get_object_or_404(RatingAndComment, id=id)
+    if request.method == 'POST':
+        rating.delete()
+        messages.success(request, 'Rating deleted successfully.')
+        return redirect('venuevendor:view_item', id=item_id)
+    # return this if the deletion was invalid.
+    return JsonResponse({"success": False, "error": "Invalid request method."}, status=400)
+
 
