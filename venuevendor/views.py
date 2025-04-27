@@ -540,39 +540,25 @@ def deleteRating(request, item_id:UUID, id):
         rating.delete()
         messages.success(request, 'Rating deleted successfully.')
         return redirect('venuevendor:view_item', id=item_id)
-    # return this if the deletion was invalid.
     return JsonResponse({"success": False, "error": "Invalid request method."}, status=400)
 
 @login_required
 def dashboard_items(request):
-    query = request.GET.get('q', '')
-    items = Item.objects.exclude(isInPrivateCollection=True)
-
-    if query:
-        items = items.filter(title__icontains=query)
-
-    context = {
-        'item_list': items.order_by('-pub_date'),
-    }
-    return render(request, 'dashboard/dashboard_items.html', context)
+    item_list = Item.objects.exclude(isInPrivateCollection=True).order_by('-pub_date')
+    return render(request, 'dashboard/items_page.html', {'item_list': item_list})
 
 @login_required
 def dashboard_collections(request):
-    collections = Collection.objects.all()
-    context = {
-        'collection_list': collections,
-    }
-    return render(request, 'dashboard/dashboard_collections.html', context)
+    collection_list = Collection.objects.all().order_by('-pub_date')
+    return render(request, 'dashboard/collections_page.html', {'collection_list': collection_list})
 
 @login_required
 def dashboard_requests(request):
-    reservation_list = request.user.reservations.all()
-    accessrequest_list = request.user.access_requests.filter(seen=True)
-    reserverequest_list = request.user.reserve_requests.filter(seen=True)
-
-    context = {
-        'reservation_list': reservation_list,
+    accessrequest_list = AccessRequest.objects.filter(seen=False) if request.user.is_librarian else request.user.access_requests.filter(seen=True)
+    reserverequest_list = ReserveRequest.objects.filter(seen=False) if request.user.is_librarian else request.user.reserve_requests.filter(seen=True)
+    reservation_list = request.user.reservations.all() if not request.user.is_librarian else None
+    return render(request, 'dashboard/requests_page.html', {
         'accessrequest_list': accessrequest_list,
         'reserverequest_list': reserverequest_list,
-    }
-    return render(request, 'dashboard/dashboard_requests.html', context)
+        'reservation_list': reservation_list
+    })
