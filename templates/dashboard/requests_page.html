@@ -17,6 +17,16 @@
   <h1>Reserved Items</h1>
 </div>
 
+<div class="container-fluid w-75 mt-4">
+  <form method="GET" class="d-flex">
+    <input type="text" class="form-control me-2" name="q" placeholder="Search reservations..." value="{{ request.GET.q }}">
+    <button class="btn btn-primary me-2" type="submit">Search</button>
+    {% if request.GET.q %}
+      <a href="{% url 'venuevendor:dashboard_requests' %}" class="btn btn-danger">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
 {% if reservation_list %}
 <div class="container w-75 mt-5" id="reservationList">
   <div class="row row-gap-4 mb-5">

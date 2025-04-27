@@ -214,10 +214,23 @@ def itemView(request, id: UUID):
     # need to add rating functionality.
     return render(request, 'venuevendor/item_view.html', {'item': item, 'ratings': ratings, 'reservation':reservation, 'userRating': userRating if ratingFound else None})
     
-def collectionView(request, id): 
+def collectionView(request, id):
     collection = Collection.objects.get(id=id)
-    item_list = collection.items.all()
-    return render(request, 'venuevendor/collection_view.html', {'collection': collection, 'item_list': item_list})
+    query = request.GET.get('q', '')
+
+    if query:
+        item_list = collection.items.filter(
+            Q(title__icontains=query) | Q(description__icontains=query)
+        )
+    else:
+        item_list = collection.items.all()
+
+    return render(request, 'venuevendor/collection_view.html', {
+        'collection': collection,
+        'item_list': item_list,
+        'query': query
+    })
+
 
 def remove_private_items_from_other_collections(collection):
     # we assume that the collection passed in is private before executing this method.
@@ -561,11 +574,25 @@ def dashboard_collections(request):
 
 @login_required
 def dashboard_requests(request):
-    accessrequest_list = AccessRequest.objects.filter(seen=False) if request.user.is_librarian else request.user.access_requests.filter(seen=True)
-    reserverequest_list = ReserveRequest.objects.filter(seen=False) if request.user.is_librarian else request.user.reserve_requests.filter(seen=True)
-    reservation_list = request.user.reservations.all() if not request.user.is_librarian else None
+    query = request.GET.get('q', '')
+    if query:
+        accessrequest_list = AccessRequest.objects.filter(
+            Q(requester__username__icontains=query) | Q(collection__title__icontains=query)
+        )
+        reserverequest_list = ReserveRequest.objects.filter(
+            Q(requester__username__icontains=query) | Q(reservation__item__title__icontains=query)
+        )
+        reservation_list = request.user.reservations.filter(
+            Q(item__title__icontains=query)
+        ) if not request.user.is_librarian else None
+    else:
+        accessrequest_list = AccessRequest.objects.filter(seen=False) if request.user.is_librarian else request.user.access_requests.filter(seen=True)
+        reserverequest_list = ReserveRequest.objects.filter(seen=False) if request.user.is_librarian else request.user.reserve_requests.filter(seen=True)
+        reservation_list = request.user.reservations.all() if not request.user.is_librarian else None
+
     return render(request, 'dashboard/requests_page.html', {
         'accessrequest_list': accessrequest_list,
         'reserverequest_list': reserverequest_list,
         'reservation_list': reservation_list
     })
+

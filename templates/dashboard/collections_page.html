@@ -4,6 +4,19 @@
   <meta charset="UTF-8">
   <title>Collections</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .clear-btn {
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      padding: 0.375rem 0.75rem;
+      margin-left: 5px;
+    }
+    .clear-btn:hover {
+      background-color: #c82333;
+    }
+  </style>
 </head>
 <body style="background-color: #f8f9fa; min-height: 100vh;">
 
@@ -17,6 +30,16 @@
   <h1>Collections</h1>
 </div>
 
+<div class="container-fluid w-75 mt-4">
+  <form method="GET" class="d-flex">
+    <input type="text" class="form-control me-2" name="q" placeholder="Search collections..." value="{{ request.GET.q }}">
+    <button class="btn btn-primary me-2" type="submit">Search</button>
+    {% if request.GET.q %}
+      <a href="{% url 'venuevendor:dashboard_collections' %}" class="clear-btn text-decoration-none">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
 {% if collection_list %}
 <div class="container-fluid w-75 mt-4" id="collectionList">
   <div class="row row-cols-1 row-cols-md-3 g-4">
@@ -24,7 +47,7 @@
     <div class="col">
       <div class="card h-100 shadow-sm" onclick="window.location.href='{% url 'venuevendor:view_collection' collection.id %}'" style="cursor: pointer;">
         <div class="card-body">
-          <h5 class="card-title text-center">{{ collection.title }}</h5> <!-- 👈 NOW shows collection name -->
+          <h5 class="card-title text-center">{{ collection.title }}</h5>
           <ul class="list-group list-group-flush">
             <li class="list-group-item"><strong>Description:</strong> {{ collection.description }}</li>
             <li class="list-group-item"><strong>Creator:</strong> {{ collection.creator.username }}</li>
