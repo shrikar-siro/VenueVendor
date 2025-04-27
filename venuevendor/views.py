@@ -544,7 +544,14 @@ def deleteRating(request, item_id:UUID, id):
 
 @login_required
 def dashboard_items(request):
-    item_list = Item.objects.exclude(isInPrivateCollection=True).order_by('-pub_date')
+    query = request.GET.get('q', '')  # Get the 'q' parameter if exists, default to empty string
+    if query:
+        item_list = Item.objects.exclude(isInPrivateCollection=True).filter(
+            Q(title__icontains=query) | Q(description__icontains=query)
+        ).order_by('-pub_date')
+    else:
+        item_list = Item.objects.exclude(isInPrivateCollection=True).order_by('-pub_date')
+
     return render(request, 'dashboard/items_page.html', {'item_list': item_list})
 
 @login_required
