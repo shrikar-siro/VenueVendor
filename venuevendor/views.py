@@ -338,9 +338,30 @@ def delete_collection(request, id):
 @login_required
 def request_access(request, id):
     collection = get_object_or_404(Collection, id=id)
-    AccessRequest.objects.create(requester=request.user, collection=collection, collection_creator=collection.creator)
+
+    existing_requests = AccessRequest.objects.filter(requester=request.user, collection=collection)
+
+    for req in existing_requests:
+        if req.approved is None:
+            messages.error(request, "Your request is still pending approval.")
+            return HttpResponseRedirect(reverse("venuevendor:dashboard_collections"))
+        elif req.approved is True:
+            messages.error(request, "You already have access to this collection.")
+            return HttpResponseRedirect(reverse("venuevendor:dashboard_collections"))
+        elif req.approved is False:
+            req.delete() 
+
+    AccessRequest.objects.create(
+        requester=request.user,
+        collection=collection,
+        collection_creator=collection.creator,
+        approved=None,
+        seen=False
+    )
+
     messages.success(request, "Your request was sent for approval.")
-    return HttpResponseRedirect(reverse("venuevendor:dash"))
+    return HttpResponseRedirect(reverse("venuevendor:dashboard_collections"))
+
 
 @login_required
 def approve_access(request, id):
@@ -576,7 +597,16 @@ def dashboard_items(request):
 @login_required
 def dashboard_collections(request):
     collection_list = Collection.objects.all().order_by('-pub_date')
-    return render(request, 'dashboard/collections_page.html', {'collection_list': collection_list})
+
+    access_requests = {}
+    for collection in collection_list:
+        access_request = AccessRequest.objects.filter(requester=request.user, collection=collection).first()
+        access_requests[collection.id] = access_request
+
+    return render(request, 'dashboard/collections_page.html', {
+        'collection_list': collection_list,
+        'access_requests': access_requests,
+    })
 
 @login_required
 def dashboard_requests(request):

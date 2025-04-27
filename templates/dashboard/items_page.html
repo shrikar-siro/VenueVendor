@@ -58,21 +58,18 @@
           </ul>
         </div>
 
-        {% comment %}
-        Only show the "Request Reservation" button if:
-        - item is Available (AVL)
-        - user does not already have a reservation for this item
-        {% endcomment %}
         {% if item.status == 'AVL' %}
-          {% if not item in user_reserved_items %}
-          <div class="card-footer text-center">
+        <div class="card-footer text-center">
+          {% if item in user_reserved_items %}
+            <span class="badge bg-info p-2">Already Requested</span>
+          {% else %}
             <a href="{% url 'venuevendor:reserve' item.identifier %}" class="btn btn-outline-warning">
               Request Reservation
             </a>
-          </div>
           {% endif %}
+        </div>
         {% endif %}
-        
+
       </div>
     </div>
     {% endfor %}
