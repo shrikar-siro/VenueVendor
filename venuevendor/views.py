@@ -543,4 +543,36 @@ def deleteRating(request, item_id:UUID, id):
     # return this if the deletion was invalid.
     return JsonResponse({"success": False, "error": "Invalid request method."}, status=400)
 
+@login_required
+def dashboard_items(request):
+    query = request.GET.get('q', '')
+    items = Item.objects.exclude(isInPrivateCollection=True)
 
+    if query:
+        items = items.filter(title__icontains=query)
+
+    context = {
+        'item_list': items.order_by('-pub_date'),
+    }
+    return render(request, 'dashboard/dashboard_items.html', context)
+
+@login_required
+def dashboard_collections(request):
+    collections = Collection.objects.all()
+    context = {
+        'collection_list': collections,
+    }
+    return render(request, 'dashboard/dashboard_collections.html', context)
+
+@login_required
+def dashboard_requests(request):
+    reservation_list = request.user.reservations.all()
+    accessrequest_list = request.user.access_requests.filter(seen=True)
+    reserverequest_list = request.user.reserve_requests.filter(seen=True)
+
+    context = {
+        'reservation_list': reservation_list,
+        'accessrequest_list': accessrequest_list,
+        'reserverequest_list': reserverequest_list,
+    }
+    return render(request, 'dashboard/dashboard_requests.html', context)
