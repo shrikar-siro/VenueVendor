@@ -32,6 +32,9 @@ urlpatterns = [
     path("reservation/<int:id>/cancel", views.cancel_reservation, name="cancel_reservation"),
     path("item/<uuid:item_id>/addRating", views.RatingFormView, name="add_rating"),
     path("item/<uuid:item_id>/deleteRating/<int:id>", views.deleteRating, name="delete_rating"),
+    path('dashboard/items/', views.dashboard_items, name='dashboard_items'),
+    path('dashboard/collections/', views.dashboard_collections, name='dashboard_collections'),
+    path('dashboard/requests/', views.dashboard_requests, name='dashboard_requests'),
 ]
 
 # # Serve media files in development
