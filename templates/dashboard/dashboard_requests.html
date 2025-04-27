@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container w-75 mt-4">
+  <h1>Reservations & Requests</h1>
+
+  <h2>Reserved Items</h2>
+  {% if reservation_list %}
+    {% for reservation in reservation_list %}
+      <p>{{ reservation.item.title }} reserved on {{ reservation.day }} at {{ reservation.time }}</p>
+    {% endfor %}
+  {% else %}
+    <p>No reservations found.</p>
+  {% endif %}
+
+  <h2>Access Requests</h2>
+  {% if accessrequest_list %}
+    {% for request in accessrequest_list %}
+      <p>Access request for {{ request.collection.title }}</p>
+    {% endfor %}
+  {% else %}
+    <p>No access requests found.</p>
+  {% endif %}
+
+  <h2>Reserve Requests</h2>
+  {% if reserverequest_list %}
+    {% for request in reserverequest_list %}
+      <p>Reserve request for {{ request.reservation.item.title }}</p>
+    {% endfor %}
+  {% else %}
+    <p>No reserve requests found.</p>
+  {% endif %}
+</div>
+{% endblock %}
