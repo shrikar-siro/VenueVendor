@@ -1,81 +1,113 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Reservations & Requests</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        .card {
-            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
-            border: none;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
-        }
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-        }
-    </style>
+  <meta charset="UTF-8">
+  <title>Reservation Requests</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body class="bg-light">
-<div class="container w-75 mt-4">
-    <h1 class="mb-4">Reservations & Requests</h1>
+<body style="background-color: #f8f9fa; min-height: 100vh;">
 
-    <h2 class="mb-3">Reserved Items</h2>
-    {% if reservation_list %}
-    <div class="row row-cols-1 row-cols-md-2 g-4">
-        {% for reservation in reservation_list %}
-        <div class="col">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title">{{ reservation.item.title }}</h5>
-                    <ul class="list-group list-group-flush">
-                        <li class="list-group-item"><strong>Day:</strong> {{ reservation.day }}</li>
-                        <li class="list-group-item"><strong>Time:</strong> {{ reservation.time }}</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-    {% else %}
-    <p>No reservations found.</p>
-    {% endif %}
+<nav class="navbar navbar-expand-lg navbar-light bg-light mb-4 shadow-sm">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'venuevendor:dash' %}">← Back to Dashboard</a>
+  </div>
+</nav>
 
-    <h2 class="mt-5 mb-3">Access Requests</h2>
-    {% if accessrequest_list %}
-    <div class="row row-cols-1 row-cols-md-2 g-4">
-        {% for request in accessrequest_list %}
-        <div class="col">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title">{{ request.collection.title }}</h5>
-                    <p>Access request pending.</p>
-                </div>
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-    {% else %}
-    <p>No access requests found.</p>
-    {% endif %}
-
-    <h2 class="mt-5 mb-3">Reserve Requests</h2>
-    {% if reserverequest_list %}
-    <div class="row row-cols-1 row-cols-md-2 g-4">
-        {% for request in reserverequest_list %}
-        <div class="col">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title">{{ request.reservation.item.title }}</h5>
-                    <p>Reserve request pending.</p>
-                </div>
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-    {% else %}
-    <p>No reserve requests found.</p>
-    {% endif %}
+<div class="container-fluid w-75 mt-4">
+  <h1>Reserved Items</h1>
 </div>
+
+{% if reservation_list %}
+<div class="container w-75 mt-5" id="reservationList">
+  <div class="row row-gap-4 mb-5">
+    {% for reservation in reservation_list %}
+    <div class="col-12 col-sm-6 col-lg-4"
+      onclick="window.location.href='{% url 'venuevendor:view_item' reservation.item.identifier%}'">
+      <div class="card h-100 shadow-sm">
+        <img src="{{reservation.item.sanitized_image_url}}" class="card-img-top img" alt="Item Image">
+        <div class="card-body">
+          <h5 class="card-title text-center">{{ reservation.item.title }}</h5>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item"><strong>Room:</strong> {{ reservation.item.title }}</li>
+            <li class="list-group-item"><strong>Reason:</strong> {{ reservation.reason }}</li>
+            <li class="list-group-item"><strong>Day:</strong> {{ reservation.day }}</li>
+            <li class="list-group-item"><strong>Reserved time:</strong> {{ reservation.time }}</li>
+            <li class="list-group-item"><strong>Time ordered:</strong> {{ reservation.time_ordered }}</li>
+            <a href="{% url 'venuevendor:cancel_reservation' reservation.id %}" class="btn btn-outline-warning">
+              Cancel reservation
+            </a>
+          </ul>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+<p class="h4 text-center">No items are reserved at this time.</p>
+{% endif %}
+
+<br><hr>
+
+<div class="container-fluid w-75 mt-4">
+  <h1>Access Requests</h1>
+</div>
+
+{% if accessrequest_list %}
+<div class="container-fluid w-75 mt-4" id="accessrequest_list">
+  <div class="mx-auto row row-gap-4 mb-3">
+    {% for request in accessrequest_list %}
+    <div class="col-4 col-gap-2">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title text-center">Request</h5>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item"><strong>Collection:</strong> {{ request.collection.name }}</li>
+            <li class="list-group-item"><strong>Approved:</strong> {{ request.approved }}</li>
+          </ul>
+          <a href="{% url 'venuevendor:dismiss_access' request.id %}" class="btn btn-outline-warning">
+            Dismiss request
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+<p class="h3 text-center">No access requests available.</p>
+{% endif %}
+
+<br><hr>
+
+<div class="container-fluid w-75 mt-4">
+  <h1>Reserve Requests</h1>
+</div>
+
+{% if reserverequest_list %}
+<div class="container-fluid w-75 mt-4" id="reserverequest_list">
+  <div class="mx-auto row row-gap-4 mb-3">
+    {% for request in reserverequest_list %}
+    <div class="col-4 col-gap-2">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title text-center">Request</h5>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item"><strong>Item:</strong> {{ request.reservation.item.title }}</li>
+            <li class="list-group-item"><strong>Approved:</strong> {{ request.approved }}</li>
+          </ul>
+          <a href="{% url 'venuevendor:dismiss_reserve' request.id %}" class="btn btn-outline-warning">
+            Dismiss request
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+<p class="h3 text-center">No reserve requests available.</p>
+{% endif %}
+
 </body>
 </html>
