@@ -204,15 +204,24 @@ def itemView(request, id: UUID):
     userRating = None
     ratingFound = False
     ratings = RatingAndComment.objects.filter(item=item).order_by('-updated_at')
-    try:
-        userRating = RatingAndComment.objects.get(user=request.user, item=item)
-        ratingFound = True
-    except RatingAndComment.DoesNotExist:
-        ratingFound = False
-    reservation = Reservation.objects.filter(item=item, user=request.user).first()
 
-    # need to add rating functionality.
-    return render(request, 'venuevendor/item_view.html', {'item': item, 'ratings': ratings, 'reservation':reservation, 'userRating': userRating if ratingFound else None})
+    if request.user.is_authenticated:
+        try:
+            userRating = RatingAndComment.objects.get(user=request.user, item=item)
+            ratingFound = True
+        except RatingAndComment.DoesNotExist:
+            ratingFound = False
+
+    reservation = None
+    if request.user.is_authenticated:
+        reservation = Reservation.objects.filter(item=item, user=request.user).first()
+
+    return render(request, 'venuevendor/item_view.html', {
+        'item': item,
+        'ratings': ratings,
+        'reservation': reservation,
+        'userRating': userRating if ratingFound else None
+    })
     
 def collectionView(request, id):
     collection = Collection.objects.get(id=id)
