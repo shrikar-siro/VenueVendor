@@ -31,11 +31,10 @@
 <div class="container w-75 mt-5" id="reservationList">
   <div class="row row-gap-4 mb-5">
     {% for reservation in reservation_list %}
-    <div class="col-12 col-sm-6 col-lg-4"
-      onclick="window.location.href='{% url 'venuevendor:view_item' reservation.item.identifier%}'">
+    <div class="col-12 col-sm-6 col-lg-4">
       <div class="card h-100 shadow-sm">
-        <img src="{{reservation.item.sanitized_image_url}}" class="card-img-top img" alt="Item Image">
-        <div class="card-body">
+        <img src="{{reservation.item.sanitized_image_url}}" class="card-img-top img" alt="Item Image" onclick="window.location.href='{% url 'venuevendor:view_item' reservation.item.identifier%}'">
+        <div class="card-body" onclick="window.location.href='{% url 'venuevendor:view_item' reservation.item.identifier%}'">
           <h5 class="card-title text-center">{{ reservation.item.title }}</h5>
           <ul class="list-group list-group-flush">
             <li class="list-group-item"><strong>Room:</strong> {{ reservation.item.title }}</li>
@@ -43,11 +42,14 @@
             <li class="list-group-item"><strong>Day:</strong> {{ reservation.day }}</li>
             <li class="list-group-item"><strong>Reserved time:</strong> {{ reservation.time }}</li>
             <li class="list-group-item"><strong>Time ordered:</strong> {{ reservation.time_ordered }}</li>
-            <a href="{% url 'venuevendor:cancel_reservation' reservation.id %}" class="btn btn-outline-warning">
-              Cancel reservation
-            </a>
           </ul>
         </div>
+          <div class = "card-footer d-flex justify-content-center">
+                <button type = "button" onclick="window.location.href='{% url 'venuevendor:cancel_reservation' reservation.id %}'"
+                      class="btn btn-outline-primary">
+                    Cancel reservation
+                </button>
+            </div>
       </div>
     </div>
     {% endfor %}
