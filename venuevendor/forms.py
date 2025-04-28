@@ -16,6 +16,11 @@ class ItemForm(forms.ModelForm):
         model = Item
         fields = ['title', 'description', 'location', 'image']
 
+    def clean_title(self):
+        if Item.objects.filter(title__iexact = self.cleaned_data['title']).exists():
+            raise forms.ValidationError("Item already exists")
+        return self.cleaned_data['title']
+
 class CollectionForm(forms.ModelForm):
 
     # rewrite the way we make collection items displayed on the form.

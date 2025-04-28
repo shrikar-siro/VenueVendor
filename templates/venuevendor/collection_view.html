@@ -50,7 +50,12 @@
           </div>
       {% endfor %}
   {% endif %}
-  <div class="container-fluid mx-auto p-5 row row-cols-*" id="collectionDetail">
+  <nav class="navbar navbar-expand-lg navbar-light bg-light mb-4 shadow-sm">
+      <div class="container">
+        <a class="navbar-brand" href="{% url 'venuevendor:dash' %}">← Back to Dashboard</a>
+      </div>
+  </nav>
+  <div class="container-fluid d-flex justify-content-center w-75 mt-5" id="collectionDetail">
       <div class = "mx-auto col-6 col-md-5" style="width: 500px;">
           <p class = "h2 mb-3">Collection Info:</p>
           <ul class = "list-group list-group-flush">
@@ -70,9 +75,6 @@
                 </form>
               </div>
           {% endif %}
-          <a href="{% url 'venuevendor:dash' %}" class="btn btn-outline-primary mx-auto mt-3">
-              Return To Dashboard
-          </a>
       </div>
 
 

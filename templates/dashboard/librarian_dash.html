@@ -92,18 +92,22 @@
     integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
     crossorigin="anonymous"></script>
   <div class="container">
-    <nav class="navbar navbar-expand-lg border-bottom">
-      <div class="container-fluid">
+    <nav class="navbar navbar-expand-lg mb-5">
+      <div class="container-fluid align-items-center">
         <a class="navbar-brand" href="{% url 'venuevendor:home' %}">VenueVendor</a>
-          <div class="ms-auto"></div>
-{#          <button type="button" class="btn btn-outline-primary me-2"#}
-{#            onclick="window.location.href = '{% url 'venuevendor:login' %}';">Login</button>#}
-{#          <button type="button" class="btn btn-outline-danger me-2" onclick="window.location.href = '/admin';">Admin#}
-{#            Login</button>#}
-    {#          <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#addImageModal">#}
-    {#            Add Image to Item#}
-    {#          </button>#}
-{#          <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#createItemModal">Create Item</button>#}
+        <div class="collapse navbar-collapse">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'venuevendor:dashboard_items' %}">Items</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'venuevendor:dashboard_collections' %}">Collections</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'venuevendor:dashboard_requests' %}">Requests</a>
+            </li>
+          </ul>
+        </div>
           <div class="dropdown">
                <div class = "profile-picture-circle" data-bs-toggle="dropdown" aria-expanded="false">
                     <img src = "https://swe-project-a-16-bucket.s3.us-east-2.amazonaws.com/media/defaultProfilePicture.jpg" class = "img" alt = "Profile Picture">
@@ -162,7 +166,17 @@
                 {% csrf_token %}
                 <div class = "mb-3">
                     <label for="title" class="form-label">Title</label>
-                    <input type="text" class="form-control" id="title" name="title" required/>
+                    <input type="text" class="form-control" id="title" name="title" aria-describedby="titleBlock" required/>
+                    <small id="titleBlock" class = "form-text text-muted mb-3">If an existing item has the same title as yours, your item won't be created.</small>
+                    <!-- adding code to check the title of the item - it can't be the same.-->
+                    {% if form.errors.title %}
+                        <div class = "alert alert-danger mx-auto mt-2 w-auto justify-content-center">
+                            {% for error in forms.errors.title %}
+                                {{ error }}
+                            {% endfor %}
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                    {% endif %}
 
                     <label for="description" class="form-label">Description</label>
                     <input type="text" class="form-control" id="description" name="description" required />
@@ -171,7 +185,7 @@
                     <input type="text" class="form-control" id="location" name="location" required/>
 
                     <label for="image" class="form-label">Image</label>
-                    <input type="file" class="form-control" id="image" name="image" required/>
+                    <input type="file" class="form-control" id="image" name="image" required accept=".jpg, .gif, .png"/>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -301,7 +315,9 @@
                     <h5 class="card-title text-center">{{ item.title }}</h5>
                     <ul class="list-group list-group-flush">
                         <li class="list-group-item"><strong>Description:</strong> {{ item.description }}</li>
+                        <li class="list-group-item"><strong>Status:</strong> {{item.status}}</li>
                         <li class="list-group-item"><strong>Lender:</strong> {{ item.lender.username }}</li>
+                        <li class="list-group-item"><strong>Location:</strong> {{item.location}}</li>
                     </ul>
                 </div>
             </div>
@@ -334,6 +350,13 @@
                     <ul class="list-group list-group-flush">
                         <li class="list-group-item"><strong>Description:</strong> {{ collection.description }}</li>
                         <li class = "list-group-item"><strong>Creator:</strong> {{ collection.creator }}</li>
+                        <li class = "list-group-item"><strong>Private: </strong>
+                            {% if collection.is_public %}
+                                No
+                                {% else %}
+                                Yes
+                            {% endif %}
+                        </li>
                     </ul>
                 </div>
             </div>
@@ -467,7 +490,7 @@
                         alert("Error. Failed to create item.");
                     }
                 }else{
-                    alert("Error. Failed to submit item.");
+                    alert("Error. Failed to submit item. Check your item fields and try again.");
                 }
 
             }catch (error){
