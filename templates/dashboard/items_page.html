@@ -54,11 +54,12 @@
           <ul class="list-group list-group-flush">
             <li class="list-group-item"><strong>Description:</strong> {{ item.description }}</li>
             <li class="list-group-item"><strong>Lender:</strong> {{ item.lender.username }}</li>
+            <li class = "list-group-item"><strong>Location: </strong>{{ item.location }}</li>
             <li class="list-group-item"><strong>Private:</strong> {{ item.isInPrivateCollection|yesno:"Yes,No" }}</li>
           </ul>
         </div>
 
-        {% if item.status == 'AVL' %}
+        {% if item.status == 'AVL' and not user.is_librarian %}
         <div class="card-footer text-center">
           {% if item in user_reserved_items %}
             <span class="badge bg-info p-2">Already Requested</span>
