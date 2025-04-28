@@ -19,7 +19,7 @@
 
 <div class="container-fluid w-75 mt-4">
   <form method="GET" class="d-flex">
-    <input type="text" class="form-control me-2" name="q" placeholder="Search reservations..." value="{{ request.GET.q }}">
+    <input type="text" class="form-control me-2" name="q" placeholder="Search reservations and requests..." value="{{ request.GET.q }}">
     <button class="btn btn-primary me-2" type="submit">Search</button>
     {% if request.GET.q %}
       <a href="{% url 'venuevendor:dashboard_requests' %}" class="btn btn-danger">Clear</a>
@@ -27,7 +27,7 @@
   </form>
 </div>
 
-{% if reservation_list %}
+{% if reservation_list and not user.is_librarian %}
 <div class="container w-75 mt-5" id="reservationList">
   <div class="row row-gap-4 mb-5">
     {% for reservation in reservation_list %}
@@ -55,8 +55,8 @@
     {% endfor %}
   </div>
 </div>
-{% else %}
-<p class="h4 text-center">No items are reserved at this time.</p>
+{% else%}
+<p class="h4 text-center mt-4 mb-3">No items are reserved at this time.</p>
 {% endif %}
 
 <br><hr>
