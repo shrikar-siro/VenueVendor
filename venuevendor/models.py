@@ -96,7 +96,7 @@ class AccessRequest(models.Model):
     collection = models.ForeignKey(Collection, on_delete=models.CASCADE)
     collection_creator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="pending_accesses")
     seen = models.BooleanField(default=False)
-    approved = models.BooleanField(default=False)
+    approved = models.BooleanField(null = True, default = None)
 
 REASON_CHOICES = (
     ("Conference", "Conference"),
