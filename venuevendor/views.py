@@ -288,10 +288,19 @@ def edit_collection(request, id):
                 print("Reached this case!")
                 for item in form.cleaned_data['items']:
                     item.isInPrivateCollection = True
+                # need this for loop because if the librarian edits a private collection and takes out an item that was there before, then
+                # that item disappears. By going through all the current items in the collection and finding out which ones are NOT specified in the user input,
+                # we can set those private fields to false.
+                for item in collection.items.all():
+                    if item not in form.cleaned_data['items']:
+                        item.isInPrivateCollection = False
+                        item.save()
                 for item in form.cleaned_data['items']:
                     print(f"Item Name: {item.title}")
                     print(f"Is Item In Private Collection: {item.isInPrivateCollection}")
                     item.save()
+                    # if the collection is made private, the items in this collection should be removed from the other public collections (public and private).
+                remove_private_items_from_other_collections(collection)
             form.save()
             messages.success(request, "Collection updated successfully.")
             return redirect("venuevendor:view_collection", id=collection.id)
