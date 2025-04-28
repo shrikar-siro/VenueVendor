@@ -1,183 +1,503 @@
-{% load static %}
+{% load socialaccount %}
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Dashboard | {{ user.username }}</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <style>
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #f8f9fa;
-    }
-    .profile-img {
-      width: 150px;
-      height: 150px;
-      object-fit: cover;
-      border-radius: 50%;
-      border: 3px solid #dee2e6;
-    }
-    .card {
-      transition: transform 0.3s;
-    }
-    .card:hover {
-      transform: scale(1.02);
-    }
-    .navbar {
-      background-color: #f8f9fa;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-      padding: 1rem;
-    }
-    .profile-picture-circle img {
-      height: 40px;
-      width: 40px;
-      border-radius: 50%;
-      margin-left: 15px;
-      object-fit: cover;
-    }
-    .dropdown:hover>.dropdown-menu {
-      display: block;
-    }
-    .logout-button {
-      border: none;
-      background-color: transparent;
-      color: black;
-    }
-  </style>
-</head>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Librarian Dashboard</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+      <style>
+          body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          }
+
+        .navbar {
+          background-color: #f8f9fa;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 1rem;
+        }
+
+        .navbar-brand {
+          font-weight: bold;
+          color: #0d6efd;
+        }
+
+        .btn {
+          border-radius: 20px;
+        }
+
+        .profile-picture-circle img {
+          height: 40px;
+          width: 40px;
+          border-radius: 50%;
+          margin-left: 15px;
+          object-fit: cover;
+        }
+
+        .card {
+          transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+          border: none;
+          box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .card img{
+            height: 18rem;
+        }
+
+        .card:hover {
+          transform: translateY(-5px);
+          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-content {
+          border-radius: 10px;
+        }
+
+        #itemList {
+          animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+          from {
+            opacity: 0;
+            transform: translateY(10px);
+          }
+
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        .dropdown:hover > .dropdown-menu {
+            display: block;
+            margin: 0;
+        }
+        .logout-button{
+            border: none;
+            background-color: transparent;
+            color: black;
+        }
+      </style>
+  </head>
+
 <body>
-
-<div class="container">
-  <nav class="navbar navbar-expand-lg mb-4">
-    <div class="container-fluid align-items-center">
-      <a class="navbar-brand" href="{% url 'venuevendor:home' %}">VenueVendor</a>
-      <div class="collapse navbar-collapse">
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-          <li class="nav-item">
-            <a class="nav-link" href="{% url 'venuevendor:dashboard_items' %}">Items</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="{% url 'venuevendor:dashboard_collections' %}">Collections</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="{% url 'venuevendor:dashboard_requests' %}">Requests</a>
-          </li>
-        </ul>
-      </div>
-      <div class="dropdown">
-        <div class="profile-picture-circle" data-bs-toggle="dropdown" aria-expanded="false" id="profileLogo">
-          <img src="{% if profile_pic_link %}{{ profile_pic_link }}{% else %}https://swe-project-a-16-bucket.s3.us-east-2.amazonaws.com/media/defaultProfilePicture.jpg{% endif %}" 
-               class="img" alt="Profile Picture">
+  <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <div class="container">
+    <nav class="navbar navbar-expand-lg mb-5">
+      <div class="container-fluid align-items-center">
+        <a class="navbar-brand" href="{% url 'venuevendor:home' %}">VenueVendor</a>
+        <div class="collapse navbar-collapse">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'venuevendor:dashboard_items' %}">Items</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'venuevendor:dashboard_collections' %}">Collections</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'venuevendor:dashboard_requests' %}">Requests</a>
+            </li>
+          </ul>
         </div>
-        <ul class="dropdown-menu dropdown-menu-end">
-          <li class="dropdown-item" data-bs-toggle="modal" data-bs-target="#profilePicModal">Change Picture</li>
-          <li class="dropdown-item" data-bs-toggle="modal" data-bs-target="#collectionModal">Create Collection</li>
-          <li><hr class="dropdown-divider"></li>
-          <li class="dropdown-item" onclick="window.location.href='{% url 'venuevendor:login' %}'">Login</li>
-          <li class="dropdown-item" onclick="window.location.href='/admin';">Admin Login</li>
-          <li class="dropdown-item">
-            <form method="post" action="{% url 'account_logout' %}">
-              {% csrf_token %}
-              <button class="m-0 p-0 logout-button" type="submit">
-                Log out
-              </button>
-            </form>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </nav>
-</div>
-
-<div class="container py-4">
-
-  <div class="text-center mb-5">
-    <img src="{% if profile_pic_link %}{{ profile_pic_link }}{% else %}https://swe-project-a-16-bucket.s3.us-east-2.amazonaws.com/media/defaultProfilePicture.jpg{% endif %}" 
-         alt="Profile Picture" class="profile-img mb-3">
-    <h2>{{ user.username }}</h2>
-    <p class="text-muted">{{ user.email }}</p>
-    <p>Member since: {{ user.date_joined|date:"F j, Y" }}</p>
-  </div>
-
-  {% if user.is_librarian %}
-  <div class="mb-5">
-    <h3 class="mb-3">Items You Own</h3>
-    {% if item_list %}
-    <div class="row row-cols-1 row-cols-md-3 g-4">
-      {% for item in item_list %}
-      <div class="col">
-        <div class="card h-100 shadow-sm" onclick="window.location.href='{% url 'venuevendor:view_item' item.identifier %}'">
-          <img src="{{ item.sanitized_image_url }}" class="card-img-top" alt="Item Image">
-          <div class="card-body">
-            <h5 class="card-title text-center">{{ item.title }}</h5>
-            <p class="card-text">{{ item.description }}</p>
+          <div class="dropdown">
+               <div class = "profile-picture-circle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img src = "https://swe-project-a-16-bucket.s3.us-east-2.amazonaws.com/media/defaultProfilePicture.jpg" class = "img" alt = "Profile Picture">
+               </div>
+              <ul class="dropdown-menu dropdown-menu-end">
+                  <li class = "dropdown-item" data-bs-toggle="modal" data-bs-target="#createItemModal">Create Item</li>
+                  <li class = "dropdown-item" data-bs-toggle="modal" data-bs-target="#collectionModal">Create Collection</li>
+                  <li class = "dropdown-item" onclick="window.location.href = '{% url 'venuevendor:login' %}';">Login</li>
+                  <li class = "dropdown-item" onclick="window.location.href = '/admin';">Admin Login</li>
+                  <li class = "dropdown-item">
+                      <form method="post" action="{% url 'account_logout' %}">
+                          {% csrf_token %}
+                          <button class = "m-0 p-0 logout-button" type="submit">
+                            Log out
+                          </button>
+                      </form>
+                  </li>
+               </ul>
           </div>
-        </div>
       </div>
-      {% endfor %}
-    </div>
-    {% else %}
-    <p class="text-center">You have no items yet.</p>
-    {% endif %}
+    </nav>
+  </div>  
+  <div class="container-fluid mx-auto my-auto d-flex justify-content-center">
+      <div class="align-self center justify-content-center text-center">
+        {% if request.user.is_authenticated %}
+        <p class="h4 mt-3 mb-3 mx-auto">
+          Welcome, {{request.user.username}}!
+        </p>
+        {% else %}
+        <p class="h2 mt-3 mb-3 mx-auto">Please Login.</p>
+        {% endif %}
+      </div>
   </div>
+   <!-- if any messages exist from previous actions on a different page, they should be displayed here when the user comes back.-->
+  {% if messages %}
+      {% for message in messages %}
+          <div class = "alert alert-success mx-auto alert-dismissible fade show w-75 justify-content-center" id="msgAlert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+      {% endfor %}
   {% endif %}
+  <!-- alert when you submit a request (such as making an item or collection)-->
+  <div class = "alert alert-success mx-auto alert-dismissible fade d-none w-75 justify-content-center" id = "success-alert">
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+    <div class="modal" tabindex="-1" id="createItemModal" aria-labelledby="createItemModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Create an Item</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <form method = "POST" enctype="multipart/form-data" action = "{% url 'venuevendor:dash' %}" id = "createItemForm">
+                {% csrf_token %}
+                <div class = "mb-3">
+                    <label for="title" class="form-label">Title</label>
+                    <input type="text" class="form-control" id="title" name="title" aria-describedby="titleBlock" required/>
+                    <small id="titleBlock" class = "form-text text-muted mb-3">If an existing item has the same title as yours, your item won't be created.</small>
+                    <!-- adding code to check the title of the item - it can't be the same.-->
+                    {% if form.errors.title %}
+                        <div class = "alert alert-danger mx-auto mt-2 w-auto justify-content-center">
+                            {% for error in forms.errors.title %}
+                                {{ error }}
+                            {% endfor %}
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                    {% endif %}
 
-  <div class="mb-5">
-    <h3 class="mb-3">Collections You Own</h3>
-    {% if collection_list %}
-    <div class="row row-cols-1 row-cols-md-3 g-4">
-      {% for collection in collection_list %}
-      <div class="col">
-        <div class="card h-100 shadow-sm" onclick="window.location.href='{% url 'venuevendor:view_collection' collection.id %}'">
-          <div class="card-body">
-            <h5 class="card-title text-center">{{ collection.title }}</h5>
-            <p class="card-text">{{ collection.description }}</p>
+                    <label for="description" class="form-label">Description</label>
+                    <input type="text" class="form-control" id="description" name="description" required />
+
+                    <label for="location" class="form-label">Location</label>
+                    <input type="text" class="form-control" id="location" name="location" required/>
+
+                    <label for="image" class="form-label">Image</label>
+                    <input type="file" class="form-control" id="image" name="image" required accept=".jpg, .gif, .png"/>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Create</button>
+                </div>
+            </form>
           </div>
         </div>
       </div>
-      {% endfor %}
+    </div>
+    <!-- Collection Modal -->
+    <div class="modal fade" id="collectionModal" tabindex="-1" aria-labelledby="collectionModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="collectionModalLabel">Create New Collection</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body" id="collection-modal-body"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+            // function to show alert, then have it disappear.
+            function removeMsgAlerts(){
+                const alert = document.getElementById('msgAlert')
+                if(alert){
+                  setTimeout(() => {
+                    alert.classList.remove('show'); // This triggers fade-out
+
+                    // After fade-out completes (~150ms), hide it again
+                    setTimeout(() => {
+                      alert.classList.add('d-none');
+                    }, 220); // Small buffer to match Bootstrap transition time
+                  }, 1500);
+                }
+            }
+        function showAlert(text){
+            const alert = document.getElementById('success-alert');
+            alert.innerHTML = `
+                ${text}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            alert.classList.remove('d-none'); // Show it
+            alert.classList.add('show');      // Animate
+            alert.style.display = 'block';
+
+            // Fade out after 3 seconds
+          setTimeout(() => {
+            alert.classList.remove('show'); // This triggers fade-out
+
+            // After fade-out completes (~150ms), hide it again
+            setTimeout(() => {
+              alert.classList.add('d-none');
+            }, 220); // Small buffer to match Bootstrap transition time
+          }, 1500);
+        }
+        async function handleCollectionSubmission(event) {
+          const form = event.target;
+          const formData = new FormData(form);
+
+          try {
+            const response = await fetch(form.action, {
+              method: "POST",
+              body: formData,
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+              console.log("Collection created:", data.collection);
+              $('#collectionModal').modal('hide');
+              showAlert("Your collection was created successfully. It will show in a few seconds.");
+              setTimeout(() => {
+                  location.reload(); // show alert first, then call this function after a short while.
+              }, 2000)
+            } else {
+              alert("Error: " + JSON.stringify(data.errors));
+            }
+          } catch (err) {
+            alert("Unexpected error occurred.");
+          }
+        }
+
+        function setupCollectionModal() {
+          $('#collectionModal').on('shown.bs.modal', async function () {
+            const modalBody = document.getElementById("collection-modal-body");
+            const response = await fetch("{% url 'venuevendor:create_collection' %}");
+            modalBody.innerHTML = await response.text();
+
+            $('select[multiple]').select2({
+              placeholder: "Select items for this collection",
+              width: '100%',
+            });
+
+          });
+        }
+
+        document.addEventListener("submit", function (event) {
+          const form = event.target;
+          if (form && form.id === "collectionForm") {
+            event.preventDefault();
+            handleCollectionSubmission(event);
+          }
+        });
+
+        setupCollectionModal();
+        removeMsgAlerts();
+        </script>
+
+
+    <!--add the items display code here.-->
+    
+    <div class="container-fluid w-75 mt-4">
+      <h1>Items</h1>
+    </div>
+
+    <div class="container-fluid w-75 mt-5" id = "itemList">
+    {% if item_list %}
+      <div class="mx-auto row row-gap-4 mb-3">
+        {% for item in item_list %}
+        <div class="col-4 col-gap-2">
+            <div class="card h-100 shadow-sm" onclick="window.location.href='{% url 'venuevendor:view_item' item.identifier %}'">
+                <img src = "{{item.sanitized_image_url}}" class = "card-img-top img" alt = "Item Image">
+                <div class="card-body">
+                    <h5 class="card-title text-center">{{ item.title }}</h5>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item"><strong>Description:</strong> {{ item.description }}</li>
+                        <li class="list-group-item"><strong>Status:</strong> {{item.status}}</li>
+                        <li class="list-group-item"><strong>Lender:</strong> {{ item.lender.username }}</li>
+                        <li class="list-group-item"><strong>Location:</strong> {{item.location}}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        
+                
+        
+      </div>
+    {% else %}
+    <p class="h3 text-center">No items are available at this time.</p>
+    {% endif %}
+    </div>
+
+    <br>
+    <hr>
+
+    <div class="container-fluid w-75 mt-4">
+      <h1>Collections</h1>
+    </div>
+
+    {% if collection_list %}
+    <div class="container-fluid w-75 mt-4" id = "collectionList">
+      <div class="mx-auto row row-gap-4 mb-3">
+        {% for collection in collection_list %}
+        <div class="col-4 col-gap-2">
+            <div class="card h-100" onclick="window.location.href='{% url 'venuevendor:view_collection' collection.id %}'">
+                <div class="card-body">
+                    <h5 class="card-title text-center">{{ collection.title }}</h5>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item"><strong>Description:</strong> {{ collection.description }}</li>
+                        <li class = "list-group-item"><strong>Creator:</strong> {{ collection.creator }}</li>
+                        <li class = "list-group-item"><strong>Private: </strong>
+                            {% if collection.is_public %}
+                                No
+                                {% else %}
+                                Yes
+                            {% endif %}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        
+                
+        
+      </div>
     </div>
     {% else %}
-    <p class="text-center">You have no collections yet.</p>
+    <p class="h3 text-center">No collections are available at this time.</p>
     {% endif %}
-  </div>
 
-</div>
+    <br>
+    <hr>
 
-<div class="modal fade" id="profilePicModal" tabindex="-1" aria-labelledby="profilePicModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <form action="{% url 'venuevendor:add_profile_pic' %}" method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
-        <div class="modal-header">
-          <h5 class="modal-title" id="profilePicModalLabel">Change Profile Picture</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <input type="file" name="profile_pic" class="form-control" required>
-        </div>
-        <div class="modal-footer">
-          <button type="submit" class="btn btn-primary">Upload</button>
-        </div>
-      </form>
+    <div class="container-fluid w-75 mt-4">
+      <h1>Access Requests</h1>
     </div>
-  </div>
-</div>
 
-<div class="modal fade" id="collectionModal" tabindex="-1" aria-labelledby="collectionModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Create Collection</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body" id="collection-modal-body">
+    {% if accessrequest_list %}
+    <div class="container-fluid w-75 mt-4" id = "accessrequest_list">
+      <div class="mx-auto row row-gap-4 mb-3">
+        {% for request in accessrequest_list %}
+        <div class="col-4 col-gap-2">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-center">Request</h5>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item"><strong>Requester:</strong> {{ request.requester.username }}</li>
+                        <li class="list-group-item"><strong>Collection:</strong> {{ request.collection.title }}</li>
+                    </ul>
+                    <a href="{% url 'venuevendor:approve_access' request.id %}" class="btn btn-outline-warning">
+                      Approve access
+                    </a>
+                    <a href="{% url 'venuevendor:deny_access' request.id %}" class="btn btn-outline-warning">
+                      Deny access
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
       </div>
     </div>
-  </div>
-</div>
+    {% else %}
+    <p class="h3 text-center">No requests are available at this time.</p>
+    {% endif %}
+    
+    <br>
+    <hr>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <div class="container-fluid w-75 mt-4">
+      <h1>Reserve Requests</h1>
+    </div>
 
-</body>
-</html>
+    {% if reserverequest_list %}
+    <div class="container-fluid w-75 mt-4" id = "reserverequest_list">
+      <div class="mx-auto row row-gap-4 mb-3">
+        {% for request in reserverequest_list %}
+        <div class="col-4 col-gap-2">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-center">Request</h5>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item"><strong>Requester:</strong> {{ request.requester.username }}</li>
+                        <li class="list-group-item"><strong>Room:</strong> {{ request.reservation.item.title }}</li>
+                        <li class="list-group-item"><strong>Reason:</strong> {{ request.reservation.reason }}</li>
+                        <li class="list-group-item"><strong>Reserved time:</strong> {{ request.reservation.time }}</li>
+                        <li class="list-group-item"><strong>Time ordered:</strong> {{ request.reservation.time_ordered }}</li>
+                    </ul>
+                    <a href="{% url 'venuevendor:approve_reserve' request.id %}" class="btn btn-outline-warning">
+                      Approve reserve
+                    </a>
+                    <a href="{% url 'venuevendor:deny_reserve' request.id %}" class="btn btn-outline-warning">
+                      Deny reserve
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% else %}
+    <p class="h3 text-center">No requests are available at this time.</p>
+    {% endif %}
+    <br>
+    <br>
+
+    <script>
+        async function handleItemSubmission(event) {
+            event.preventDefault();
+            const form = event.target;
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            const formData = new FormData(form); //create form data object to get inputs.
+            try{
+                const response = await fetch("{% url 'venuevendor:add_item'%}", {
+                    method: "POST",
+                    headers: {
+                        'X-CSRFToken': csrfToken, //get csrf token from django.
+                    },
+                    body: formData
+                })
+                if(response.ok){
+                    const data = await response.json();
+                    console.log("Image URL:", data.image_url);
+                    //check if data is good - if so, get the data and then reload appropriately.
+                    if(data.success) {
+                        const itemList = document.getElementById("itemList");
+                        // display the items correctly.
+                        const newItem = document.createElement("div");
+                        newItem.classList.add("card", "h-100", "mb-3");
+                        newItem.innerHTML = `<div class = "col-4 col-gap-2">
+                                                <div class="card h-100 shadow-sm" onclick="window.location.href="item/${data.identifier}>
+                                                    <img src = ${data.image_url} class = "card-img-top img" alt = "Item Image">
+                                                    <div class="card-body">
+                                                        <h5 class="card-title text-center">${data.title}</h5>
+                                                        <ul class="list-group list-group-flush">
+                                                            <li class="list-group-item"><strong>Description:</strong> ${data.description}</li>
+                                                            <li class="list-group-item"><strong>Status:</strong> ${data.status}</li>
+                                                            <li class="list-group-item"><strong>Lender:</strong> ${data.lender.username}</li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>`;
+                        itemList.prepend(newItem);
+                        $('#createItemModal').modal('hide');
+                        showAlert("Your item was created successfully.");
+
+                    }else{
+                        alert("Error. Failed to create item.");
+                    }
+                }else{
+                    alert("Error. Failed to submit item. Check your item fields and try again.");
+                }
+
+            }catch (error){
+                console.error(error);
+            }
+        }
+
+        //call the function here after submitting form.
+        document.getElementById("createItemForm").addEventListener("submit", handleItemSubmission);
+    </script>
+  </body>
