@@ -606,6 +606,9 @@ def dashboard_items(request):
 @login_required
 def dashboard_collections(request):
     collection_list = Collection.objects.all().order_by('-pub_date')
+    query = request.GET.get('q', '')
+    if query:
+        collection_list = Collection.objects.filter(Q(title__icontains=query) | Q(description__icontains=query))
 
     access_requests = {}
     for collection in collection_list:
