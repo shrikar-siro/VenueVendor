@@ -75,6 +75,23 @@
                 </form>
               </div>
           {% endif %}
+
+          {% if not collection.is_public %}
+            <div class="card mt-4">
+              <div class="card-body">
+                <h5 class="card-title">Users with Access to This Collection</h5>
+                <ul class="list-group list-group-flush">
+                  {% for user in access_list %}
+                    <li class="list-group-item">
+                      {{ user.username }}{% if user.is_librarian %} (Librarian){% endif %}
+                    </li>
+                  {% empty %}
+                    <li class="list-group-item">No users have been granted access yet.</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </div>
+          {% endif %}
       </div>
 
 
@@ -102,7 +119,6 @@
 
         </div>
   </div>
-
 
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"

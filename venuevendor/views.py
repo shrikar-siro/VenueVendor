@@ -236,11 +236,19 @@ def collectionView(request, id):
     else:
         item_list = collection.items.all()
 
+    access_list = None
+    if not collection.is_public:
+        librarians = CustomUser.objects.filter(is_librarian=True)
+        approved_users = collection.access_list.all()
+        access_list = list(librarians) + list(approved_users)
+
     return render(request, 'venuevendor/collection_view.html', {
         'collection': collection,
         'item_list': item_list,
-        'query': query
+        'query': query,
+        'access_list': access_list, 
     })
+
 
 
 def remove_private_items_from_other_collections(collection):
