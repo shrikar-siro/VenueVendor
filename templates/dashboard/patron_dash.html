@@ -96,11 +96,14 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0/select2.min.js"></script>
   {% include 'venuevendor/navbar.html' %}
   <div class="container">
-    <nav class="navbar navbar-expand-lg mb-5">
+    <nav class="navbar navbar-expand-lg mb-5 mt-2">
       <div class="container-fluid align-items-center">
         <a class="navbar-brand" href="{% url 'venuevendor:home' %}">VenueVendor</a>
         <div class="collapse navbar-collapse">
           <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+              <li class="nav-item">
+              <a class="nav-link" href="{% url 'venuevendor:dash' %}">Dashboard</a>
+            </li>
             <li class="nav-item">
               <a class="nav-link" href="{% url 'venuevendor:dashboard_items' %}">Items</a>
             </li>
@@ -108,7 +111,7 @@
               <a class="nav-link" href="{% url 'venuevendor:dashboard_collections' %}">Collections</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="{% url 'venuevendor:dashboard_requests' %}">Reservations</a>
+              <a class="nav-link" href="{% url 'venuevendor:dashboard_requests' %}">Requests & Reservations</a>
             </li>
           </ul>
         </div>
