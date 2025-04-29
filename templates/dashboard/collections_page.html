@@ -49,21 +49,15 @@
       {% for collection in collection_list %}
         {% with access_request=access_requests|get_item:collection.id %}
         <div class="col-4 col-gap-2">
-          
-          {% if collection.is_public or request.user in collection.access_list.all %}
+
+          {% if request.user.is_librarian or collection.is_public or request.user in collection.access_list.all %}
           <div class="card h-100" onclick="window.location.href='{% url 'venuevendor:view_collection' collection.id %}'" style="cursor: pointer;">
             <div class="card-body">
               <h5 class="card-title text-center">{{ collection.title }}</h5>
               <ul class="list-group list-group-flush">
                 <li class="list-group-item"><strong>Description:</strong> {{ collection.description }}</li>
                 <li class="list-group-item"><strong>Creator:</strong> {{ collection.creator.username }}</li>
-                  <li class = "list-group-item"><strong>Private: </strong>
-                            {% if collection.is_public %}
-                                No
-                                {% else %}
-                                Yes
-                            {% endif %}
-                        </li>
+                <li class="list-group-item"><strong>Private:</strong> {% if collection.is_public %} No {% else %} Yes {% endif %}</li>
               </ul>
             </div>
           </div>
