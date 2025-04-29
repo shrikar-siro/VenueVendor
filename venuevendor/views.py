@@ -384,21 +384,17 @@ def request_access(request, id):
 @login_required
 def approve_access(request, id):
     access_request = get_object_or_404(AccessRequest, id=id)
-    access_request.seen = True
-    access_request.approved = True
     access_request.collection.access_list.add(access_request.requester)
-    access_request.save()
-    messages.success(request, "Your request was approved!")
+    access_request.delete()
+    messages.success(request, "The access request was approved successfully.")
     return HttpResponseRedirect(reverse("venuevendor:dash"))
 
 @login_required
 def deny_access(request, id):
     access_request = get_object_or_404(AccessRequest, id=id)
-    access_request.seen = True
-    access_request.approved = False
-    access_request.save()
+    access_request.delete()
+    messages.info(request, "The access request was denied.")
     return HttpResponseRedirect(reverse("venuevendor:dash"))
-
 @login_required
 def dismiss_access(request, id):
     access_request = get_object_or_404(AccessRequest, id=id)
