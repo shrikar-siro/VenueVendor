@@ -30,7 +30,7 @@ def dashboardview(request):
     # item_list = Item.objects.order_by("-pub_date")
     item_list = Item.objects.exclude(isInPrivateCollection=True)
 #    item_list = Item.objects.exclude(collections__in=Collection.objects.filter(is_public=False))
-    collection_list = Collection.objects.all()
+    collection_list = Collection.objects.filter(creator=request.user)
     
     accessrequest_list = None
     if request.user.is_librarian:
@@ -384,21 +384,17 @@ def request_access(request, id):
 @login_required
 def approve_access(request, id):
     access_request = get_object_or_404(AccessRequest, id=id)
-    access_request.seen = True
-    access_request.approved = True
     access_request.collection.access_list.add(access_request.requester)
-    access_request.save()
-    messages.success(request, "Your request was approved!")
+    access_request.delete()
+    messages.success(request, "The access request was approved successfully.")
     return HttpResponseRedirect(reverse("venuevendor:dash"))
 
 @login_required
 def deny_access(request, id):
     access_request = get_object_or_404(AccessRequest, id=id)
-    access_request.seen = True
-    access_request.approved = False
-    access_request.save()
+    access_request.delete()
+    messages.info(request, "The access request was denied.")
     return HttpResponseRedirect(reverse("venuevendor:dash"))
-
 @login_required
 def dismiss_access(request, id):
     access_request = get_object_or_404(AccessRequest, id=id)
@@ -632,6 +628,7 @@ def dashboard_collections(request):
 @login_required
 def dashboard_requests(request):
     query = request.GET.get('q', '')
+
     if query:
         accessrequest_list = AccessRequest.objects.filter(
             Q(requester__username__icontains=query) | Q(collection__title__icontains=query)
@@ -643,9 +640,14 @@ def dashboard_requests(request):
             Q(item__title__icontains=query)
         ) if not request.user.is_librarian else None
     else:
-        accessrequest_list = AccessRequest.objects.filter(seen=False) if request.user.is_librarian else request.user.access_requests.filter(seen=True)
-        reserverequest_list = ReserveRequest.objects.filter(seen=False) if request.user.is_librarian else request.user.reserve_requests.filter(seen=True)
-        reservation_list = request.user.reservations.all() if not request.user.is_librarian else None
+        if request.user.is_librarian:
+            accessrequest_list = AccessRequest.objects.filter(seen=False)
+            reserverequest_list = ReserveRequest.objects.filter(seen=False)
+            reservation_list = None
+        else:
+            accessrequest_list = request.user.access_requests.filter(seen=True)
+            reserverequest_list = request.user.reserve_requests.all()
+            reservation_list = request.user.reservations.filter(approved=True)
 
     return render(request, 'dashboard/requests_page.html', {
         'accessrequest_list': accessrequest_list,

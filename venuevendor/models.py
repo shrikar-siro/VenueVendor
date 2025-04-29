@@ -137,7 +137,7 @@ class ReserveRequest(models.Model):
     requester = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reserve_requests")
     reservation = models.OneToOneField(Reservation, on_delete=models.CASCADE, null=True, blank=True)
     seen = models.BooleanField(default=False)
-    approved = models.BooleanField(default=False)
+    approved = models.BooleanField(null=True, blank=True)
 
 
 class RatingAndComment(models.Model):
