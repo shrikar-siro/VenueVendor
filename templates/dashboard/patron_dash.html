@@ -151,6 +151,19 @@
   </div>
 
   <div class="container text-center mb-4">
+    <!-- if any messages exist from previous actions on a different page, they should be displayed here when the user comes back.-->
+      {% if messages %}
+      {% for message in messages %}
+          <div class = "alert alert-success mx-auto alert-dismissible fade show w-75 justify-content-center" id="msgAlert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+      {% endfor %}
+      {% endif %}
+     <!-- alert when you submit profile picture. -->
+      <div class = "alert alert-success mx-auto alert-dismissible fade d-none w-75 justify-content-center" id = "success-alert">
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
     {% if request.user.is_authenticated %}
       <h3 class="mb-3">Welcome, {{request.user.username}}!</h3>
     {% else %}
@@ -243,19 +256,7 @@
   </div>
 </div>
 
-  <!-- if any messages exist from previous actions on a different page, they should be displayed here when the user comes back.-->
-  {% if messages %}
-      {% for message in messages %}
-          <div class = "alert alert-success mx-auto alert-dismissible fade show w-75 justify-content-center" id="msgAlert">
-                {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-          </div>
-      {% endfor %}
-  {% endif %}
-  <!-- alert when you submit profile picture. -->
-  <div class = "alert alert-success mx-auto alert-dismissible fade d-none w-75 justify-content-center" id = "success-alert">
-      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-  </div>
+
   <!-- Profile Picture Modal -->
   <div class="modal fade" id="profilePicModal" tabindex="-1" aria-labelledby="profilePicModalLabel" aria-hidden="true">
     <div class="modal-dialog">
