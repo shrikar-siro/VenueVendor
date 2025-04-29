@@ -219,7 +219,7 @@
 </div>
 
 {% if collection_list %}
-<div class="container-fluid w-75 mt-4" id="collectionList">
+<div class="mb-5 container-fluid w-75 mt-4" id="collectionList">
   <div class="row row-cols-1 row-cols-md-3 g-4">
     {% for collection in collection_list %}
       {% if collection.creator == request.user %}
@@ -239,7 +239,7 @@
   </div>
 </div>
 {% else %}
-<p class="h4 text-center mt-4">You have not created any collections yet.</p>
+<p class="mb-5 h4 text-center mt-4">You have not created any collections yet.</p>
 {% endif %}
 
     <div class="modal" tabindex="-1" id="createItemModal" aria-labelledby="createItemModalLabel" aria-hidden="true">
@@ -440,4 +440,13 @@
         //call the function here after submitting form.
         document.getElementById("createItemForm").addEventListener("submit", handleItemSubmission);
     </script>
+
+  <footer class="mt-auto bg-body-tertiary text-center text-lg-start">
+    <!-- Disclaimer -->
+    <div class="text-center p-3" style="background-color: rgba(0, 0, 0, 0.05);">
+      DISCLAIMER: This system was created as a project for CS3240.
+      Because it is unmonitored, do not submit any real information.
+    </div>
+    <!-- Disclaimer -->
+  </footer>
   </body>
