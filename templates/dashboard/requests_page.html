@@ -62,6 +62,59 @@
 <br>
     <hr>
 
+    {% if user.is_librarian %}
+    <div class="container-fluid w-75 mt-4">
+      <h1>Access Requests</h1>
+    </div>
+    
+    {% if accessrequest_list %}
+    <div class="container-fluid w-75 mt-4" id="accessrequest_list">
+      <div class="mx-auto row row-gap-4 mb-3">
+        {% for request in accessrequest_list %}
+        <div class="col-4 col-gap-2">
+          <div class="card h-100">
+            <div class="card-body">
+              <h5 class="card-title text-center">Access Request</h5>
+              <ul class="list-group list-group-flush">
+                <li class="list-group-item"><strong>Requester:</strong> {{ request.requester.username }}</li>
+                <li class="list-group-item"><strong>Collection:</strong> {{ request.collection.title }}</li>
+              </ul>
+    
+              <p class="mt-3">
+                <strong>Status: </strong>
+                {% if request.approved %}
+                  <span class="badge bg-success">Approved</span>
+                {% elif request.approved == False and request.seen %}
+                  <span class="badge bg-danger">Denied</span>
+                {% else %}
+                  <span class="badge bg-warning text-dark">Pending</span>
+                {% endif %}
+              </p>
+    
+              <!-- Approve/Deny buttons only for librarians -->
+              <a href="{% url 'venuevendor:approve_access' request.id %}" class="btn btn-outline-success m-1">
+                Approve
+              </a>
+              <a href="{% url 'venuevendor:deny_access' request.id %}" class="btn btn-outline-danger m-1">
+                Deny
+              </a>
+    
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% else %}
+    <p class="h3 text-center">No access requests available at this time.</p>
+    <br>
+    <hr>
+    {% endif %}
+    <br>
+    <hr>
+    {% endif %}
+
+  
     <div class="container-fluid w-75 mt-4">
       <h1>Reserve Requests</h1>
     </div>

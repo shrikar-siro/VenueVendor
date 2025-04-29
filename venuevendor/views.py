@@ -641,7 +641,10 @@ def dashboard_requests(request):
         ) if not request.user.is_librarian else None
     else:
         if request.user.is_librarian:
-            accessrequest_list = AccessRequest.objects.filter(seen=False)
+            accessrequest_list = AccessRequest.objects.filter(
+                collection_creator=request.user,
+                seen=False
+            )
             reserverequest_list = ReserveRequest.objects.filter(seen=False)
             reservation_list = None
         else:
