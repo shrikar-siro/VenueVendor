@@ -9,7 +9,7 @@ from django.shortcuts import render, reverse, redirect
 from venuevendor.models import AccessRequest, Collection, CustomUser, Item, Profile, ReserveRequest, Reservation, RatingAndComment
 from django.views.decorators.csrf import csrf_exempt
 from uuid import UUID
-from .forms import SetupForm, ProfilePictureForm, ItemForm, CollectionForm, EditCollectionForm, RatingsAndCommentsForm
+from .forms import SetupForm, ProfilePictureForm, ItemForm, CollectionForm, EditCollectionForm, RatingsAndCommentsForm, userForm
 from django.shortcuts import get_object_or_404
 from datetime import datetime, timedelta
 
@@ -21,6 +21,31 @@ def login_view(request):
     return render(request, "login/login.html")
 
 #Item.objects.list
+def updateUserInfo(request):
+    user = request.user
+    if request.method == "POST":
+        form = userForm(request.POST, instance=user)
+        if form.is_valid():
+            user.username = form.cleaned_data['username'] if form.cleaned_data['username'] else user.username
+            user.f_name = form.cleaned_data['f_name']
+            user.l_name = form.cleaned_data['l_name']
+            user.phone_number = form.cleaned_data['phone_number']
+            print(f"User username: {user.username}")
+            print(f"User f_name: {user.f_name}")
+            print(f"User l_name: {user.l_name}")
+            print(f"User phone_number: {user.phone_number}")
+            form.save()
+            messages.success(request, "Your information has been updated!")
+            return JsonResponse({"success":True, "username": user.username, "f_name": user.f_name, "l_name": user.l_name,"phone_number": user.phone_number}, status=200)
+        else:
+            return JsonResponse({"success": False, "errors": form.errors}, status=400)
+    else:
+        form = userForm(instance=user)
+    return JsonResponse({
+        'success': False,
+        'errors': 'Invalid request',
+    }, status=400)
+
 
 @login_required
 def dashboardview(request):
