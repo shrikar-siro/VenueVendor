@@ -9,7 +9,7 @@ from django.shortcuts import render, reverse, redirect
 from venuevendor.models import AccessRequest, Collection, CustomUser, Item, Profile, ReserveRequest, Reservation, RatingAndComment
 from django.views.decorators.csrf import csrf_exempt
 from uuid import UUID
-from .forms import SetupForm, ProfilePictureForm, ItemForm, CollectionForm, EditCollectionForm, RatingsAndCommentsForm
+from .forms import SetupForm, ProfilePictureForm, ItemForm, CollectionForm, EditCollectionForm, RatingsAndCommentsForm, userForm
 from django.shortcuts import get_object_or_404
 from datetime import datetime, timedelta
 
@@ -21,6 +21,23 @@ def login_view(request):
     return render(request, "login/login.html")
 
 #Item.objects.list
+def updateUserInfo(request):
+    user = request.user
+    if request.method == "POST":
+        form = userForm(request.POST, instance=user)
+        if form.is_valid():
+            user.username = form.cleaned_data['username'] if form.cleaned_data['username'] else user.username
+            user.f_name = form.cleaned_data['email']
+            user.l_name = form.cleaned_data['email']
+            user.phone_number = form.cleaned_data['phone']
+            user.save()
+            messages.success(request, "Your account has been updated!")
+        else:
+            return JsonResponse({"success": False, "errors": form.errors}, status=400)
+    else:
+        form = userForm(instance=user)
+    return redirect("venuevendor:dash", {"form": form, "user":user})
+
 
 @login_required
 def dashboardview(request):
