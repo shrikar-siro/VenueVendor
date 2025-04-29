@@ -23,7 +23,7 @@ class CustomUser(AbstractUser):
     username = models.CharField(max_length=100)
     f_name = models.CharField(max_length=100, blank=True, null=True)
     l_name = models.CharField(max_length=100, blank=True, null=True)
-    phone_number = models.CharField(max_length=10, validators=[RegexValidator(regex=r'^\d{9}$')], blank=True, null=True)
+    phone_number = models.CharField(max_length=10, validators=[RegexValidator(regex=r'^\d{10}$')], blank=True, null=True)
     email = models.EmailField(max_length=100, unique=True)
     password = models.CharField(max_length=128)
     is_librarian = models.BooleanField(default=False)
