@@ -231,7 +231,7 @@ def collectionView(request, id):
 
     if query:
         item_list = collection.items.filter(
-            Q(title__icontains=query) | Q(description__icontains=query)
+            Q(title__icontains=query)
         )
     else:
         item_list = collection.items.all()
