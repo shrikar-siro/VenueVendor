@@ -17,9 +17,22 @@ class ItemForm(forms.ModelForm):
         fields = ['title', 'description', 'location', 'image']
 
     def clean_title(self):
-        if Item.objects.filter(title__iexact = self.cleaned_data['title']).exists():
-            raise forms.ValidationError("Item already exists")
-        return self.cleaned_data['title']
+        # get the title of the item in the form.
+        title = self.cleaned_data['title']
+        # filter the item list by the title - for new items, the item won't be there.
+        # for current items, there would be 1 item.
+        item_list = Item.objects.filter(title__iexact=title)
+        # for current items then, we can take the current instance's identifier
+        # and exclude it from the item list.
+        # so now, when editing the item, that item doesn't show up.
+        if self.instance and self.instance.identifier:
+            item_list = item_list.exclude(identifier=self.instance.identifier)
+
+        # for new items, the item list would be null, and for old items, the item list would also be null (for creating and editing respectively)
+        # specifically for creating, the item list would only exist if the title matched an already created item.
+        if item_list.exists():
+            raise forms.ValidationError("This item is already in use.")
+        return title
 
 class CollectionForm(forms.ModelForm):
 
