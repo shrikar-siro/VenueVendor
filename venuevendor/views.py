@@ -625,6 +625,7 @@ def dashboard_collections(request):
 @login_required
 def dashboard_requests(request):
     query = request.GET.get('q', '')
+
     if query:
         accessrequest_list = AccessRequest.objects.filter(
             Q(requester__username__icontains=query) | Q(collection__title__icontains=query)
@@ -636,13 +637,19 @@ def dashboard_requests(request):
             Q(item__title__icontains=query)
         ) if not request.user.is_librarian else None
     else:
-        accessrequest_list = AccessRequest.objects.filter(seen=False) if request.user.is_librarian else request.user.access_requests.filter(seen=True)
-        reserverequest_list = ReserveRequest.objects.filter(seen=False) if request.user.is_librarian else request.user.reserve_requests.filter(seen=True)
-        reservation_list = request.user.reservations.all() if not request.user.is_librarian else None
+        if request.user.is_librarian:
+            accessrequest_list = AccessRequest.objects.filter(seen=False)
+            reserverequest_list = ReserveRequest.objects.filter(seen=False)
+            reservation_list = None
+        else:
+            accessrequest_list = request.user.access_requests.filter(seen=True)
+            reserverequest_list = request.user.reserve_requests.all()
+            reservation_list = request.user.reservations.filter(approved=True)
 
     return render(request, 'dashboard/requests_page.html', {
         'accessrequest_list': accessrequest_list,
         'reserverequest_list': reserverequest_list,
         'reservation_list': reservation_list
     })
+
 
