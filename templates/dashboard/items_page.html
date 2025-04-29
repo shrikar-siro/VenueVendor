@@ -62,9 +62,9 @@
         {% if item.status == 'AVL' and not user.is_librarian %}
         <div class="card-footer text-center">
           {% if item in user_reserved_items %}
-            <span class="badge bg-info p-2">Already Requested</span>
+            <span class="badge bg-info p-3">Already Requested</span>
           {% else %}
-            <a href="{% url 'venuevendor:reserve' item.identifier %}" class="btn btn-outline-warning">
+            <a href="{% url 'venuevendor:reserve' item.identifier %}" class="btn btn-outline-warning p-2">
               Request Reservation
             </a>
           {% endif %}
