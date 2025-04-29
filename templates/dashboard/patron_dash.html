@@ -131,7 +131,6 @@
               <li class="dropdown-item" data-bs-toggle="modal" data-bs-target="#collectionModal">Create Collection</li>
               <li class="dropdown-divider"></li>
               <li class="dropdown-item" onclick="window.location.href = '{% url 'venuevendor:login' %}';">Login</li>
-              <li class="dropdown-item" onclick="window.location.href = '/admin';">Admin Login</li>
               <li class="dropdown-item">
                 <form method="post" action="{% url 'account_logout' %}">
                   {% csrf_token %}
