@@ -7,7 +7,7 @@ Log in from the home page using the login button on the navigation bar. On the s
 
 Once logged in, you can change your profile picture and create a collection through the modals accessible through the dropdown menu available by hovering over the profile icon on the right side of the navigation bar. If you are logged in to a librarian account, you can also create an item through a modal accessible through the same dropdown menu.
 
-Through the dashboard page, you can navigate to pages showing the various items, collections, reservations, and requests using the navigation bar.
+Through the dashboard page, you can navigate to pages showing the various items, collections, reservations, and requests using the navigation bar. You can navigate back to the home page by clicking on "VenueVendor" on the navigation bar.
 
 ### Requests and Reservations
 
