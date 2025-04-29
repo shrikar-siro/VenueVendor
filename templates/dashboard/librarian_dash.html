@@ -1,4 +1,5 @@
 {% load socialaccount %}
+
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -129,7 +130,20 @@
       </div>
     </nav>
   </div>  
-  <div class="container-fluid mx-auto my-auto d-flex justify-content-center">
+  <div class="container-fluid mx-auto my-auto d-flex justify-content-center flex-column align-items-center">
+    <!-- if any messages exist from previous actions on a different page, they should be displayed here when the user comes back.-->
+    {% if messages %}
+      {% for message in messages %}
+        <div class = "alert alert-success mx-auto alert-dismissible fade show w-75 justify-content-center" id="msgAlert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+    <!-- alert when you submit a request (such as making an item or collection)-->
+    <div class = "alert alert-success mx-auto alert-dismissible fade d-none w-75 justify-content-center" id = "success-alert">
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
       <div class="align-self center justify-content-center text-center">
         {% if request.user.is_authenticated %}
         <p class="h4 mt-3 mb-3 mx-auto">
@@ -172,36 +186,31 @@
   <h1>Items You Own</h1>
 </div>
 
-{% with owned_items=item_list|dictsort:"lender" %}
-  {% if owned_items %}
-    <div class="container-fluid w-75 mt-4" id="itemList">
-      <div class="row row-cols-1 row-cols-md-3 g-4">
-        {% for item in item_list %}
-          {% if item.lender == request.user %}
-            <div class="col">
-              <div class="card h-100 shadow-sm">
-                <img src="{{item.sanitized_image_url}}" class="card-img-top img" alt="Item Image" onclick="window.location.href='{% url 'venuevendor:view_item' item.identifier %}'">
-                <div class="card-body" onclick="window.location.href='{% url 'venuevendor:view_item' item.identifier %}'">
-                  <h5 class="card-title text-center">{{ item.title }}</h5>
-                  <ul class="list-group list-group-flush">
-                    <li class="list-group-item"><strong>Description:</strong> {{ item.description }}</li>
-                    <li class="list-group-item"><strong>Location:</strong> {{ item.location }}</li>
-                    <li class="list-group-item"><strong>Status:</strong> {{ item.status }}</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          {% endif %}
-        {% endfor %}
+{% if item_list %}
+<div class="container-fluid w-75 mt-4" id="itemList">
+  <div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for item in item_list %}
+      {% if item.lender == request.user %}
+      <div class="col">
+        <div class="card h-100 shadow-sm">
+          <img src="{{item.sanitized_image_url}}" class="card-img-top img" alt="Item Image" onclick="window.location.href='{% url 'venuevendor:view_item' item.identifier %}'">
+          <div class="card-body" onclick="window.location.href='{% url 'venuevendor:view_item' item.identifier %}'">
+            <h5 class="card-title text-center">{{ item.title }}</h5>
+            <ul class="list-group list-group-flush">
+              <li class="list-group-item"><strong>Description:</strong> {{ item.description }}</li>
+              <li class="list-group-item"><strong>Location:</strong> {{ item.location }}</li>
+              <li class="list-group-item"><strong>Status:</strong> {{ item.status }}</li>
+            </ul>
+          </div>
+        </div>
       </div>
-      {% if not item_list|dictsort:"lender"|yesno:"1,0" %}
-        <p class="h4 text-center mt-4">You have not created any items yet.</p>
       {% endif %}
-    </div>
-  {% else %}
-    <p class="h4 text-center mt-4">You have not created any items yet.</p>
-  {% endif %}
-{% endwith %}
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+<p class="h4 text-center mt-4">You have not created any items yet.</p>
+{% endif %}
 
 <br>
 
@@ -234,19 +243,6 @@
 <p class="h4 text-center mt-4">You have not created any collections yet.</p>
 {% endif %}
 
-   <!-- if any messages exist from previous actions on a different page, they should be displayed here when the user comes back.-->
-  {% if messages %}
-      {% for message in messages %}
-          <div class = "alert alert-success mx-auto alert-dismissible fade show w-75 justify-content-center" id="msgAlert">
-                {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-          </div>
-      {% endfor %}
-  {% endif %}
-  <!-- alert when you submit a request (such as making an item or collection)-->
-  <div class = "alert alert-success mx-auto alert-dismissible fade d-none w-75 justify-content-center" id = "success-alert">
-      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-  </div>
     <div class="modal" tabindex="-1" id="createItemModal" aria-labelledby="createItemModalLabel" aria-hidden="true">
       <div class="modal-dialog">
         <div class="modal-content">
