@@ -607,13 +607,20 @@ def dashboard_collections(request):
         collection_list = Collection.objects.filter(Q(title__icontains=query) | Q(description__icontains=query))
 
     access_requests = {}
+    access_lists = {}
+
     for collection in collection_list:
         access_request = AccessRequest.objects.filter(requester=request.user, collection=collection).first()
         access_requests[collection.id] = access_request
 
+        librarians = CustomUser.objects.filter(is_librarian=True)
+        users_with_access = list(collection.access_list.all()) + list(librarians)
+        access_lists[collection.id] = users_with_access
+
     return render(request, 'dashboard/collections_page.html', {
         'collection_list': collection_list,
         'access_requests': access_requests,
+        'access_lists': access_lists,
     })
 
 @login_required
