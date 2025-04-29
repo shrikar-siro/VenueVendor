@@ -644,3 +644,32 @@ def dashboard_requests(request):
         'reservation_list': reservation_list
     })
 
+def deleteItem(request, item_id:UUID):
+    item = get_object_or_404(Item, identifier=item_id)
+    if request.method == 'POST':
+        item.delete()
+        messages.success(request, 'Item deleted successfully.')
+        return redirect('venuevendor:dashboard_items')
+    return JsonResponse({"success": False, "error": "Invalid request method."}, status=400)
+
+def editItem(request, item_id:UUID):
+    item = get_object_or_404(Item, identifier=item_id)
+    if request.method == 'POST':
+        form = ItemForm(request.POST, request.FILES, instance=item)
+        if form.is_valid():
+            item.title = form.cleaned_data['title'] if item.title else 'NO TITLE ADDED'
+            item.description = form.cleaned_data['description'] if item.description else 'None'
+            item.location = form.cleaned_data['location'] if item.location else 'None'
+            # we make sure to either use the new image the user adds or keep the old image.
+            if form.cleaned_data['image']:
+                item.image = form.cleaned_data['image']
+            item.save()
+            messages.success(request, 'Item edited successfully.')
+            return redirect('venuevendor:view_item', id=item_id)
+        else:
+            return JsonResponse({"success": False, "errors": form.errors}, status=400)
+    else:
+        form = ItemForm(instance=item)
+    return render(request, 'dashboard/edit_item.html', {'form':form, 'item':item})
+
+

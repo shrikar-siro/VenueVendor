@@ -59,9 +59,9 @@
                 <li class="list-group-item"><strong>Creator:</strong> {{ collection.creator.username }}</li>
                   <li class = "list-group-item"><strong>Private: </strong>
                             {% if collection.is_public %}
-                                <span style="color:green">No</span>
+                                <span class = "badge text-bg-success">No</span>
                                 {% else %}
-                                <span style="color:red">Yes</span>
+                                <span class="badge text-bg-danger">Yes</span>
                             {% endif %}
                         </li>
               </ul>
