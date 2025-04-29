@@ -255,7 +255,7 @@ def remove_private_items_from_other_collections(collection):
     # we assume that the collection passed in is private before executing this method.
     for otherCollection in Collection.objects.exclude(id=collection.id):
         for item in otherCollection.items.all():
-            if item in collection.items.all():
+            if item in collection.items.all() and item.isInPrivateCollection:
                 otherCollection.items.remove(item)
         otherCollection.save()
 
@@ -307,15 +307,28 @@ def edit_collection(request, id):
     if request.method == "POST":
         form = EditCollectionForm(request.POST, instance=collection, collection=collection)
         if form.is_valid():
-            updated_collection = form.save(commit=False)
+            if not request.user.is_librarian:
+                collection.is_public = True
+            else:
+                collection.is_public = form.cleaned_data.get("is_public")
 
-            if not collection.creator.is_librarian:
-                updated_collection.is_public = True
+            # check is public , and if its not public, then make all items in the collection are public
+            for item in collection.items.all():
+                item.isInPrivateCollection = not collection.is_public
+                item.save()
 
-            updated_collection.save()
-            form.save_m2m()
+            # for all the new items make them have a private value based on the collection.
+            for item in form.cleaned_data['items']:
+                if item not in collection.items.all():
+                    item.isInPrivateCollection = not collection.is_public
+                    item.save()
 
-            messages.success(request, "Collection updated successfully.")
+            if not collection.is_public:
+                for item in collection.items.all():
+                    if not item.isInPrivateCollection:
+                        print("This does not work.")
+                remove_private_items_from_other_collections(collection)
+            form.save()
             return redirect("venuevendor:view_collection", id=collection.id)
         else:
             return JsonResponse({"success": False, "errors": form.errors}, status=400)
@@ -400,6 +413,13 @@ def approve_reserve(request, id):
     reserve_request.reservation.approved = True
     reserve_request.reservation.save()
     reserve_request.save()
+
+    # Deletes all other requests on the item that are for the same time
+    other_requests = ReserveRequest.objects.filter(reservation__item=reserve_request.reservation.item, reservation__day=reserve_request.reservation.day, reservation__time=reserve_request.reservation.time).all()
+    for resreq in other_requests:
+        if resreq.id != reserve_request.id:
+            resreq.reservation.delete()
+            resreq.delete()
     return HttpResponseRedirect(reverse("venuevendor:dash"))
 
 @login_required
