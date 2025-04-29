@@ -5,10 +5,8 @@ from django.db.models import Q
 
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.http import HttpResponseRedirect, JsonResponse, HttpResponse
 from django.shortcuts import render, reverse, redirect
 from venuevendor.models import AccessRequest, Collection, CustomUser, Item, Profile, ReserveRequest, Reservation, RatingAndComment
-from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
 from uuid import UUID
 from .forms import SetupForm, ProfilePictureForm, ItemForm, CollectionForm, EditCollectionForm, RatingsAndCommentsForm
@@ -16,7 +14,6 @@ from django.shortcuts import get_object_or_404
 from datetime import datetime, timedelta
 
 
-from .forms import ItemForm, ProfilePictureForm, SetupForm
 
 # Create your views here.
 
@@ -216,10 +213,15 @@ def itemView(request, id: UUID):
     if request.user.is_authenticated:
         reservation = Reservation.objects.filter(item=item, user=request.user).first()
 
+    reservation_reqs = None
+    if request.user.is_authenticated:
+        reservation_reqs = ReserveRequest.objects.filter(reservation__item=item, requester=request.user).first()
+
     return render(request, 'venuevendor/item_view.html', {
         'item': item,
         'ratings': ratings,
         'reservation': reservation,
+        'request': reservation_reqs,
         'userRating': userRating if ratingFound else None
     })
     
@@ -442,7 +444,7 @@ def reserve(request, id):
     if request.method == 'POST':
         reason = request.POST.get('reason')
         day = request.POST.get('day')
-        if reason == None:
+        if reason is None:
             return redirect('venuevendor:reserve', id=id)
 
         request.session['day'] = day
