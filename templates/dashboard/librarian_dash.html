@@ -140,6 +140,100 @@
         {% endif %}
       </div>
   </div>
+
+  <!-- New: Librarian Profile Section -->
+<div class="container-fluid w-75 mt-4">
+  <h1>My Profile</h1>
+</div>
+
+<div class="container-fluid w-75 mt-3">
+  <div class="card shadow-sm p-4">
+    <div class="row">
+      <div class="col-md-3 text-center">
+        {% if profile_pic_link %}
+          <img src="{{ profile_pic_link }}" class="rounded-circle img-fluid" alt="Profile Picture" style="width: 150px; height: 150px; object-fit: cover;">
+        {% else %}
+          <img src="https://swe-project-a-16-bucket.s3.us-east-2.amazonaws.com/media/defaultProfilePicture.jpg" class="rounded-circle img-fluid" alt="Default Profile Picture" style="width: 150px; height: 150px; object-fit: cover;">
+        {% endif %}
+      </div>
+      <div class="col-md-9">
+        <h3>{{ request.user.username }}</h3>
+        <p><strong>Email:</strong> {{ request.user.email }}</p>
+        <p><strong>Date Joined:</strong> {{ request.user.date_joined|date:"F d, Y" }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<br>
+
+<!-- New: Items You Own -->
+<div class="container-fluid w-75 mt-4">
+  <h1>Items You Own</h1>
+</div>
+
+{% with owned_items=item_list|dictsort:"lender" %}
+  {% if owned_items %}
+    <div class="container-fluid w-75 mt-4" id="itemList">
+      <div class="row row-cols-1 row-cols-md-3 g-4">
+        {% for item in item_list %}
+          {% if item.lender == request.user %}
+            <div class="col">
+              <div class="card h-100 shadow-sm">
+                <img src="{{item.sanitized_image_url}}" class="card-img-top img" alt="Item Image" onclick="window.location.href='{% url 'venuevendor:view_item' item.identifier %}'">
+                <div class="card-body" onclick="window.location.href='{% url 'venuevendor:view_item' item.identifier %}'">
+                  <h5 class="card-title text-center">{{ item.title }}</h5>
+                  <ul class="list-group list-group-flush">
+                    <li class="list-group-item"><strong>Description:</strong> {{ item.description }}</li>
+                    <li class="list-group-item"><strong>Location:</strong> {{ item.location }}</li>
+                    <li class="list-group-item"><strong>Status:</strong> {{ item.status }}</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% if not item_list|dictsort:"lender"|yesno:"1,0" %}
+        <p class="h4 text-center mt-4">You have not created any items yet.</p>
+      {% endif %}
+    </div>
+  {% else %}
+    <p class="h4 text-center mt-4">You have not created any items yet.</p>
+  {% endif %}
+{% endwith %}
+
+<br>
+
+<!-- New: Collections You Own -->
+<div class="container-fluid w-75 mt-4">
+  <h1>Collections You Own</h1>
+</div>
+
+{% if collection_list %}
+<div class="container-fluid w-75 mt-4" id="collectionList">
+  <div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for collection in collection_list %}
+      {% if collection.creator == request.user %}
+      <div class="col">
+        <div class="card h-100 shadow-sm" onclick="window.location.href='{% url 'venuevendor:view_collection' collection.id %}'">
+          <div class="card-body">
+            <h5 class="card-title text-center">{{ collection.title }}</h5>
+            <ul class="list-group list-group-flush">
+              <li class="list-group-item"><strong>Description:</strong> {{ collection.description }}</li>
+              <li class="list-group-item"><strong>Private:</strong> {% if collection.is_public %}No{% else %}Yes{% endif %}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+<p class="h4 text-center mt-4">You have not created any collections yet.</p>
+{% endif %}
+
    <!-- if any messages exist from previous actions on a different page, they should be displayed here when the user comes back.-->
   {% if messages %}
       {% for message in messages %}
@@ -295,155 +389,6 @@
         setupCollectionModal();
         removeMsgAlerts();
         </script>
-
-
-    <!--add the items display code here.-->
-    
-    <div class="container-fluid w-75 mt-4">
-      <h1>Items</h1>
-    </div>
-
-    <div class="container-fluid w-75 mt-5" id = "itemList">
-    {% if item_list %}
-      <div class="mx-auto row row-gap-4 mb-3">
-        {% for item in item_list %}
-        <div class="col-4 col-gap-2">
-            <div class="card h-100 shadow-sm" onclick="window.location.href='{% url 'venuevendor:view_item' item.identifier %}'">
-                <img src = "{{item.sanitized_image_url}}" class = "card-img-top img" alt = "Item Image">
-                <div class="card-body">
-                    <h5 class="card-title text-center">{{ item.title }}</h5>
-                    <ul class="list-group list-group-flush">
-                        <li class="list-group-item"><strong>Description:</strong> {{ item.description }}</li>
-                        <li class="list-group-item"><strong>Status:</strong> {{item.status}}</li>
-                        <li class="list-group-item"><strong>Lender:</strong> {{ item.lender.username }}</li>
-                        <li class="list-group-item"><strong>Location:</strong> {{item.location}}</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-        {% endfor %}
-        
-                
-        
-      </div>
-    {% else %}
-    <p class="h3 text-center">No items are available at this time.</p>
-    {% endif %}
-    </div>
-
-    <br>
-    <hr>
-
-    <div class="container-fluid w-75 mt-4">
-      <h1>Collections</h1>
-    </div>
-
-    {% if collection_list %}
-    <div class="container-fluid w-75 mt-4" id = "collectionList">
-      <div class="mx-auto row row-gap-4 mb-3">
-        {% for collection in collection_list %}
-        <div class="col-4 col-gap-2">
-            <div class="card h-100" onclick="window.location.href='{% url 'venuevendor:view_collection' collection.id %}'">
-                <div class="card-body">
-                    <h5 class="card-title text-center">{{ collection.title }}</h5>
-                    <ul class="list-group list-group-flush">
-                        <li class="list-group-item"><strong>Description:</strong> {{ collection.description }}</li>
-                        <li class = "list-group-item"><strong>Creator:</strong> {{ collection.creator }}</li>
-                        <li class = "list-group-item"><strong>Private: </strong>
-                            {% if collection.is_public %}
-                                No
-                                {% else %}
-                                Yes
-                            {% endif %}
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-        {% endfor %}
-        
-                
-        
-      </div>
-    </div>
-    {% else %}
-    <p class="h3 text-center">No collections are available at this time.</p>
-    {% endif %}
-
-    <br>
-    <hr>
-
-    <div class="container-fluid w-75 mt-4">
-      <h1>Access Requests</h1>
-    </div>
-
-    {% if accessrequest_list %}
-    <div class="container-fluid w-75 mt-4" id = "accessrequest_list">
-      <div class="mx-auto row row-gap-4 mb-3">
-        {% for request in accessrequest_list %}
-        <div class="col-4 col-gap-2">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title text-center">Request</h5>
-                    <ul class="list-group list-group-flush">
-                        <li class="list-group-item"><strong>Requester:</strong> {{ request.requester.username }}</li>
-                        <li class="list-group-item"><strong>Collection:</strong> {{ request.collection.title }}</li>
-                    </ul>
-                    <a href="{% url 'venuevendor:approve_access' request.id %}" class="btn btn-outline-warning">
-                      Approve access
-                    </a>
-                    <a href="{% url 'venuevendor:deny_access' request.id %}" class="btn btn-outline-warning">
-                      Deny access
-                    </a>
-                </div>
-            </div>
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-    {% else %}
-    <p class="h3 text-center">No requests are available at this time.</p>
-    {% endif %}
-    
-    <br>
-    <hr>
-
-    <div class="container-fluid w-75 mt-4">
-      <h1>Reserve Requests</h1>
-    </div>
-
-    {% if reserverequest_list %}
-    <div class="container-fluid w-75 mt-4" id = "reserverequest_list">
-      <div class="mx-auto row row-gap-4 mb-3">
-        {% for request in reserverequest_list %}
-        <div class="col-4 col-gap-2">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title text-center">Request</h5>
-                    <ul class="list-group list-group-flush">
-                        <li class="list-group-item"><strong>Requester:</strong> {{ request.requester.username }}</li>
-                        <li class="list-group-item"><strong>Room:</strong> {{ request.reservation.item.title }}</li>
-                        <li class="list-group-item"><strong>Reason:</strong> {{ request.reservation.reason }}</li>
-                        <li class="list-group-item"><strong>Reserved time:</strong> {{ request.reservation.time }}</li>
-                        <li class="list-group-item"><strong>Time ordered:</strong> {{ request.reservation.time_ordered }}</li>
-                    </ul>
-                    <a href="{% url 'venuevendor:approve_reserve' request.id %}" class="btn btn-outline-warning">
-                      Approve reserve
-                    </a>
-                    <a href="{% url 'venuevendor:deny_reserve' request.id %}" class="btn btn-outline-warning">
-                      Deny reserve
-                    </a>
-                </div>
-            </div>
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-    {% else %}
-    <p class="h3 text-center">No requests are available at this time.</p>
-    {% endif %}
-    <br>
-    <br>
 
     <script>
         async function handleItemSubmission(event) {
