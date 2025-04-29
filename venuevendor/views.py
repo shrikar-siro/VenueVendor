@@ -411,6 +411,13 @@ def approve_reserve(request, id):
     reserve_request.reservation.approved = True
     reserve_request.reservation.save()
     reserve_request.save()
+
+    # Deletes all other requests on the item that are for the same time
+    other_requests = ReserveRequest.objects.filter(reservation__item=reserve_request.reservation.item, reservation__day=reserve_request.reservation.day, reservation__time=reserve_request.reservation.time).all()
+    for resreq in other_requests:
+        if resreq.id != reserve_request.id:
+            resreq.reservation.delete()
+            resreq.delete()
     return HttpResponseRedirect(reverse("venuevendor:dash"))
 
 @login_required
