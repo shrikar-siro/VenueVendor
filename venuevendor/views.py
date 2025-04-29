@@ -211,11 +211,19 @@ def itemView(request, id: UUID):
 
     reservation = None
     if request.user.is_authenticated:
-        reservation = Reservation.objects.filter(item=item, user=request.user).first()
+        reservation = Reservation.objects.filter(
+            item=item,
+            user=request.user,
+            approved__in=[True, None]  # Only show approved or pending reservations
+        ).first()
 
     reservation_reqs = None
     if request.user.is_authenticated:
-        reservation_reqs = ReserveRequest.objects.filter(reservation__item=item, requester=request.user).first()
+        reservation_reqs = ReserveRequest.objects.filter(
+            reservation__item=item,
+            requester=request.user,
+            approved__in=[None, True]  # Only show if pending or approved
+        ).first()
 
     return render(request, 'venuevendor/item_view.html', {
         'item': item,
@@ -425,10 +433,28 @@ def approve_reserve(request, id):
 @login_required
 def deny_reserve(request, id):
     reserve_request = get_object_or_404(ReserveRequest, id=id)
+
     reserve_request.seen = True
     reserve_request.approved = False
+
+    if reserve_request.reservation:
+        # Copy reservation details into ReserveRequest
+        reserve_request.item_title = reserve_request.reservation.item.title
+        reserve_request.reason_text = reserve_request.reservation.reason
+        reserve_request.reserved_time = reserve_request.reservation.time
+        reserve_request.time_ordered = reserve_request.reservation.time_ordered
+
+        # Delete reservation
+        reserve_request.reservation.delete()
+        reserve_request.reservation = None
+
     reserve_request.save()
+
+    messages.info(request, "The reservation request was denied.")
     return HttpResponseRedirect(reverse("venuevendor:dash"))
+
+
+
 
 @login_required
 def dismiss_reserve(request, id):
@@ -493,11 +519,12 @@ def reserveSubmit(request, id):
                 if item.reservations.filter(day=day, approved=True).count() < 15:
                     if item.reservations.filter(day=day, time=time, approved=True).count() < 1:
                         reservation = Reservation.objects.create(
-                            user = user,
-                            reason = reason,
-                            item = item,
-                            day = day,
-                            time = time,
+                            user=user,
+                            reason=reason,
+                            item=item,
+                            day=day,
+                            time=time,
+                            approved=False
                         )
                         ReserveRequest.objects.create(
                             requester = user,
@@ -655,7 +682,8 @@ def dashboard_requests(request):
             Q(requester__username__icontains=query) | Q(reservation__item__title__icontains=query)
         )
         reservation_list = request.user.reservations.filter(
-            Q(item__title__icontains=query)
+            Q(item__title__icontains=query),
+            approved=True
         ) if not request.user.is_librarian else None
     else:
         if request.user.is_librarian:
@@ -703,5 +731,3 @@ def editItem(request, item_id:UUID):
     else:
         form = ItemForm(instance=item)
     return render(request, 'dashboard/edit_item.html', {'form':form, 'item':item})
-
-
