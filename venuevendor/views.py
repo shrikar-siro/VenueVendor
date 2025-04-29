@@ -5,10 +5,8 @@ from django.db.models import Q
 
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.http import HttpResponseRedirect, JsonResponse, HttpResponse
 from django.shortcuts import render, reverse, redirect
 from venuevendor.models import AccessRequest, Collection, CustomUser, Item, Profile, ReserveRequest, Reservation, RatingAndComment
-from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
 from uuid import UUID
 from .forms import SetupForm, ProfilePictureForm, ItemForm, CollectionForm, EditCollectionForm, RatingsAndCommentsForm
@@ -16,7 +14,6 @@ from django.shortcuts import get_object_or_404
 from datetime import datetime, timedelta
 
 
-from .forms import ItemForm, ProfilePictureForm, SetupForm
 
 # Create your views here.
 
@@ -216,10 +213,15 @@ def itemView(request, id: UUID):
     if request.user.is_authenticated:
         reservation = Reservation.objects.filter(item=item, user=request.user).first()
 
+    reservation_reqs = None
+    if request.user.is_authenticated:
+        reservation_reqs = ReserveRequest.objects.filter(reservation__item=item, requester=request.user).first()
+
     return render(request, 'venuevendor/item_view.html', {
         'item': item,
         'ratings': ratings,
         'reservation': reservation,
+        'request': reservation_reqs,
         'userRating': userRating if ratingFound else None
     })
     
@@ -409,6 +411,13 @@ def approve_reserve(request, id):
     reserve_request.reservation.approved = True
     reserve_request.reservation.save()
     reserve_request.save()
+
+    # Deletes all other requests on the item that are for the same time
+    other_requests = ReserveRequest.objects.filter(reservation__item=reserve_request.reservation.item, reservation__day=reserve_request.reservation.day, reservation__time=reserve_request.reservation.time).all()
+    for resreq in other_requests:
+        if resreq.id != reserve_request.id:
+            resreq.reservation.delete()
+            resreq.delete()
     return HttpResponseRedirect(reverse("venuevendor:dash"))
 
 @login_required
@@ -442,8 +451,10 @@ def reserve(request, id):
     if request.method == 'POST':
         reason = request.POST.get('reason')
         day = request.POST.get('day')
-        if reason == None:
+        if reason is None:
             return redirect('venuevendor:reserve', id=id)
+        def promotionView(request):
+            render(request, 'venuevendor/promotion.html')
 
         request.session['day'] = day
         request.session['reason'] = reason
@@ -684,3 +695,5 @@ def editItem(request, item_id:UUID):
     return render(request, 'dashboard/edit_item.html', {'form':form, 'item':item})
 
 
+def promotionView(request):
+    render(request, 'venuevendor/promotion.html')
