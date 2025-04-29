@@ -30,7 +30,7 @@ def dashboardview(request):
     # item_list = Item.objects.order_by("-pub_date")
     item_list = Item.objects.exclude(isInPrivateCollection=True)
 #    item_list = Item.objects.exclude(collections__in=Collection.objects.filter(is_public=False))
-    collection_list = Collection.objects.all()
+    collection_list = Collection.objects.filter(creator=request.user)
     
     accessrequest_list = None
     if request.user.is_librarian:
