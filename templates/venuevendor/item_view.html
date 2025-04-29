@@ -33,7 +33,7 @@
   </style>
 </head>
 
-<body>
+<body class="d-flex flex-column min-vh-100">
   <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- Select2 JS -->
@@ -276,8 +276,17 @@
     </div>
   </div>
   {% else %}
-  <p class="h3 text-center">No Ratings for This Item Yet!</p>
+  <p class="mb-5 h3 text-center">No Ratings for This Item Yet!</p>
   {% endif %}
+
+  <footer class="mt-auto bg-body-tertiary text-center text-lg-start">
+    <!-- Disclaimer -->
+    <div class="text-center p-3" style="background-color: rgba(0, 0, 0, 0.05);">
+      <b>DISCLAIMER:</b> This system was created as a project for CS3240.
+      Because it is unmonitored, do not submit any real information.
+    </div>
+    <!-- Disclaimer -->
+  </footer>
 </body>
 
 </html>
