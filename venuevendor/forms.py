@@ -61,7 +61,7 @@ class EditCollectionForm(forms.ModelForm):
         required=False
     )
     access_list = forms.ModelMultipleChoiceField(
-        queryset=CustomUser.objects.all(),
+        queryset=CustomUser.objects.none(),
         widget=forms.CheckboxSelectMultiple,
         required=False
     )
@@ -78,8 +78,11 @@ class EditCollectionForm(forms.ModelForm):
             self.fields['items'].queryset = Item.objects.filter(
                 (Q(isInPrivateCollection=False) & ~Q(collections=collection)) | Q(collections=collection)
             )
+
             if not collection.creator.is_librarian:
                 self.fields.pop('is_public')
+
+        self.fields['access_list'].queryset = CustomUser.objects.filter(is_librarian=False)
 
 
 
