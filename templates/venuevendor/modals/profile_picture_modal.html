@@ -1,0 +1,29 @@
+<!-- Profile Picture Modal -->
+  <div class="modal fade" id="profilePicModal" tabindex="-1" aria-labelledby="profilePicModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Change Profile Picture</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form action="{%url 'venuevendor:dash'%}" method="POST" enctype="multipart/form-data" id="profilePicForm">
+            {%csrf_token%}
+            <div class="mb-3">
+              {% if profile_pic_link %}
+              <p>Current Picture: <a href='{{ profile_pic_link }}' target="_blank">{{ profile_pic_link }}</a></p>
+              {% else %}
+              <p>Current Picture: Default</p>
+              {% endif %}
+              <label for="profile_pic" class="form-label">Add Image</label>
+              <input class="form-control" type="file" name="profile_pic" required />
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+              <button type="submit" class="btn btn-primary" id="submitChange">Change</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>

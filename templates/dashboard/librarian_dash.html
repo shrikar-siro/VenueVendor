@@ -82,52 +82,12 @@
       </style>
   </head>
 
-<body style="background-color: #f8f9fa; min-height: 100vh;">
+<body style="background-color: #f8f9fa;" class="d-flex flex-column min-vh-100">
   <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
     integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
     crossorigin="anonymous"></script>
-  <div class="container">
-    <nav class="navbar navbar-expand-lg mb-5 mt-2">
-      <div class="container-fluid align-items-center">
-        <a class="navbar-brand" href="{% url 'venuevendor:home' %}">VenueVendor</a>
-        <div class="collapse navbar-collapse">
-          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-              <li class="nav-item">
-              <a class="nav-link" href="{% url 'venuevendor:dash' %}">Dashboard</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'venuevendor:dashboard_items' %}">Items</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'venuevendor:dashboard_collections' %}">Collections</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'venuevendor:dashboard_requests' %}">Requests & Reservations</a>
-            </li>
-          </ul>
-        </div>
-          <div class="dropdown">
-               <div class = "profile-picture-circle" data-bs-toggle="dropdown" aria-expanded="false">
-                    <img src = "https://swe-project-a-16-bucket.s3.us-east-2.amazonaws.com/media/defaultProfilePicture.jpg" class = "img" alt = "Profile Picture">
-               </div>
-              <ul class="dropdown-menu dropdown-menu-end">
-                  <li class = "dropdown-item" data-bs-toggle="modal" data-bs-target="#createItemModal">Create Item</li>
-                  <li class = "dropdown-item" data-bs-toggle="modal" data-bs-target="#collectionModal">Create Collection</li>
-                  <li class = "dropdown-item" onclick="window.location.href = '{% url 'venuevendor:login' %}';">Login</li>
-                  <li class = "dropdown-item">
-                      <form method="post" action="{% url 'account_logout' %}">
-                          {% csrf_token %}
-                          <button class = "m-0 p-0 logout-button" type="submit">
-                            Log out
-                          </button>
-                      </form>
-                  </li>
-               </ul>
-          </div>
-      </div>
-    </nav>
-  </div>  
+  {% include "venuevendor/modals/navbar.html" %}
   <div class="container-fluid mx-auto my-auto d-flex justify-content-center flex-column align-items-center">
     <!-- if any messages exist from previous actions on a different page, they should be displayed here when the user comes back.-->
     {% if messages %}
@@ -168,10 +128,20 @@
           <img src="https://swe-project-a-16-bucket.s3.us-east-2.amazonaws.com/media/defaultProfilePicture.jpg" class="rounded-circle img-fluid" alt="Default Profile Picture" style="width: 150px; height: 150px; object-fit: cover;">
         {% endif %}
       </div>
-      <div class="col-md-9">
-        <h3>{{ request.user.username }}</h3>
-        <p><strong>Email:</strong> {{ request.user.email }}</p>
-        <p><strong>Date Joined:</strong> {{ request.user.date_joined|date:"F d, Y" }}</p>
+      <div class="col-md-9 d-flex gap-0">
+          <div class = "container-fluid">
+              <p id="username" class="h3 mb-3 mt-2">{{ request.user.username }}</p>
+              <p class = "mb-3"><strong>Email:</strong> {{ request.user.email }}</p>
+              <p><strong>Date Joined:</strong> {{ request.user.date_joined|date:"F d, Y" }}</p>
+          </div>
+          <div class="container-fluid">
+              <p id="f_name" class="mt-3"><strong>First Name: </strong>{{ request.user.f_name|default:"Not Provided" }}</p>
+              <p id="l_name"><strong>Last Name: </strong>{{ request.user.l_name|default:"Not Provided" }}</p>
+              <p id="phone_number"><strong>Phone Number: </strong>{{ request.user.phone_number|default:"Not Provided" }}</p>
+          </div>
+          <div class="container-fluid">
+              <button class = "btn btn-primary mt-5" data-bs-toggle="modal" data-bs-target="#userModal">Edit User Info</button>
+          </div>
       </div>
     </div>
   </div>
@@ -240,205 +210,10 @@
 {% else %}
 <p class="mb-5 h4 text-center mt-4">You have not created any collections yet.</p>
 {% endif %}
+{% include "venuevendor/modals/item_modal.html" %}
+  {% include "venuevendor/modals/collection_modal.html" %}
+  {% include "venuevendor/modals/user_modal.html" %}
 
-    <div class="modal" tabindex="-1" id="createItemModal" aria-labelledby="createItemModalLabel" aria-hidden="true">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">Create an Item</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body">
-            <form method = "POST" enctype="multipart/form-data" action = "{% url 'venuevendor:dash' %}" id = "createItemForm">
-                {% csrf_token %}
-                <div class = "mb-3">
-                    <label for="title" class="form-label">Title</label>
-                    <input type="text" class="form-control" id="title" name="title" aria-describedby="titleBlock" required/>
-                    <small id="titleBlock" class = "form-text text-muted mb-3">If an existing item has the same title as yours, your item won't be created.</small>
-                    <!-- adding code to check the title of the item - it can't be the same.-->
-                    {% if form.errors.title %}
-                        <div class = "alert alert-danger mx-auto mt-2 w-auto justify-content-center">
-                            {% for error in forms.errors.title %}
-                                {{ error }}
-                            {% endfor %}
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                        </div>
-                    {% endif %}
-
-                    <label for="description" class="form-label">Description</label>
-                    <input type="text" class="form-control" id="description" name="description" required />
-
-                    <label for="location" class="form-label">Location</label>
-                    <input type="text" class="form-control" id="location" name="location" required/>
-
-                    <label for="image" class="form-label">Image</label>
-                    <input type="file" class="form-control" id="image" name="image" required accept=".jpg, .gif, .png"/>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-primary">Create</button>
-                </div>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!-- Collection Modal -->
-    <div class="modal fade" id="collectionModal" tabindex="-1" aria-labelledby="collectionModalLabel" aria-hidden="true">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" id="collectionModalLabel">Create New Collection</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body" id="collection-modal-body"></div>
-        </div>
-      </div>
-    </div>
-
-    <script>
-            // function to show alert, then have it disappear.
-            function removeMsgAlerts(){
-                const alert = document.getElementById('msgAlert')
-                if(alert){
-                  setTimeout(() => {
-                    alert.classList.remove('show'); // This triggers fade-out
-
-                    // After fade-out completes (~150ms), hide it again
-                    setTimeout(() => {
-                      alert.classList.add('d-none');
-                    }, 220); // Small buffer to match Bootstrap transition time
-                  }, 1500);
-                }
-            }
-        function showAlert(text){
-            const alert = document.getElementById('success-alert');
-            alert.innerHTML = `
-                ${text}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            `;
-            alert.classList.remove('d-none'); // Show it
-            alert.classList.add('show');      // Animate
-            alert.style.display = 'block';
-
-            // Fade out after 3 seconds
-          setTimeout(() => {
-            alert.classList.remove('show'); // This triggers fade-out
-
-            // After fade-out completes (~150ms), hide it again
-            setTimeout(() => {
-              alert.classList.add('d-none');
-            }, 220); // Small buffer to match Bootstrap transition time
-          }, 1500);
-        }
-        async function handleCollectionSubmission(event) {
-          const form = event.target;
-          const formData = new FormData(form);
-
-          try {
-            const response = await fetch(form.action, {
-              method: "POST",
-              body: formData,
-            });
-
-            const data = await response.json();
-
-            if (data.success) {
-              console.log("Collection created:", data.collection);
-              $('#collectionModal').modal('hide');
-              showAlert("Your collection was created successfully. It will show in a few seconds.");
-              setTimeout(() => {
-                  location.reload(); // show alert first, then call this function after a short while.
-              }, 2000)
-            } else {
-              alert("Error: " + JSON.stringify(data.errors));
-            }
-          } catch (err) {
-            alert("Unexpected error occurred.");
-          }
-        }
-
-        function setupCollectionModal() {
-          $('#collectionModal').on('shown.bs.modal', async function () {
-            const modalBody = document.getElementById("collection-modal-body");
-            const response = await fetch("{% url 'venuevendor:create_collection' %}");
-            modalBody.innerHTML = await response.text();
-
-            $('select[multiple]').select2({
-              placeholder: "Select items for this collection",
-              width: '100%',
-            });
-
-          });
-        }
-
-        document.addEventListener("submit", function (event) {
-          const form = event.target;
-          if (form && form.id === "collectionForm") {
-            event.preventDefault();
-            handleCollectionSubmission(event);
-          }
-        });
-
-        setupCollectionModal();
-        removeMsgAlerts();
-        </script>
-
-    <script>
-        async function handleItemSubmission(event) {
-            event.preventDefault();
-            const form = event.target;
-            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-            const formData = new FormData(form); //create form data object to get inputs.
-            try{
-                const response = await fetch("{% url 'venuevendor:add_item'%}", {
-                    method: "POST",
-                    headers: {
-                        'X-CSRFToken': csrfToken, //get csrf token from django.
-                    },
-                    body: formData
-                })
-                if(response.ok){
-                    const data = await response.json();
-                    console.log("Image URL:", data.image_url);
-                    //check if data is good - if so, get the data and then reload appropriately.
-                    if(data.success) {
-                        const itemList = document.getElementById("itemList");
-                        // display the items correctly.
-                        const newItem = document.createElement("div");
-                        newItem.classList.add("card", "h-100", "mb-3");
-                        newItem.innerHTML = `<div class = "col-4 col-gap-2">
-                                                <div class="card h-100 shadow-sm" onclick="window.location.href="item/${data.identifier}>
-                                                    <img src = ${data.image_url} class = "card-img-top img" alt = "Item Image">
-                                                    <div class="card-body">
-                                                        <h5 class="card-title text-center">${data.title}</h5>
-                                                        <ul class="list-group list-group-flush">
-                                                            <li class="list-group-item"><strong>Description:</strong> ${data.description}</li>
-                                                            <li class="list-group-item"><strong>Status:</strong> ${data.status}</li>
-                                                            <li class="list-group-item"><strong>Lender:</strong> ${data.lender.username}</li>
-                                                        </ul>
-                                                    </div>
-                                                </div>
-                                            </div>`;
-                        itemList.prepend(newItem);
-                        $('#createItemModal').modal('hide');
-                        showAlert("Your item was created successfully.");
-
-                    }else{
-                        alert("Error. Failed to create item.");
-                    }
-                }else{
-                    alert("Error. Failed to submit item. Check your item fields and try again.");
-                }
-
-            }catch (error){
-                console.error(error);
-            }
-        }
-
-        //call the function here after submitting form.
-        document.getElementById("createItemForm").addEventListener("submit", handleItemSubmission);
-    </script>
 
   <footer class="mt-auto bg-body-tertiary text-center text-lg-start">
     <!-- Disclaimer -->
@@ -448,4 +223,188 @@
     </div>
     <!-- Disclaimer -->
   </footer>
-  </body>
+</body>
+<script>
+    async function handleItemSubmission(event) {
+        event.preventDefault();
+        const form = event.target;
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        const formData = new FormData(form); //create form data object to get inputs.
+        try{
+            const response = await fetch("{% url 'venuevendor:add_item'%}", {
+                method: "POST",
+                headers: {
+                    'X-CSRFToken': csrfToken, //get csrf token from django.
+                },
+                body: formData
+            })
+            if(response.ok){
+                const data = await response.json();
+                console.log("Image URL:", data.image_url);
+                //check if data is good - if so, get the data and then reload appropriately.
+                if(data.success) {
+                    const itemList = document.getElementById("itemList");
+                    // display the items correctly.
+                    const newItem = document.createElement("div");
+                    newItem.classList.add("card", "h-100", "mb-3");
+                    newItem.innerHTML = `<div class = "col-4 col-gap-2">
+                                            <div class="card h-100 shadow-sm" onclick="window.location.href="item/${data.identifier}>
+                                                <img src = ${data.image_url} class = "card-img-top img" alt = "Item Image">
+                                                <div class="card-body">
+                                                    <h5 class="card-title text-center">${data.title}</h5>
+                                                    <ul class="list-group list-group-flush">
+                                                        <li class="list-group-item"><strong>Description:</strong> ${data.description}</li>
+                                                        <li class="list-group-item"><strong>Status:</strong> ${data.status}</li>
+                                                        <li class="list-group-item"><strong>Lender:</strong> ${data.lender.username}</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>`;
+                    itemList.prepend(newItem);
+                    $('#createItemModal').modal('hide');
+                    showAlert("Your item was created successfully.");
+
+                }else{
+                    alert("Error. Failed to create item.");
+                }
+            }else{
+                alert("Error. Failed to submit item. Check your item fields and try again.");
+            }
+
+        }catch (error){
+            console.error(error);
+        }
+    }
+
+    async function handleUserChanges(event){
+        event.preventDefault();
+        const form = event.target;
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        const formData = new FormData(form);
+        try{
+            const response = await fetch("{% url 'venuevendor:updateUserInfo'%}", {
+                method: "POST",
+                headers: {
+                    'X-CSRFToken': csrfToken, //get csrf token from django.
+                },
+                body: formData
+            })
+            if(response.ok){
+                const data = await response.json();
+                console.log(data);
+                if(data.success){
+                    console.log(data.success);
+                    const user_name = document.getElementById('username')
+                    user_name.textContent = data.username;
+                    const f_name = document.getElementById('f_name');
+                    f_name.textContent = data.f_name;
+                    const l_name = document.getElementById('l_name');
+                    l_name.textContent = data.l_name;
+                    const phone_num = document.getElementById('phone_number');
+                    phone_num.textContent = data.phone_number;
+                    $('#userModal').modal('hide');
+                    setTimeout(() => location.reload(), 100);
+                }
+            }
+            else{
+                console.log("Data was not successfull");
+                alert("Failed to update user information.")
+            }
+        }
+        catch{
+            alert("Failed to get user information from form submission. The problem might lie with the form.")
+        }
+    }
+
+    //call the function here after submitting form.
+    document.getElementById("userInfoForm").addEventListener("submit", handleUserChanges);
+    document.getElementById("createItemForm").addEventListener("submit", handleItemSubmission);
+</script>
+<script>
+
+    // function to show alert, then have it disappear.
+    function removeMsgAlerts(){
+        const alert = document.getElementById('msgAlert')
+        if(alert){
+          setTimeout(() => {
+            alert.classList.remove('show'); // This triggers fade-out
+
+            // After fade-out completes (~150ms), hide it again
+            setTimeout(() => {
+              alert.classList.add('d-none');
+            }, 220); // Small buffer to match Bootstrap transition time
+          }, 1500);
+        }
+    }
+    function showAlert(text){
+        const alert = document.getElementById('success-alert');
+        alert.innerHTML = `
+            ${text}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        `;
+        alert.classList.remove('d-none'); // Show it
+        alert.classList.add('show');      // Animate
+        alert.style.display = 'block';
+
+        // Fade out after 3 seconds
+      setTimeout(() => {
+        alert.classList.remove('show'); // This triggers fade-out
+
+        // After fade-out completes (~150ms), hide it again
+        setTimeout(() => {
+          alert.classList.add('d-none');
+        }, 220); // Small buffer to match Bootstrap transition time
+      }, 1500);
+    }
+    async function handleCollectionSubmission(event) {
+      const form = event.target;
+      const formData = new FormData(form);
+
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          body: formData,
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          console.log("Collection created:", data.collection);
+          $('#collectionModal').modal('hide');
+          showAlert("Your collection was created successfully. It will show in a few seconds.");
+          setTimeout(() => {
+              location.reload(); // show alert first, then call this function after a short while.
+          }, 2000)
+        } else {
+          alert("Error: " + JSON.stringify(data.errors));
+        }
+      } catch (err) {
+        alert("Unexpected error occurred.");
+      }
+    }
+
+    function setupCollectionModal() {
+      $('#collectionModal').on('shown.bs.modal', async function () {
+        const modalBody = document.getElementById("collection-modal-body");
+        const response = await fetch("{% url 'venuevendor:create_collection' %}");
+        modalBody.innerHTML = await response.text();
+
+        $('select[multiple]').select2({
+          placeholder: "Select items for this collection",
+          width: '100%',
+        });
+
+      });
+    }
+
+    document.addEventListener("submit", function (event) {
+      const form = event.target;
+      if (form && form.id === "collectionForm") {
+        event.preventDefault();
+        handleCollectionSubmission(event);
+      }
+    });
+
+    setupCollectionModal();
+    removeMsgAlerts();
+</script>

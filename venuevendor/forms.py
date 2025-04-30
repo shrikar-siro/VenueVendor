@@ -5,6 +5,12 @@ from django.db.models import Q
 class SetupForm(forms.Form):
     is_librarian = forms.BooleanField(label = "Are you a librarian?", required = False)
 
+
+class userForm(forms.ModelForm):
+    class Meta:
+        model = CustomUser
+        fields = ['username', 'f_name', 'l_name', 'phone_number']
+
 class ProfilePictureForm(forms.ModelForm):
     # picture = forms.ImageField(label="Profile Picture", required=True)
     class Meta:
