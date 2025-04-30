@@ -17,10 +17,11 @@
           <li class="nav-item">
             <a class="nav-link" href="{% url 'venuevendor:dashboard_requests' %}">Requests & Reservations</a>
           </li>
-
+          {% if user.is_librarian %}
           <li class="nav-item">
             <a class="nav-link" href="{% url 'venuevendor:promotion' %}">Promotion</a>
           </li>
+          {% endif %}
         </ul>
       </div>
 
