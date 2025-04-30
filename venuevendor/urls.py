@@ -38,6 +38,7 @@ urlpatterns = [
     path('dashboard/items/', views.dashboard_items, name='dashboard_items'),
     path('dashboard/collections/', views.dashboard_collections, name='dashboard_collections'),
     path('dashboard/requests/', views.dashboard_requests, name='dashboard_requests'),
+    path('withdraw-reserve/<int:id>/', views.withdraw_reserve_request, name='withdraw_reserve_request'),
 ]
 
 # # Serve media files in development

@@ -215,10 +215,18 @@
                 {% endif %}
                 {% else %}
                 <form method="POST" action="{% url 'venuevendor:dismiss_reserve' request.id %}"
-                      onsubmit="return confirm('Dismiss this request?');">
-                  {% csrf_token %}
-                  <button type="submit" class="btn btn-outline-secondary m-1">Dismiss</button>
+                onsubmit="return confirm('Dismiss this request?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-secondary m-1">Dismiss</button>
                 </form>
+
+                {% if request.approved == None %}
+                <form method="POST" action="{% url 'venuevendor:withdraw_reserve_request' request.id %}"
+                onsubmit="return confirm('Withdraw this pending request?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger m-1">Withdraw</button>
+                </form>
+                {% endif %}
               {% endif %}
     
             </div>

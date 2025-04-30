@@ -779,3 +779,16 @@ def editItem(request, item_id:UUID):
     else:
         form = ItemForm(instance=item)
     return render(request, 'dashboard/edit_item.html', {'form':form, 'item':item})
+
+@login_required
+def withdraw_reserve_request(request, id):
+    reserve_request = get_object_or_404(ReserveRequest, id=id, requester=request.user, approved=None)
+    
+    if request.method == 'POST':
+        if reserve_request.reservation:
+            reserve_request.reservation.delete()
+        reserve_request.delete()
+        messages.success(request, "Your reservation request has been withdrawn.")
+        return redirect('venuevendor:dashboard_requests')
+
+    return JsonResponse({"success": False, "error": "Invalid request method."}, status=400)
