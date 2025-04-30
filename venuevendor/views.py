@@ -9,7 +9,7 @@ from django.shortcuts import render, reverse, redirect
 from venuevendor.models import AccessRequest, Collection, CustomUser, Item, Profile, ReserveRequest, Reservation, RatingAndComment
 from django.views.decorators.csrf import csrf_exempt
 from uuid import UUID
-from .forms import SetupForm, ProfilePictureForm, ItemForm, CollectionForm, EditCollectionForm, RatingsAndCommentsForm, userForm
+from .forms import SetupForm, ProfilePictureForm, ItemForm, CollectionForm, EditCollectionForm, RatingsAndCommentsForm, PromotePatronForm, userForm
 from django.shortcuts import get_object_or_404
 from datetime import datetime, timedelta
 
@@ -260,6 +260,10 @@ def itemView(request, id: UUID):
             requester=request.user,
             approved__in=[None, True]  # Only show if pending or approved
         ).first()
+
+    reservation_reqs = None
+    if request.user.is_authenticated:
+        reservation_reqs = ReserveRequest.objects.filter(reservation__item=item, requester=request.user).first()
 
     return render(request, 'venuevendor/item_view.html', {
         'item': item,
@@ -517,6 +521,10 @@ def reserve(request, id):
         day = request.POST.get('day')
         if reason is None:
             return redirect('venuevendor:reserve', id=id)
+        def promotionView(request):
+            users = CustomUser.objects.filter(is_librarian=False, is_superuser=False).filter().all()
+            context = {'users': users}
+            return render(request, 'venuevendor/promotion.html')
 
         request.session['day'] = day
         request.session['reason'] = reason
@@ -779,6 +787,21 @@ def editItem(request, item_id:UUID):
     else:
         form = ItemForm(instance=item)
     return render(request, 'dashboard/edit_item.html', {'form':form, 'item':item})
+
+@login_required
+def promotionView(request):
+    if request.method == 'POST':
+        form = PromotePatronForm(request.POST)
+        if form.is_valid():
+            user = get_object_or_404(CustomUser, id=form.cleaned_data['user_id'])
+            user.is_librarian = True
+            user.save()
+    q = request.GET.get('q', '')
+    users = CustomUser.objects.filter(is_librarian=False, is_superuser=False).filter(
+        Q(username__icontains=q) | Q(first_name__icontains=q) | Q(last_name__icontains=q)
+    ).all()
+    context = {'users': users}
+    return render(request, 'venuevendor/promotion.html', context)
 
 @login_required
 def withdraw_reserve_request(request, id):

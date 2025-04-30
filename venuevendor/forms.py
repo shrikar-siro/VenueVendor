@@ -96,3 +96,6 @@ class RatingsAndCommentsForm(forms.ModelForm):
     class Meta:
         model = RatingAndComment
         fields = ['rating', 'comment']
+
+class PromotePatronForm(forms.Form):
+    user_id = forms.IntegerField()

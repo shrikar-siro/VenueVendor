@@ -137,20 +137,23 @@
           {% endif %}
         </div>
         <div class="col-md-9 d-flex gap-0">
-          <div class = "container-fluid">
-              <p id="username" class="h3 mb-3 mt-2">{{ request.user.username }}</p>
-              <p class = "mb-3"><strong>Email:</strong> {{ request.user.email }}</p>
-              <p><strong>Date Joined:</strong> {{ request.user.date_joined|date:"F d, Y" }}</p>
+          <div class="container-fluid">
+            <p id="username" class="h3 mb-3 mt-2">{{ request.user.username }}</p>
+            <p class="mb-3"><strong>Email:</strong> {{ request.user.email }}</p>
+            <p><strong>Date Joined:</strong> {{ request.user.date_joined|date:"F d, Y" }}</p>
           </div>
           <div class="container-fluid">
-              <p id="f_name" class="mt-3"><strong>First Name: </strong>{{ request.user.f_name|default:"Not Provided" }}</p>
-              <p id="l_name"><strong>Last Name: </strong>{{ request.user.l_name|default:"Not Provided" }}</p>
-              <p id="phone_number"><strong>Phone Number: </strong>{{ request.user.phone_number|default:"Not Provided" }}</p>
+            <p id="f_name" class="mt-3"><strong>First Name: </strong>{{ request.user.f_name|default:"Not Provided" }}
+            </p>
+            <p id="l_name"><strong>Last Name: </strong>{{ request.user.l_name|default:"Not Provided" }}</p>
+            <p id="phone_number"><strong>Phone Number: </strong>{{ request.user.phone_number|default:"Not Provided" }}
+            </p>
           </div>
           <div class="container-fluid">
-              <button class = "btn btn-primary mt-5" data-bs-toggle="modal" data-bs-target="#userModal">Edit User Info</button>
+            <button class="btn btn-primary mt-5" data-bs-toggle="modal" data-bs-target="#userModal">Edit User
+              Info</button>
           </div>
-      </div>
+        </div>
       </div>
     </div>
   </div>
@@ -219,7 +222,6 @@
   {% endif %}
   </div>
   </div>
-
   {% include "venuevendor/modals/profile_picture_modal.html" %}
   {% include "venuevendor/modals/collection_modal.html" %}
   {% include "venuevendor/modals/user_modal.html" %}
@@ -284,148 +286,153 @@
       }, 220); // Small buffer to match Bootstrap transition time
     }, 1500);
   }
-  async function handleUserChanges(event){
-        event.preventDefault();
-        const form = event.target;
-        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-        const formData = new FormData(form);
-        try{
-            const response = await fetch("{% url 'venuevendor:updateUserInfo'%}", {
-                method: "POST",
-                headers: {
-                    'X-CSRFToken': csrfToken, //get csrf token from django.
-                },
-                body: formData
-            })
-            if(response.ok){
-                const data = await response.json();
-                console.log(data);
-                if(data.success){
-                    console.log(data.success);
-                    const user_name = document.getElementById('username')
-                    user_name.textContent = data.username;
-                    const f_name = document.getElementById('f_name');
-                    f_name.textContent = data.f_name;
-                    const l_name = document.getElementById('l_name');
-                    l_name.textContent = data.l_name;
-                    const phone_num = document.getElementById('phone_number');
-                    phone_num.textContent = data.phone_number;
-                    $('#userModal').modal('hide');
-                    setTimeout(() => location.reload(), 100);
-                }
-            }
-            else{
-                console.log("Data was not successfull");
-                alert("Failed to update user information.")
-            }
+  async function handleUserChanges(event) {
+    event.preventDefault();
+    const form = event.target;
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    const formData = new FormData(form);
+    try {
+      const response = await fetch("{% url 'venuevendor:updateUserInfo'%}", {
+        method: "POST",
+        headers: {
+          'X-CSRFToken': csrfToken, //get csrf token from django.
+        },
+        body: formData
+      })
+      if (response.ok) {
+        const data = await response.json();
+        console.log(data);
+        if (data.success) {
+          console.log(data.success);
+          const user_name = document.getElementById('username')
+          user_name.textContent = data.username;
+          const f_name = document.getElementById('f_name');
+          f_name.textContent = data.f_name;
+          const l_name = document.getElementById('l_name');
+          l_name.textContent = data.l_name;
+          const phone_num = document.getElementById('phone_number');
+          phone_num.textContent = data.phone_number;
+          $('#userModal').modal('hide');
+          setTimeout(() => location.reload(), 100);
         }
-        catch{
-            alert("Failed to get user information from form submission. The problem might lie with the form.")
-        }
+      }
+      else {
+        console.log("Data was not successfull");
+        alert("Failed to update user information.")
+      }
     }
+    catch {
+      alert("Failed to get user information from form submission. The problem might lie with the form.")
+    }
+  }
 
-  document.addEventListener('DOMContentLoaded', function () {
-  const form = document.querySelector('#profilePicForm');  // replace with actual ID
+  async function handlePicSubmission(event) {
+    event.preventDefault();
+    const form = event.target;
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    const formData = new FormData(form); //create form data object to get inputs.
+    document.addEventListener('DOMContentLoaded', function () {
+      const form = document.querySelector('#profilePicForm');  // replace with actual ID
 
-  if (form) {
-    form.addEventListener('submit', async function handlePicSubmission(event) {
-      event.preventDefault();
-      const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-      const formData = new FormData(form);
+      if (form) {
+        form.addEventListener('submit', async function handlePicSubmission(event) {
+          event.preventDefault();
+          const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+          const formData = new FormData(form);
 
-      try {
-        const response = await fetch("{% url 'venuevendor:add_profile_pic'%}", {
-          method: "POST",
-          headers: {
-            'X-CSRFToken': csrfToken,
-          },
-          body: formData
-        });
+          try {
+            const response = await fetch("{% url 'venuevendor:add_profile_pic'%}", {
+              method: "POST",
+              headers: {
+                'X-CSRFToken': csrfToken,
+              },
+              body: formData
+            });
 
-        if (response.ok) {
-          const data = await response.json();
-          if (data.success) {
-            const profilePic = document.getElementById("profileLogo");
-            if (profilePic) {
-              const profileImg = profilePic.querySelector("img");
-              if (profileImg) profileImg.src = data.profile_pic_url;
+            if (response.ok) {
+              const data = await response.json();
+              if (data.success) {
+                const profilePic = document.getElementById("profileLogo");
+                if (profilePic) {
+                  const profileImg = profilePic.querySelector("img");
+                  if (profileImg) profileImg.src = data.profile_pic_url;
+                }
+
+                const anotherProfilePicImg = document.getElementById("logo").querySelector("img");
+                if (anotherProfilePicImg) anotherProfilePicImg.src = data.profile_pic_url;
+
+                $('#profilePicModal').modal('hide');
+                showAlert("Your profile picture was changed successfully.");
+              }
             }
 
-            const anotherProfilePicImg = document.getElementById("logo").querySelector("img");
-            if (anotherProfilePicImg) anotherProfilePicImg.src = data.profile_pic_url;
-
-            $('#profilePicModal').modal('hide');
-            showAlert("Your profile picture was changed successfully.");
+          } catch (error) {
+            console.error("Upload failed:", error);
           }
-        }
-
-      } catch (error) {
-        console.error("Upload failed:", error);
+        });
       }
     });
-  }
-});
-  document.getElementById("userInfoForm").addEventListener("submit", handleUserChanges);
-  document.getElementById("profilePicForm").addEventListener("submit", handlePicSubmission);
-  document.getElementById('requestAccess').addEventListener('click', changeToPending)
-  removeMsgAlerts();
+    document.getElementById("userInfoForm").addEventListener("submit", handleUserChanges);
+    document.getElementById("profilePicForm").addEventListener("submit", handlePicSubmission);
+    document.getElementById('requestAccess').addEventListener('click', changeToPending)
+    removeMsgAlerts();
 </script>
 
 </html>
 
 <script>
-  async function handleCollectionSubmission(event) {
-    const form = event.target;
-    const formData = new FormData(form);
+    async function handleCollectionSubmission(event) {
+      const form = event.target;
+      const formData = new FormData(form);
 
-    try {
-      const response = await fetch(form.action, {
-        method: "POST",
-        body: formData,
-      });
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          body: formData,
+        });
 
-      const data = await response.json();
+        const data = await response.json();
 
-      if (data.success) {
-        console.log("Collection created:", data.collection);
-        $('#collectionModal').modal('hide');
-        showAlert("Your collection was created successfully. It will show in a few seconds.");
-        setTimeout(() => {
-          location.reload(); // show alert first, then call this function after a short while.
-        }, 1400)
-      } else {
-        alert("Error: " + JSON.stringify(data.errors));
+        if (data.success) {
+          console.log("Collection created:", data.collection);
+          $('#collectionModal').modal('hide');
+          showAlert("Your collection was created successfully. It will show in a few seconds.");
+          setTimeout(() => {
+            location.reload(); // show alert first, then call this function after a short while.
+          }, 1400)
+        } else {
+          alert("Error: " + JSON.stringify(data.errors));
+        }
+      } catch (err) {
+        alert("Unexpected error occurred.");
       }
-    } catch (err) {
-      alert("Unexpected error occurred.");
     }
-  }
 
-  function setupCollectionModal() {
-    $('#collectionModal').on('shown.bs.modal', async function () {
-      const modalBody = document.getElementById("collection-modal-body");
-      const response = await fetch("{% url 'venuevendor:create_collection' %}");
-      const html = await response.text();
-      modalBody.innerHTML = html;
+    function setupCollectionModal() {
+      $('#collectionModal').on('shown.bs.modal', async function () {
+        const modalBody = document.getElementById("collection-modal-body");
+        const response = await fetch("{% url 'venuevendor:create_collection' %}");
+        const html = await response.text();
+        modalBody.innerHTML = html;
 
-      $('select[multiple]').select2({
-        placeholder: "Select items for this collection",
-        width: '100%',
+        $('select[multiple]').select2({
+          placeholder: "Select items for this collection",
+          width: '100%',
+        });
+
       });
-
-    });
-  }
-
-  document.addEventListener("submit", function (event) {
-    const form = event.target;
-    if (form && form.id === "collectionForm") {
-      event.preventDefault();
-      handleCollectionSubmission(event);
     }
-  });
 
-  setupCollectionModal();
-  removeMsgAlerts();
+    document.addEventListener("submit", function (event) {
+      const form = event.target;
+      if (form && form.id === "collectionForm") {
+        event.preventDefault();
+        handleCollectionSubmission(event);
+      }
+    });
+
+    setupCollectionModal();
+    removeMsgAlerts();
 </script>
 
 

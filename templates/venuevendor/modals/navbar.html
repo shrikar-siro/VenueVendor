@@ -17,21 +17,28 @@
           <li class="nav-item">
             <a class="nav-link" href="{% url 'venuevendor:dashboard_requests' %}">Requests & Reservations</a>
           </li>
+
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'venuevendor:promotion' %}">Promotion</a>
+          </li>
         </ul>
       </div>
 
       <!-- Profile Dropdown -->
       <div class="dropdown">
         <div class="profile-picture-circle" data-bs-toggle="dropdown" aria-expanded="false" id="profileLogo">
-          <img src="{{ profile_pic_link|default:'https://swe-project-a-16-bucket.s3.us-east-2.amazonaws.com/media/defaultProfilePicture.jpg' }}" class="img" alt="Profile Picture">
+          <img
+            src="{{ profile_pic_link|default:'https://swe-project-a-16-bucket.s3.us-east-2.amazonaws.com/media/defaultProfilePicture.jpg' }}"
+            class="img" alt="Profile Picture">
         </div>
         <ul class="dropdown-menu dropdown-menu-end">
           {% if user.is_librarian %}
-            <li class="dropdown-item" data-bs-toggle="modal" data-bs-target="#createItemModal">Create Item</li>
+          <li class="dropdown-item" data-bs-toggle="modal" data-bs-target="#createItemModal">Create Item</li>
           {% endif %}
           <li class="dropdown-item" data-bs-toggle="modal" data-bs-target="#profilePicModal">Change Profile Picture</li>
           <li class="dropdown-item" data-bs-toggle="modal" data-bs-target="#collectionModal">Create Collection</li>
-          <li class="dropdown-item" onclick="window.location.href = '{% url 'venuevendor:login' %}';">Switch Account</li>
+          <li class="dropdown-item" onclick="window.location.href = '{% url 'venuevendor:login' %}';">Switch Account
+          </li>
           <li class="dropdown-item">
             <form method="post" action="{% url 'account_logout' %}">
               {% csrf_token %}
