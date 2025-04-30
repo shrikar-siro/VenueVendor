@@ -108,73 +108,133 @@
   <br>
   <hr>
 
-  <div class="container-fluid w-75 mt-4">
-    <h1>Reserve Requests</h1>
-  </div>
-
-  {% if reserverequest_list %}
-  <div class="mb-5 container-fluid w-75 mt-4" id="reserverequest_list">
-    <div class="mx-auto row row-gap-4 mb-3">
-      {% for request in reserverequest_list %}
-      <div class="col-4 col-gap-2">
-        <div class="card h-100"
-          onclick="window.location.href='{% url 'venuevendor:view_item' request.reservation.item.identifier %}'">
-          <div class=" card-body">
-            <h5 class="card-title text-center">Reservation Request</h5>
-            <ul class="list-group list-group-flush">
-              <li class="list-group-item"><strong>Requester:</strong> {{ request.requester.username }}</li>
-              <li class="list-group-item"><strong>Room:</strong> {{ request.reservation.item.title }}</li>
-              <li class="list-group-item"><strong>Reason:</strong> {{ request.reservation.reason }}</li>
-              <li class="list-group-item"><strong>Reserved time:</strong> {{ request.reservation.time }}</li>
-              <li class="list-group-item"><strong>Time ordered:</strong> {{ request.reservation.time_ordered }}</li>
-            </ul>
-
-            <!-- STATUS BADGE -->
-            <p class="mt-3">
-              <strong>Status: </strong>
-              {% if request.approved %}
-              <span class="badge bg-success">Approved</span>
-              {% elif request.approved == False and request.seen %}
-              <span class="badge bg-danger">Denied</span>
-              {% else %}
-              <span class="badge bg-warning text-dark">Pending</span>
-              {% endif %}
-            </p>
-
-            <!-- Buttons -->
-            {% if user.is_librarian %}
-            <a href="{% url 'venuevendor:approve_reserve' request.id %}" class="btn btn-outline-success m-1">
-              Approve
-            </a>
-            <a href="{% url 'venuevendor:deny_reserve' request.id %}" class="btn btn-outline-danger m-1">
-              Deny
-            </a>
-            {% else %}
-            <form method="POST" action="{% url 'venuevendor:dismiss_reserve' request.id %}"
-              onsubmit="return confirm('Are you sure you want to dismiss this request?');">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-outline-secondary m-1">Dismiss</button>
-            </form>
-            {% endif %}
-
+    {% if user.is_librarian %}
+    <div class="container-fluid w-75 mt-4">
+      <h1>Access Requests</h1>
+    </div>
+    
+    {% if accessrequest_list %}
+    <div class="container-fluid w-75 mt-4" id="accessrequest_list">
+      <div class="mx-auto row row-gap-4 mb-3">
+        {% for request in accessrequest_list %}
+        <div class="col-4 col-gap-2">
+          <div class="card h-100">
+            <div class="card-body">
+              <h5 class="card-title text-center">Access Request</h5>
+              <ul class="list-group list-group-flush">
+                <li class="list-group-item"><strong>Requester:</strong> {{ request.requester.username }}</li>
+                <li class="list-group-item"><strong>Collection:</strong> {{ request.collection.title }}</li>
+              </ul>
+    
+              <p class="mt-3">
+                <strong>Status: </strong>
+                {% if request.approved %}
+                  <span class="badge bg-success">Approved</span>
+                {% elif request.approved == False and request.seen %}
+                  <span class="badge bg-danger">Denied</span>
+                {% else %}
+                  <span class="badge bg-warning text-dark">Pending</span>
+                {% endif %}
+              </p>
+    
+              <!-- Approve/Deny buttons only for librarians -->
+              <a href="{% url 'venuevendor:approve_access' request.id %}" class="btn btn-outline-success m-1">
+                Approve
+              </a>
+              <a href="{% url 'venuevendor:deny_access' request.id %}" class="btn btn-outline-danger m-1">
+                Deny
+              </a>
+    
+            </div>
           </div>
         </div>
+        {% endfor %}
       </div>
-      {% endfor %}
     </div>
-  </div>
-  {% else %}
-  <p class="mb-5 mt-4 h3 text-center">No requests are available at this time.</p>
-  {% endif %}
+    {% else %}
+    <p class="h3 text-center">No access requests available at this time.</p>
+    <br>
+    <hr>
+    {% endif %}
+    <br>
+    <hr>
+    {% endif %}
 
-  <footer class="mt-auto bg-body-tertiary text-center text-lg-start">
-    <!-- Disclaimer -->
-    <div class="text-center p-3" style="background-color: rgba(0, 0, 0, 0.05);">
-      <b>DISCLAIMER:</b> This system was created as a project for CS3240.
-      Because it is unmonitored, do not submit any real information.
+  
+    <div class="container-fluid w-75 mt-4">
+      <h1>Reserve Requests</h1>
     </div>
-    <!-- Disclaimer -->
-  </footer>
+    
+    {% if reserverequest_list %}
+    <div class="container-fluid w-75 mt-4" id="reserverequest_list">
+      <div class="mx-auto row row-gap-4 mb-3">
+        {% for request in reserverequest_list %}
+        <div class="col-4 col-gap-2">
+          <div class="card h-100">
+            <div class="card-body">
+              <h5 class="card-title text-center">Reservation Request</h5>
+              <ul class="list-group list-group-flush">
+                <li class="list-group-item"><strong>Requester:</strong> {{ request.requester.username }}</li>
+                <li class="list-group-item"><strong>Room:</strong>
+                  {{ request.reservation.item.title|default:request.item_title }}
+                </li>
+                <li class="list-group-item"><strong>Reason:</strong>
+                  {{ request.reservation.reason|default:request.reason_text }}
+                </li>
+                <li class="list-group-item"><strong>Reserved time:</strong>
+                  {{ request.reservation.time|default:request.reserved_time }}
+                </li>
+                <li class="list-group-item"><strong>Time ordered:</strong>
+                  {{ request.reservation.time_ordered|default:request.time_ordered }}
+                </li>
+              </ul>
+              
+    
+              <!-- STATUS BADGE -->
+              <p class="mt-3">
+                <strong>Status: </strong>
+                {% if request.approved %}
+                  <span class="badge bg-success">Approved</span>
+                {% elif request.approved == False and request.seen %}
+                  <span class="badge bg-danger">Denied</span>
+                  <br>
+                  <!-- Show extra info for denied requests -->
+                  <small class="text-muted">This request has been denied. You can dismiss it.</small>
+                {% else %}
+                  <span class="badge bg-warning text-dark">Pending</span>
+                {% endif %}
+              </p>
+    
+              <!-- Buttons -->
+              {% if user.is_librarian %}
+                {% if request.approved == None %}
+                  <a href="{% url 'venuevendor:approve_reserve' request.id %}" class="btn btn-outline-success m-1">
+                    Approve
+                  </a>
+                  <a href="{% url 'venuevendor:deny_reserve' request.id %}" class="btn btn-outline-danger m-1">
+                    Deny
+                  </a>
+                {% endif %}
+                {% else %}
+                <form method="POST" action="{% url 'venuevendor:dismiss_reserve' request.id %}"
+                      onsubmit="return confirm('Dismiss this request?');">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline-secondary m-1">Dismiss</button>
+                </form>
+              {% endif %}
+    
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% else %}
+    <p class="h3 text-center">No requests are available at this time.</p>
+    {% endif %}
+    
+    <br>
+    <hr>
 
 </body>
 

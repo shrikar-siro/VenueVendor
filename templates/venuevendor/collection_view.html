@@ -162,10 +162,34 @@
                 </form>
               </div>
           {% endif %}
+
+          {% if not collection.is_public %}
+            <div class="card mt-4">
+              <div class="card-body">
+                <h5 class="card-title">Users with Access to This Collection</h5>
+                <ul class="list-group list-group-flush">
+                  {% for user in access_list %}
+                    <li class="list-group-item">
+                      {{ user.username }}{% if user.is_librarian %} (Librarian){% endif %}
+                    </li>
+                  {% empty %}
+                    <li class="list-group-item">No users have been granted access yet.</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </div>
+          {% endif %}
       </div>
 
-
-        <div class = "mb-5 mx-auto col-6 col-md-5 justify-content-center" id="itemList">
+        <div class = "mx-auto col-6 col-md-5 justify-content-center" id="itemList">
+          <form method="GET" class="d-flex mb-4">
+            <input type="text" class="form-control me-2" name="q" placeholder="Search items in this collection..." value="{{ query }}">
+            <button class="btn btn-primary" type="submit">Search</button>
+            {% if query %}
+              <a href="{% url 'venuevendor:view_collection' collection.id %}" class="btn btn-danger ms-2">Clear</a>
+            {% endif %}
+          </form>
+          
             {% if item_list %}
                 <p class = "h2 mb-3">Items:</p>
                 <!-- item_list is coming from create_collection in views.py-->

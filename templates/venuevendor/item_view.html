@@ -161,19 +161,6 @@
 
             {% if user.is_authenticated and not user.is_librarian %}
             <li class="row row-cols-lg-auto p-3 justify-content-center">
-              {% if reservation %}
-              <a href="{% url 'venuevendor:cancel_reservation' reservation.id %}" class="m-1 btn btn-outline-warning">
-                Cancel Reservation
-              </a>
-              {% elif request %}
-              <a href="{% url 'venuevendor:dismiss_reserve' request.id %}" class="m-1 btn btn-outline-warning">
-                Cancel Reservation
-              </a>
-              {% else %}
-              <a href="{% url 'venuevendor:reserve' item.identifier %}" class="m-1 btn btn-outline-warning">
-                Request reservation
-              </a>
-              {% endif %}
               {% if ratings %}
               {% for rating in ratings %}
               {% if rating.user.username == user.username %}

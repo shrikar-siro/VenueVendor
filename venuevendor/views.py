@@ -236,11 +236,19 @@ def itemView(request, id: UUID):
 
     reservation = None
     if request.user.is_authenticated:
-        reservation = Reservation.objects.filter(item=item, user=request.user).first()
+        reservation = Reservation.objects.filter(
+            item=item,
+            user=request.user,
+            approved__in=[True, None]  # Only show approved or pending reservations
+        ).first()
 
     reservation_reqs = None
     if request.user.is_authenticated:
-        reservation_reqs = ReserveRequest.objects.filter(reservation__item=item, requester=request.user).first()
+        reservation_reqs = ReserveRequest.objects.filter(
+            reservation__item=item,
+            requester=request.user,
+            approved__in=[None, True]  # Only show if pending or approved
+        ).first()
 
     return render(request, 'venuevendor/item_view.html', {
         'item': item,
@@ -256,16 +264,24 @@ def collectionView(request, id):
 
     if query:
         item_list = collection.items.filter(
-            Q(title__icontains=query) | Q(description__icontains=query)
+            Q(title__icontains=query)
         )
     else:
         item_list = collection.items.all()
 
+    access_list = None
+    if not collection.is_public:
+        librarians = CustomUser.objects.filter(is_librarian=True)
+        approved_users = collection.access_list.all()
+        access_list = list(librarians) + list(approved_users)
+
     return render(request, 'venuevendor/collection_view.html', {
         'collection': collection,
         'item_list': item_list,
-        'query': query
+        'query': query,
+        'access_list': access_list, 
     })
+
 
 
 def remove_private_items_from_other_collections(collection):
@@ -351,7 +367,7 @@ def edit_collection(request, id):
             return JsonResponse({"success": False, "errors": form.errors}, status=400)
     else:
         form = EditCollectionForm(instance=collection, collection=collection)
-        return render(request, "dashboard/edit_collection_modal.html", {"form": form, "collection": collection})
+    return render(request, "dashboard/edit_collection_modal.html", {"form": form, "collection": collection})
 
 
 
@@ -442,10 +458,28 @@ def approve_reserve(request, id):
 @login_required
 def deny_reserve(request, id):
     reserve_request = get_object_or_404(ReserveRequest, id=id)
+
     reserve_request.seen = True
     reserve_request.approved = False
+
+    if reserve_request.reservation:
+        # Copy reservation details into ReserveRequest
+        reserve_request.item_title = reserve_request.reservation.item.title
+        reserve_request.reason_text = reserve_request.reservation.reason
+        reserve_request.reserved_time = reserve_request.reservation.time
+        reserve_request.time_ordered = reserve_request.reservation.time_ordered
+
+        # Delete reservation
+        reserve_request.reservation.delete()
+        reserve_request.reservation = None
+
     reserve_request.save()
+
+    messages.info(request, "The reservation request was denied.")
     return HttpResponseRedirect(reverse("venuevendor:dash"))
+
+
+
 
 @login_required
 def dismiss_reserve(request, id):
@@ -510,11 +544,12 @@ def reserveSubmit(request, id):
                 if item.reservations.filter(day=day, approved=True).count() < 15:
                     if item.reservations.filter(day=day, time=time, approved=True).count() < 1:
                         reservation = Reservation.objects.create(
-                            user = user,
-                            reason = reason,
-                            item = item,
-                            day = day,
-                            time = time,
+                            user=user,
+                            reason=reason,
+                            item=item,
+                            day=day,
+                            time=time,
+                            approved=False
                         )
                         ReserveRequest.objects.create(
                             requester = user,
@@ -622,12 +657,23 @@ def deleteRating(request, item_id:UUID, id):
 def dashboard_items(request):
     query = request.GET.get('q', '')
 
-    if query:
-        item_list = Item.objects.exclude(isInPrivateCollection=True).filter(
-            Q(title__icontains=query) | Q(description__icontains=query)
-        ).order_by('-pub_date')
+    if request.user.is_librarian:
+        item_list = Item.objects.all()
     else:
-        item_list = Item.objects.exclude(isInPrivateCollection=True).order_by('-pub_date')
+        accessible_collections = request.user.accessible_collections.all()
+        private_items = Item.objects.filter(
+            isInPrivateCollection=True,
+            collections__in=accessible_collections
+        )
+        public_items = Item.objects.filter(isInPrivateCollection=False)
+
+        item_list = public_items.union(private_items)
+
+    query = request.GET.get('q', '')
+    if query:
+        item_list = item_list.filter(Q(title__icontains=query) | Q(description__icontains=query))
+
+    item_list = item_list.order_by('-pub_date')
 
     user_reserved_items = Item.objects.filter(reservations__user=request.user).distinct()
 
@@ -635,6 +681,7 @@ def dashboard_items(request):
         'item_list': item_list,
         'user_reserved_items': user_reserved_items
     })
+
 
 @login_required
 def dashboard_collections(request):
@@ -644,13 +691,20 @@ def dashboard_collections(request):
         collection_list = Collection.objects.filter(Q(title__icontains=query) | Q(description__icontains=query))
 
     access_requests = {}
+    access_lists = {}
+
     for collection in collection_list:
         access_request = AccessRequest.objects.filter(requester=request.user, collection=collection).first()
         access_requests[collection.id] = access_request
 
+        librarians = CustomUser.objects.filter(is_librarian=True)
+        users_with_access = list(collection.access_list.all()) + list(librarians)
+        access_lists[collection.id] = users_with_access
+
     return render(request, 'dashboard/collections_page.html', {
         'collection_list': collection_list,
         'access_requests': access_requests,
+        'access_lists': access_lists,
     })
 
 @login_required
@@ -665,11 +719,15 @@ def dashboard_requests(request):
             Q(requester__username__icontains=query) | Q(reservation__item__title__icontains=query)
         )
         reservation_list = request.user.reservations.filter(
-            Q(item__title__icontains=query)
+            Q(item__title__icontains=query),
+            approved=True
         ) if not request.user.is_librarian else None
     else:
         if request.user.is_librarian:
-            accessrequest_list = AccessRequest.objects.filter(seen=False)
+            accessrequest_list = AccessRequest.objects.filter(
+                collection_creator=request.user,
+                seen=False
+            )
             reserverequest_list = ReserveRequest.objects.filter(seen=False)
             reservation_list = None
         else:
@@ -710,5 +768,3 @@ def editItem(request, item_id:UUID):
     else:
         form = ItemForm(instance=item)
     return render(request, 'dashboard/edit_item.html', {'form':form, 'item':item})
-
-
