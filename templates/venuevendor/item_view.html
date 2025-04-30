@@ -218,7 +218,7 @@
             <form method="POST" action="{% url 'venuevendor:view_item' item.identifier %}">
               {% csrf_token %}
               <div class="mb-3">
-                <label for="rating" class="form-label mb-1">Rating</label>
+                <label for="rating" class="form-label mb-1">Rating (1-5)</label>
                 <input type="number" class="form-control" id="rating" name="rating" min="1" max="5" required
                   value="{{ userRating.rating | default:''}}">
                 {# <select class="form-select" id="rating" aria-label="Default select example">#}
@@ -230,8 +230,7 @@
                   {# <option value="5">5</option>#}
                   {# </select>#}
                 <label for="comment" class="form-label">Comment</label>
-                <textarea class="form-control" id="comment" name="comment" rows="3" required>{{ userRating.comment |
-                  default:'' }}</textarea>
+                <textarea class="form-control" id="comment" name="comment" rows="3" required>{{ userRating.comment|default:'' }}</textarea>
               </div>
               <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
