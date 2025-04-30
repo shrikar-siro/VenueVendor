@@ -659,19 +659,19 @@ def dashboard_items(request):
 
     if request.user.is_librarian:
         item_list = Item.objects.all()
+        if query:
+            item_list = item_list.filter(Q(title__icontains=query) | Q(description__icontains=query))
     else:
         accessible_collections = request.user.accessible_collections.all()
-        private_items = Item.objects.filter(
-            isInPrivateCollection=True,
-            collections__in=accessible_collections
-        )
+        
         public_items = Item.objects.filter(isInPrivateCollection=False)
+        private_items = Item.objects.filter(isInPrivateCollection=True, collections__in=accessible_collections)
+
+        if query:
+            public_items = public_items.filter(Q(title__icontains=query) | Q(description__icontains=query))
+            private_items = private_items.filter(Q(title__icontains=query) | Q(description__icontains=query))
 
         item_list = public_items.union(private_items)
-
-    query = request.GET.get('q', '')
-    if query:
-        item_list = item_list.filter(Q(title__icontains=query) | Q(description__icontains=query))
 
     item_list = item_list.order_by('-pub_date')
 
