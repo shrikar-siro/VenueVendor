@@ -94,60 +94,8 @@
   <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0/select2.min.js"></script>
-  {% include 'venuevendor/navbar.html' %}
-  <div class="container">
-    <nav class="navbar navbar-expand-lg mb-5 mt-2">
-      <div class="container-fluid align-items-center">
-        <a class="navbar-brand" href="{% url 'venuevendor:home' %}">VenueVendor</a>
-        <div class="collapse navbar-collapse">
-          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-              <li class="nav-item">
-              <a class="nav-link" href="{% url 'venuevendor:dash' %}">Dashboard</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'venuevendor:dashboard_items' %}">Items</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'venuevendor:dashboard_collections' %}">Collections</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'venuevendor:dashboard_requests' %}">Requests & Reservations</a>
-            </li>
-          </ul>
-        </div>
-
-        <div class="d-flex align-items-center">
-          <div class="dropdown">
-            {% if profile_pic_link %}
-            <div class="profile-picture-circle" data-bs-toggle='dropdown' id="profileLogo">
-              <img src="{{profile_pic_link}}" class="img" alt="Profile Picture">
-            </div>
-            {% else %}
-            <div class="profile-picture-circle" data-bs-toggle="dropdown" aria-expanded="false" id="profileLogo">
-              <img src="https://swe-project-a-16-bucket.s3.us-east-2.amazonaws.com/media/defaultProfilePicture.jpg"
-                class="img" alt="Profile Picture">
-            </div>
-            {% endif %}
-            <ul class="dropdown-menu dropdown-menu-end">
-              <li class="dropdown-item" data-bs-toggle="modal" data-bs-target="#profilePicModal">Change Picture</li>
-              <li class="dropdown-item" data-bs-toggle="modal" data-bs-target="#collectionModal">Create Collection</li>
-              <li class="dropdown-divider"></li>
-              <li class="dropdown-item" onclick="window.location.href = '{% url 'venuevendor:login' %}';">Switch account
-              </li>
-              <li class="dropdown-item">
-                <form method="post" action="{% url 'account_logout' %}">
-                  {% csrf_token %}
-                  <button class="m-0 p-0 logout-button" type="submit">
-                    Log out
-                  </button>
-                </form>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </nav>
-  </div>
+  {% include 'venuevendor/modals/profile_picture_modal.html' %}
+  {% include 'venuevendor/modals/navbar.html' %}
 
   <div class="container text-center mb-4">
     <!-- if any messages exist from previous actions on a different page, they should be displayed here when the user comes back.-->
@@ -178,7 +126,7 @@
   <div class="container-fluid w-75 mt-3">
     <div class="card shadow-sm p-4">
       <div class="row">
-        <div class="col-md-3 text-center">
+        <div class="col-md-3 text-center" id="logo">
           {% if profile_pic_link %}
           <img src="{{ profile_pic_link }}" class="rounded-circle img-fluid" alt="Profile Picture"
             style="width: 150px; height: 150px; object-fit: cover;">
@@ -188,11 +136,21 @@
             style="width: 150px; height: 150px; object-fit: cover;">
           {% endif %}
         </div>
-        <div class="col-md-9">
-          <h3>{{ request.user.username }}</h3>
-          <p><strong>Email:</strong> {{ request.user.email }}</p>
-          <p><strong>Date Joined:</strong> {{ request.user.date_joined|date:"F d, Y" }}</p>
-        </div>
+        <div class="col-md-9 d-flex gap-0">
+          <div class = "container-fluid">
+              <p id="username" class="h3 mb-3 mt-2">{{ request.user.username }}</p>
+              <p class = "mb-3"><strong>Email:</strong> {{ request.user.email }}</p>
+              <p><strong>Date Joined:</strong> {{ request.user.date_joined|date:"F d, Y" }}</p>
+          </div>
+          <div class="container-fluid">
+              <p id="f_name" class="mt-3"><strong>First Name: </strong>{{ request.user.f_name|default:"Not Provided" }}</p>
+              <p id="l_name"><strong>Last Name: </strong>{{ request.user.l_name|default:"Not Provided" }}</p>
+              <p id="phone_number"><strong>Phone Number: </strong>{{ request.user.phone_number|default:"Not Provided" }}</p>
+          </div>
+          <div class="container-fluid">
+              <button class = "btn btn-primary mt-5" data-bs-toggle="modal" data-bs-target="#userModal">Edit User Info</button>
+          </div>
+      </div>
       </div>
     </div>
   </div>
@@ -262,49 +220,10 @@
   </div>
   </div>
 
+  {% include "venuevendor/modals/profile_picture_modal.html" %}
+  {% include "venuevendor/modals/collection_modal.html" %}
+  {% include "venuevendor/modals/user_modal.html" %}
 
-  <!-- Profile Picture Modal -->
-  <div class="modal fade" id="profilePicModal" tabindex="-1" aria-labelledby="profilePicModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Change Profile Picture</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <form action="{%url 'venuevendor:dash'%}" method="POST" enctype="multipart/form-data" id="profilePicForm">
-            {%csrf_token%}
-            <div class="mb-3">
-              {% if profile_pic_link %}
-              <p>Current Picture: <a href='{{ profile_pic_link }}' target="_blank">{{ profile_pic_link }}</a></p>
-              {% else %}
-              <p>Current Picture: Default</p>
-              {% endif %}
-              <label for="profile_pic" class="form-label">Add Image</label>
-              <input class="form-control" type="file" name="profile_pic" required />
-            </div>
-            <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-              <button type="submit" class="btn btn-primary" id="submitChange">Change</button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Collection Modal -->
-  <div class="modal fade" id="collectionModal" tabindex="-1" aria-labelledby="collectionModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="collectionModalLabel">Create New Collection</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body" id="collection-modal-body"></div>
-      </div>
-    </div>
-  </div>
 
 
 
@@ -367,6 +286,7 @@
   {% endif %}
 
 
+
   <footer class="mt-5 bg-body-tertiary text-center text-lg-start">
     <!-- Disclaimer -->
     <div class="text-center p-3" style="background-color: rgba(0, 0, 0, 0.05);">
@@ -425,6 +345,46 @@
       }, 220); // Small buffer to match Bootstrap transition time
     }, 1500);
   }
+  async function handleUserChanges(event){
+        event.preventDefault();
+        const form = event.target;
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        const formData = new FormData(form);
+        try{
+            const response = await fetch("{% url 'venuevendor:updateUserInfo'%}", {
+                method: "POST",
+                headers: {
+                    'X-CSRFToken': csrfToken, //get csrf token from django.
+                },
+                body: formData
+            })
+            if(response.ok){
+                const data = await response.json();
+                console.log(data);
+                if(data.success){
+                    console.log(data.success);
+                    const user_name = document.getElementById('username')
+                    user_name.textContent = data.username;
+                    const f_name = document.getElementById('f_name');
+                    f_name.textContent = data.f_name;
+                    const l_name = document.getElementById('l_name');
+                    l_name.textContent = data.l_name;
+                    const phone_num = document.getElementById('phone_number');
+                    phone_num.textContent = data.phone_number;
+                    $('#userModal').modal('hide');
+                    setTimeout(() => location.reload(), 100);
+                }
+            }
+            else{
+                console.log("Data was not successfull");
+                alert("Failed to update user information.")
+            }
+        }
+        catch{
+            alert("Failed to get user information from form submission. The problem might lie with the form.")
+        }
+    }
+
   async function handlePicSubmission(event) {
     event.preventDefault();
     const form = event.target;
@@ -448,6 +408,8 @@
           // display the items correctly.
           const profileImg = profilePic.querySelector("img");
           profileImg.src = data.profile_pic_url;
+          const anotherProfilePicImg = document.getElementById("logo").querySelector("img");
+          anotherProfilePicImg.src = data.profile_pic_url;
           // close modal after
           $('#profilePicModal').modal('hide');
           showAlert("Your profile picture was changed successfully.");
@@ -460,6 +422,7 @@
       console.error(error);
     }
   }
+  document.getElementById("userInfoForm").addEventListener("submit", handleUserChanges);
   document.getElementById("profilePicForm").addEventListener("submit", handlePicSubmission);
   document.getElementById('requestAccess').addEventListener('click', changeToPending)
   removeMsgAlerts();
