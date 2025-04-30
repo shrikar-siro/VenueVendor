@@ -90,7 +90,7 @@
   </style>
 </head>
 
-<body class="bg-light">
+<body class="bg-light d-flex flex-column min-vh-100">
   <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0/select2.min.js"></script>
@@ -232,7 +232,7 @@
   </div>
 
   {% if collection_list %}
-  <div class="container-fluid w-75 mt-4" id="collectionList">
+  <div class="mb-5 container-fluid w-75 mt-4" id="collectionList">
     <div class="mx-auto row row-gap-4 mb-3">
       {% for collection in collection_list %}
       <div class="col-4 col-gap-2">
@@ -282,12 +282,12 @@
     </div>
   </div>
   {% else %}
-  <p class="h3 text-center">No collections are available at this time.</p>
+  <p class="mb-5 h3 text-center">No collections are available at this time.</p>
   {% endif %}
 
 
 
-  <footer class="mt-5 bg-body-tertiary text-center text-lg-start">
+  <footer class="mt-auto bg-body-tertiary text-center text-lg-start">
     <!-- Disclaimer -->
     <div class="text-center p-3" style="background-color: rgba(0, 0, 0, 0.05);">
       <b>DISCLAIMER:</b> This system was created as a project for CS3240.
