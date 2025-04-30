@@ -9,7 +9,7 @@ from django.shortcuts import render, reverse, redirect
 from venuevendor.models import AccessRequest, Collection, CustomUser, Item, Profile, ReserveRequest, Reservation, RatingAndComment
 from django.views.decorators.csrf import csrf_exempt
 from uuid import UUID
-from .forms import SetupForm, ProfilePictureForm, ItemForm, CollectionForm, EditCollectionForm, RatingsAndCommentsForm
+from .forms import SetupForm, ProfilePictureForm, ItemForm, CollectionForm, EditCollectionForm, RatingsAndCommentsForm, PromotePatronForm
 from django.shortcuts import get_object_or_404
 from datetime import datetime, timedelta
 
@@ -454,7 +454,9 @@ def reserve(request, id):
         if reason is None:
             return redirect('venuevendor:reserve', id=id)
         def promotionView(request):
-            render(request, 'venuevendor/promotion.html')
+            users = CustomUser.objects.filter(is_librarian=False, is_superuser=False).filter().all()
+            context = {'users': users}
+            return render(request, 'venuevendor/promotion.html')
 
         request.session['day'] = day
         request.session['reason'] = reason
@@ -696,4 +698,15 @@ def editItem(request, item_id:UUID):
 
 
 def promotionView(request):
-    render(request, 'venuevendor/promotion.html')
+    if request.method == 'POST':
+        form = PromotePatronForm(request.POST)
+        if form.is_valid():
+            user = get_object_or_404(CustomUser, id=form.cleaned_data['user_id'])
+            user.is_librarian = True
+            user.save()
+    q = request.GET.get('q', '')
+    users = CustomUser.objects.filter(is_librarian=False, is_superuser=False).filter(
+        Q(username__icontains=q) | Q(first_name__icontains=q) | Q(last_name__icontains=q)
+    ).all()
+    context = {'users': users}
+    return render(request, 'venuevendor/promotion.html', context)
