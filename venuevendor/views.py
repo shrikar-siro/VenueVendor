@@ -632,12 +632,23 @@ def deleteRating(request, item_id:UUID, id):
 def dashboard_items(request):
     query = request.GET.get('q', '')
 
-    if query:
-        item_list = Item.objects.exclude(isInPrivateCollection=True).filter(
-            Q(title__icontains=query) | Q(description__icontains=query)
-        ).order_by('-pub_date')
+    if request.user.is_librarian:
+        item_list = Item.objects.all()
     else:
-        item_list = Item.objects.exclude(isInPrivateCollection=True).order_by('-pub_date')
+        accessible_collections = request.user.accessible_collections.all()
+        private_items = Item.objects.filter(
+            isInPrivateCollection=True,
+            collections__in=accessible_collections
+        )
+        public_items = Item.objects.filter(isInPrivateCollection=False)
+
+        item_list = public_items.union(private_items)
+
+    query = request.GET.get('q', '')
+    if query:
+        item_list = item_list.filter(Q(title__icontains=query) | Q(description__icontains=query))
+
+    item_list = item_list.order_by('-pub_date')
 
     user_reserved_items = Item.objects.filter(reservations__user=request.user).distinct()
 
@@ -645,6 +656,7 @@ def dashboard_items(request):
         'item_list': item_list,
         'user_reserved_items': user_reserved_items
     })
+
 
 @login_required
 def dashboard_collections(request):
