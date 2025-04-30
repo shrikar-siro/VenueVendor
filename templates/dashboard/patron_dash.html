@@ -286,186 +286,156 @@
       }, 220); // Small buffer to match Bootstrap transition time
     }, 1500);
   }
-<<<<<<< HEAD
-=======
-  async function handleUserChanges(event){
-        event.preventDefault();
-        const form = event.target;
-        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-        const formData = new FormData(form);
-        try{
-            const response = await fetch("{% url 'venuevendor:updateUserInfo'%}", {
-                method: "POST",
-                headers: {
-                    'X-CSRFToken': csrfToken, //get csrf token from django.
-                },
-                body: formData
-            })
-            if(response.ok){
-                const data = await response.json();
-                console.log(data);
-                if(data.success){
-                    console.log(data.success);
-                    const user_name = document.getElementById('username')
-                    user_name.textContent = data.username;
-                    const f_name = document.getElementById('f_name');
-                    f_name.textContent = data.f_name;
-                    const l_name = document.getElementById('l_name');
-                    l_name.textContent = data.l_name;
-                    const phone_num = document.getElementById('phone_number');
-                    phone_num.textContent = data.phone_number;
-                    $('#userModal').modal('hide');
-                    setTimeout(() => location.reload(), 100);
-                }
-            }
-            else{
-                console.log("Data was not successfull");
-                alert("Failed to update user information.")
-            }
-        }
-        catch{
-            alert("Failed to get user information from form submission. The problem might lie with the form.")
-        }
-    }
-
->>>>>>> main
-  async function handlePicSubmission(event) {
+  async function handleUserChanges(event) {
     event.preventDefault();
     const form = event.target;
     const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-    const formData = new FormData(form); //create form data object to get inputs.
-
+    const formData = new FormData(form);
     try {
-      const response = await fetch("{% url 'venuevendor:add_profile_pic'%}", {
+      const response = await fetch("{% url 'venuevendor:updateUserInfo'%}", {
         method: "POST",
         headers: {
           'X-CSRFToken': csrfToken, //get csrf token from django.
         },
         body: formData
-      });
+      })
       if (response.ok) {
         const data = await response.json();
-        console.log("Image URL:", data.profile_pic_url);
-        //check if data is good - if so, get the data and then reload appropriately.
+        console.log(data);
         if (data.success) {
-          const profilePic = document.getElementById("profileLogo");
-          // display the items correctly.
-          const profileImg = profilePic.querySelector("img");
-          profileImg.src = data.profile_pic_url;
-          const anotherProfilePicImg = document.getElementById("logo").querySelector("img");
-          anotherProfilePicImg.src = data.profile_pic_url;
-          // close modal after
-          $('#profilePicModal').modal('hide');
-          showAlert("Your profile picture was changed successfully.");
+          console.log(data.success);
+          const user_name = document.getElementById('username')
+          user_name.textContent = data.username;
+          const f_name = document.getElementById('f_name');
+          f_name.textContent = data.f_name;
+          const l_name = document.getElementById('l_name');
+          l_name.textContent = data.l_name;
+          const phone_num = document.getElementById('phone_number');
+          phone_num.textContent = data.phone_number;
+          $('#userModal').modal('hide');
+          setTimeout(() => location.reload(), 100);
         }
       }
       else {
-        alert("Error. Failed to create item.");
+        console.log("Data was not successfull");
+        alert("Failed to update user information.")
       }
-    } catch (error) {
-      console.error(error);
+    }
+    catch {
+      alert("Failed to get user information from form submission. The problem might lie with the form.")
     }
   }
-<<<<<<< HEAD
-=======
-  document.getElementById("userInfoForm").addEventListener("submit", handleUserChanges);
->>>>>>> main
-  document.getElementById("profilePicForm").addEventListener("submit", handlePicSubmission);
-  document.getElementById('requestAccess').addEventListener('click', changeToPending)
-  removeMsgAlerts();
+
+  async function handlePicSubmission(event) {
+    event.preventDefault();
+    const form = event.target;
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    const formData = new FormData(form); //create form data object to get inputs.
+    document.addEventListener('DOMContentLoaded', function () {
+      const form = document.querySelector('#profilePicForm');  // replace with actual ID
+
+      if (form) {
+        form.addEventListener('submit', async function handlePicSubmission(event) {
+          event.preventDefault();
+          const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+          const formData = new FormData(form);
+
+          try {
+            const response = await fetch("{% url 'venuevendor:add_profile_pic'%}", {
+              method: "POST",
+              headers: {
+                'X-CSRFToken': csrfToken,
+              },
+              body: formData
+            });
+
+            if (response.ok) {
+              const data = await response.json();
+              if (data.success) {
+                const profilePic = document.getElementById("profileLogo");
+                if (profilePic) {
+                  const profileImg = profilePic.querySelector("img");
+                  if (profileImg) profileImg.src = data.profile_pic_url;
+                }
+
+                const anotherProfilePicImg = document.getElementById("logo").querySelector("img");
+                if (anotherProfilePicImg) anotherProfilePicImg.src = data.profile_pic_url;
+
+                $('#profilePicModal').modal('hide');
+                showAlert("Your profile picture was changed successfully.");
+              }
+            }
+
+          } catch (error) {
+            console.error("Upload failed:", error);
+          }
+        });
+      }
+    });
+    document.getElementById("userInfoForm").addEventListener("submit", handleUserChanges);
+    document.getElementById("profilePicForm").addEventListener("submit", handlePicSubmission);
+    document.getElementById('requestAccess').addEventListener('click', changeToPending)
+    removeMsgAlerts();
 </script>
 
 </html>
 
 <script>
-  async function handleCollectionSubmission(event) {
-    const form = event.target;
-    const formData = new FormData(form);
+    async function handleCollectionSubmission(event) {
+      const form = event.target;
+      const formData = new FormData(form);
 
-    try {
-      const response = await fetch(form.action, {
-        method: "POST",
-        body: formData,
-      });
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          body: formData,
+        });
 
-      const data = await response.json();
-
-      if (data.success) {
-        console.log("Collection created:", data.collection);
-        $('#collectionModal').modal('hide');
-        showAlert("Your collection was created successfully. It will show in a few seconds.");
-        setTimeout(() => {
-          location.reload(); // show alert first, then call this function after a short while.
-        }, 1400)
-      } else {
-        alert("Error: " + JSON.stringify(data.errors));
-      }
-    } catch (err) {
-      alert("Unexpected error occurred.");
-    }
-  }
-
-  function setupCollectionModal() {
-    $('#collectionModal').on('shown.bs.modal', async function () {
-      const modalBody = document.getElementById("collection-modal-body");
-      const response = await fetch("{% url 'venuevendor:create_collection' %}");
-      const html = await response.text();
-      modalBody.innerHTML = html;
-
-      $('select[multiple]').select2({
-        placeholder: "Select items for this collection",
-        width: '100%',
-      });
-
-    });
-  }
-
-  document.addEventListener("submit", function (event) {
-    const form = event.target;
-    if (form && form.id === "collectionForm") {
-      event.preventDefault();
-      handleCollectionSubmission(event);
-    }
-  });
-
-  setupCollectionModal();
-  removeMsgAlerts();
-</script>
-
-
-<script>
-  async function handlePicSubmission(event) {
-    event.preventDefault();
-    const form = event.target;
-    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-    const formData = new FormData(form);
-
-    try {
-      const response = await fetch("{% url 'venuevendor:add_profile_pic'%}", {
-        method: "POST",
-        headers: {
-          'X-CSRFToken': csrfToken,
-        },
-        body: formData
-      });
-
-      if (response.ok) {
         const data = await response.json();
-        if (data.success) {
-          const profileImg = document.querySelector("#profileLogo img");
-          profileImg.src = data.profile_pic_url;
-        }
-      } else {
-        alert("Error uploading image.");
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  }
 
-  document.getElementById("profilePicForm").addEventListener("submit", handlePicSubmission);
-  removeMsgAlerts();
+        if (data.success) {
+          console.log("Collection created:", data.collection);
+          $('#collectionModal').modal('hide');
+          showAlert("Your collection was created successfully. It will show in a few seconds.");
+          setTimeout(() => {
+            location.reload(); // show alert first, then call this function after a short while.
+          }, 1400)
+        } else {
+          alert("Error: " + JSON.stringify(data.errors));
+        }
+      } catch (err) {
+        alert("Unexpected error occurred.");
+      }
+    }
+
+    function setupCollectionModal() {
+      $('#collectionModal').on('shown.bs.modal', async function () {
+        const modalBody = document.getElementById("collection-modal-body");
+        const response = await fetch("{% url 'venuevendor:create_collection' %}");
+        const html = await response.text();
+        modalBody.innerHTML = html;
+
+        $('select[multiple]').select2({
+          placeholder: "Select items for this collection",
+          width: '100%',
+        });
+
+      });
+    }
+
+    document.addEventListener("submit", function (event) {
+      const form = event.target;
+      if (form && form.id === "collectionForm") {
+        event.preventDefault();
+        handleCollectionSubmission(event);
+      }
+    });
+
+    setupCollectionModal();
+    removeMsgAlerts();
 </script>
+
+
 </body>
 
 </html>

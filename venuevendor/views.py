@@ -20,6 +20,17 @@ from datetime import datetime, timedelta
 def login_view(request):
     return render(request, "login/login.html")
 
+def profile_pic_link(request):
+    profile_link = None
+    if request.user.is_authenticated:
+        try:
+            profile = Profile.objects.get(user=request.user)  # adjust if you use a different related name
+            profile_link = profile.profile_pic.url if profile.profile_pic else None
+        except:
+            pass
+    return {'profile_pic_link': profile_link}
+
+
 #Item.objects.list
 def updateUserInfo(request):
     user = request.user
@@ -777,7 +788,7 @@ def editItem(request, item_id:UUID):
         form = ItemForm(instance=item)
     return render(request, 'dashboard/edit_item.html', {'form':form, 'item':item})
 
-
+@login_required
 def promotionView(request):
     if request.method == 'POST':
         form = PromotePatronForm(request.POST)
@@ -791,3 +802,16 @@ def promotionView(request):
     ).all()
     context = {'users': users}
     return render(request, 'venuevendor/promotion.html', context)
+
+@login_required
+def withdraw_reserve_request(request, id):
+    reserve_request = get_object_or_404(ReserveRequest, id=id, requester=request.user, approved=None)
+    
+    if request.method == 'POST':
+        if reserve_request.reservation:
+            reserve_request.reservation.delete()
+        reserve_request.delete()
+        messages.success(request, "Your reservation request has been withdrawn.")
+        return redirect('venuevendor:dashboard_requests')
+
+    return JsonResponse({"success": False, "error": "Invalid request method."}, status=400)
