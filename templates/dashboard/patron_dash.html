@@ -324,43 +324,47 @@
         }
     }
 
-  async function handlePicSubmission(event) {
-    event.preventDefault();
-    const form = event.target;
-    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-    const formData = new FormData(form); //create form data object to get inputs.
+  document.addEventListener('DOMContentLoaded', function () {
+  const form = document.querySelector('#profilePicForm');  // replace with actual ID
 
-    try {
-      const response = await fetch("{% url 'venuevendor:add_profile_pic'%}", {
-        method: "POST",
-        headers: {
-          'X-CSRFToken': csrfToken, //get csrf token from django.
-        },
-        body: formData
-      });
-      if (response.ok) {
-        const data = await response.json();
-        console.log("Image URL:", data.profile_pic_url);
-        //check if data is good - if so, get the data and then reload appropriately.
-        if (data.success) {
-          const profilePic = document.getElementById("profileLogo");
-          // display the items correctly.
-          const profileImg = profilePic.querySelector("img");
-          profileImg.src = data.profile_pic_url;
-          const anotherProfilePicImg = document.getElementById("logo").querySelector("img");
-          anotherProfilePicImg.src = data.profile_pic_url;
-          // close modal after
-          $('#profilePicModal').modal('hide');
-          showAlert("Your profile picture was changed successfully.");
+  if (form) {
+    form.addEventListener('submit', async function handlePicSubmission(event) {
+      event.preventDefault();
+      const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+      const formData = new FormData(form);
+
+      try {
+        const response = await fetch("{% url 'venuevendor:add_profile_pic'%}", {
+          method: "POST",
+          headers: {
+            'X-CSRFToken': csrfToken,
+          },
+          body: formData
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success) {
+            const profilePic = document.getElementById("profileLogo");
+            if (profilePic) {
+              const profileImg = profilePic.querySelector("img");
+              if (profileImg) profileImg.src = data.profile_pic_url;
+            }
+
+            const anotherProfilePicImg = document.getElementById("logo").querySelector("img");
+            if (anotherProfilePicImg) anotherProfilePicImg.src = data.profile_pic_url;
+
+            $('#profilePicModal').modal('hide');
+            showAlert("Your profile picture was changed successfully.");
+          }
         }
+
+      } catch (error) {
+        console.error("Upload failed:", error);
       }
-      else {
-        alert("Error. Failed to create item.");
-      }
-    } catch (error) {
-      console.error(error);
-    }
+    });
   }
+});
   document.getElementById("userInfoForm").addEventListener("submit", handleUserChanges);
   document.getElementById("profilePicForm").addEventListener("submit", handlePicSubmission);
   document.getElementById('requestAccess').addEventListener('click', changeToPending)
@@ -425,39 +429,6 @@
 </script>
 
 
-<script>
-  async function handlePicSubmission(event) {
-    event.preventDefault();
-    const form = event.target;
-    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-    const formData = new FormData(form);
-
-    try {
-      const response = await fetch("{% url 'venuevendor:add_profile_pic'%}", {
-        method: "POST",
-        headers: {
-          'X-CSRFToken': csrfToken,
-        },
-        body: formData
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        if (data.success) {
-          const profileImg = document.querySelector("#profileLogo img");
-          profileImg.src = data.profile_pic_url;
-        }
-      } else {
-        alert("Error uploading image.");
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  }
-
-  document.getElementById("profilePicForm").addEventListener("submit", handlePicSubmission);
-  removeMsgAlerts();
-</script>
 </body>
 
 </html>
