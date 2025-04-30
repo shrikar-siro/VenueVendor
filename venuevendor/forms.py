@@ -62,28 +62,34 @@ class CollectionForm(forms.ModelForm):
 
 class EditCollectionForm(forms.ModelForm):
     items = forms.ModelMultipleChoiceField(
-        queryset = Item.objects.none(),
-        widget = forms.CheckboxSelectMultiple,
-        required = False
-    )
-    access_list = forms.ModelMultipleChoiceField(
-        queryset=CustomUser.objects.all(),
+        queryset=Item.objects.none(),
         widget=forms.CheckboxSelectMultiple,
         required=False
     )
+    access_list = forms.ModelMultipleChoiceField(
+        queryset=CustomUser.objects.none(),
+        widget=forms.CheckboxSelectMultiple,
+        required=False
+    )
+
     class Meta:
         model = Collection
         fields = ['title', 'description', 'items', 'is_public', 'access_list']
 
-    # define the item list dynamically - it should contain items not in a private collection AND
-    # items already in the collection.
     def __init__(self, *args, **kwargs):
-        # get the collection parameter (would be named collection)
         collection = kwargs.pop('collection', None)
         super().__init__(*args, **kwargs)
+
         if collection:
-            # change the queryset property of items (defined above) to be filtered according to the collection.
-            self.fields['items'].queryset = Item.objects.filter((Q(isInPrivateCollection=False) & ~Q(collections=collection)) | Q(collections=collection))
+            self.fields['items'].queryset = Item.objects.filter(
+                (Q(isInPrivateCollection=False) & ~Q(collections=collection)) | Q(collections=collection)
+            )
+
+            if not collection.creator.is_librarian:
+                self.fields.pop('is_public')
+
+        self.fields['access_list'].queryset = CustomUser.objects.filter(is_librarian=False)
+
 
 
 class RatingsAndCommentsForm(forms.ModelForm):

@@ -242,14 +242,14 @@
             <h5 class="card-title text-center">{{ collection.title }}</h5>
             <ul class="list-group list-group-flush">
               <li class="list-group-item"><strong>Description:</strong> {{ collection.description }}</li>
-              <li class="list-group-item"><strong>Creator:</strong> {{ collection.creator.username }}</li>
-              <li class="list-group-item"><strong>Private: </strong>
-                {% if collection.is_public %}
-                <span class="badge text-bg-success">No</span>
-                {% else %}
-                <span class="badge text-bg-danger">Yes</span>
-                {% endif %}
-              </li>
+                <li class = "list-group-item"><strong>Creator:</strong> {{ collection.creator.username }}</li>
+                 <li class = "list-group-item"><strong>Private: </strong>
+                            {% if collection.is_public %}
+                                <span class = "badge text-bg-success">No</span>
+                                {% else %}
+                                <span class = "badge text-bg-danger">Yes</span>
+                            {% endif %}
+                        </li>
             </ul>
           </div>
         </div>
@@ -259,16 +259,15 @@
             <h5 class="card-title text-center">{{ collection.title }}</h5>
             <ul class="list-group list-group-flush">
               <li class="list-group-item"><strong>Description:</strong> {{ collection.description }}</li>
-              <li class="list-group-item"><strong>Private: </strong>
-                {% if collection.is_public %}
-                No
-                {% else %}
-                Yes
-                {% endif %}
-              </li>
+                <li class = "list-group-item"><strong>Private: </strong>
+                            {% if collection.is_public %}
+                                No
+                                {% else %}
+                                Yes
+                            {% endif %}
+                        </li>
             </ul>
-            <a href="{% url 'venuevendor:request_access' collection.id %}" class="btn btn-outline-warning"
-              id="requestAccess">
+            <a href="{% url 'venuevendor:request_access' collection.id %}" class="btn btn-outline-warning" id="requestAccess">
               Request access
             </a>
           </div>

@@ -142,6 +142,10 @@ class ReserveRequest(models.Model):
     reservation = models.OneToOneField(Reservation, on_delete=models.CASCADE, null=True, blank=True)
     seen = models.BooleanField(default=False)
     approved = models.BooleanField(null=True, blank=True)
+    item_title = models.CharField(max_length=255, blank=True, null=True)
+    reason_text = models.TextField(blank=True, null=True)
+    reserved_time = models.CharField(max_length=20, blank=True, null=True)
+    time_ordered = models.DateTimeField(blank=True, null=True)
 
 
 class RatingAndComment(models.Model):
