@@ -164,7 +164,7 @@
     </div>
     
     {% if reserverequest_list %}
-    <div class="container-fluid w-75 mt-4" id="reserverequest_list">
+    <div class="mb-5 container-fluid w-75 mt-4" id="reserverequest_list">
       <div class="mx-auto row row-gap-4 mb-3">
         {% for request in reserverequest_list %}
         <div class="col-4 col-gap-2">
@@ -228,11 +228,15 @@
       </div>
     </div>
     {% else %}
-    <p class="h3 text-center">No requests are available at this time.</p>
+    <p class="mb-5 h3 text-center">No requests are available at this time.</p>
     {% endif %}
     
-    <br>
-    <hr>
+  <footer class="mt-auto bg-body-tertiary text-center text-lg-start">
+    <div class="text-center p-3" style="background-color: rgba(0, 0, 0, 0.05);">
+      <b>DISCLAIMER:</b> This system was created as a project for CS3240.
+      Because it is unmonitored, do not submit any real information.
+    </div>
+  </footer>
 
 </body>
 
