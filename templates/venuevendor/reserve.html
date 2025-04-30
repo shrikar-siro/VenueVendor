@@ -4,7 +4,7 @@
   <title>Reserve</title>
 </head>
 
-<body>
+<body class="d-flex flex-column min-vh-100">
 {% load static %}
 
 {% if user.is_authenticated %}
@@ -48,4 +48,13 @@
 {% endif %}
 
 
+
+  <footer class="mt-auto bg-body-tertiary text-center text-lg-start">
+    <!-- Disclaimer -->
+    <div class="text-center p-3" style="background-color: rgba(0, 0, 0, 0.05);">
+      <b>DISCLAIMER:</b> This system was created as a project for CS3240.
+      Because it is unmonitored, do not submit any real information.
+    </div>
+    <!-- Disclaimer -->
+  </footer>
 </body>

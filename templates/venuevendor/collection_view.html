@@ -10,9 +10,6 @@
   <title>Collection | {{ collection.title }}</title>
 </head>
 <style>
-     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
     .card {
       transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
       border: none;
@@ -39,8 +36,103 @@
         transform: translateY(0);
       }
     }
+    .navbar {
+      background-color: #f8f9fa;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      padding: 1rem;
+    }
+
+    .navbar-brand {
+      font-weight: bold;
+      color: #0d6efd;
+    }
+
+    .nav-link {
+      padding: 8px 16px;
+      margin: 0 5px;
+      border-radius: 20px;
+      transition: background-color 0.3s;
+    }
+
+    .nav-link:hover {
+      background-color: #e7f1ff;
+    }
+    .dropdown:hover>.dropdown-menu {
+      display: block;
+      margin: 0;
+    }
+
+    .logout-button {
+      border: none;
+      background-color: transparent;
+      color: black;
+    }
+    .profile-picture-circle img {
+      height: 40px;
+      width: 40px;
+      border-radius: 50%;
+      margin-left: 15px;
+      object-fit: cover;
+    }
 </style>
-<body>
+
+<body style="background-color: #f8f9fa;" class="d-flex flex-column min-vh-100">
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+<div class="container">
+    <nav class="navbar navbar-expand-lg mb-5">
+      <div class="container-fluid align-items-center">
+        <a class="navbar-brand" href="{% url 'venuevendor:home' %}">VenueVendor</a>
+        <div class="collapse navbar-collapse">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class = "nav-item">
+                <a class = "nav-link" href = "{% url 'venuevendor:dash' %}">Dashboard</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'venuevendor:dashboard_items' %}">Items</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'venuevendor:dashboard_collections' %}">Collections</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'venuevendor:dashboard_requests' %}">Requests & Reservations</a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="d-flex align-items-center">
+          <div class="dropdown">
+            {% if profile_pic_link %}
+            <div class="profile-picture-circle" data-bs-toggle='dropdown' id="profileLogo">
+              <img src="{{profile_pic_link}}" class="img" alt="Profile Picture">
+            </div>
+            {% else %}
+            <div class="profile-picture-circle" data-bs-toggle="dropdown" aria-expanded="false" id="profileLogo">
+              <img src="https://swe-project-a-16-bucket.s3.us-east-2.amazonaws.com/media/defaultProfilePicture.jpg"
+                class="img" alt="Profile Picture">
+            </div>
+            {% endif %}
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li class="dropdown-item" data-bs-toggle="modal" data-bs-target="#profilePicModal">Change Picture</li>
+              <li class="dropdown-item" data-bs-toggle="modal" data-bs-target="#collectionModal">Create Collection</li>
+              <li class="dropdown-divider"></li>
+              <li class="dropdown-item" onclick="window.location.href = '{% url 'venuevendor:login' %}';">Login</li>
+              <li class="dropdown-item">
+                <form method="post" action="{% url 'account_logout' %}">
+                  {% csrf_token %}
+                  <button class="m-0 p-0 logout-button" type="submit">
+                    Log out
+                  </button>
+                </form>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </div>
   {% load static %}
   {% if messages %}
       {% for message in messages %}
@@ -50,11 +142,6 @@
           </div>
       {% endfor %}
   {% endif %}
-  <nav class="navbar navbar-expand-lg navbar-light bg-light mb-4 shadow-sm">
-      <div class="container">
-        <a class="navbar-brand" href="{% url 'venuevendor:dash' %}">← Back to Dashboard</a>
-      </div>
-  </nav>
   <div class="container-fluid d-flex justify-content-center w-75 mt-5" id="collectionDetail">
       <div class = "mx-auto col-6 col-md-5" style="width: 500px;">
           <p class = "h2 mb-3">Collection Info:</p>
@@ -75,15 +162,39 @@
                 </form>
               </div>
           {% endif %}
+
+          {% if not collection.is_public %}
+            <div class="card mt-4">
+              <div class="card-body">
+                <h5 class="card-title">Users with Access to This Collection</h5>
+                <ul class="list-group list-group-flush">
+                  {% for user in access_list %}
+                    <li class="list-group-item">
+                      {{ user.username }}{% if user.is_librarian %} (Librarian){% endif %}
+                    </li>
+                  {% empty %}
+                    <li class="list-group-item">No users have been granted access yet.</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </div>
+          {% endif %}
       </div>
 
-
         <div class = "mx-auto col-6 col-md-5 justify-content-center" id="itemList">
+          <form method="GET" class="d-flex mb-4">
+            <input type="text" class="form-control me-2" name="q" placeholder="Search items in this collection..." value="{{ query }}">
+            <button class="btn btn-primary" type="submit">Search</button>
+            {% if query %}
+              <a href="{% url 'venuevendor:view_collection' collection.id %}" class="btn btn-danger ms-2">Clear</a>
+            {% endif %}
+          </form>
+          
             {% if item_list %}
                 <p class = "h2 mb-3">Items:</p>
                 <!-- item_list is coming from create_collection in views.py-->
               {% for item in item_list %}
-                  <div class="card mb-3" style="width: 40rem;" onclick="window.location.href='{% url 'venuevendor:view_item' item.identifier %}'">
+                  <div class="card mb-3 " style="width: 35rem;" onclick="window.location.href='{% url 'venuevendor:view_item' item.identifier %}'">
                       <div class="row g-0">
                         <div class="col-md-4">
                           <img src= "{{ item.sanitized_image_url }}" class="img-fluid rounded-start" alt="{{ item.title }}">
@@ -101,8 +212,17 @@
             {% endif %}
 
         </div>
+
   </div>
 
+  <footer class="mt-auto bg-body-tertiary text-center text-lg-start">
+    <!-- Disclaimer -->
+    <div class="text-center p-3" style="background-color: rgba(0, 0, 0, 0.05);">
+      <b>DISCLAIMER:</b> This system was created as a project for CS3240.
+      Because it is unmonitored, do not submit any real information.
+    </div>
+    <!-- Disclaimer -->
+  </footer>
 
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"

@@ -12,6 +12,7 @@ urlpatterns = [
     path("setup/", views.setupview, name="setup"),
     path("login/", views.login_view, name = "login"),
     path("addProfilePic/", views.ProfilePictureView, name="add_profile_pic"),
+    path("updateUserInfo/", views.updateUserInfo, name="updateUserInfo"),
     # path("upload-image/", upload_item_image, name="upload-image"),
     path("addItem/", views.itemFormView, name="add_item"),
     path("deleteItem/<uuid:item_id>", views.deleteItem, name="delete_item"),
